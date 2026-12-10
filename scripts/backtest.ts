@@ -8,6 +8,8 @@ import { loadAsset, runBacktest, type AssetSpec } from '../src/node/backtest.js'
 import { summarize, acceptance } from '../src/core/metrics.js';
 import { newsFromJson } from '../src/core/news.js';
 const cfg: any = loadConfig();
+// diagnostic what-if only (never written back): --override '{"score":{"threshold":85}}'  (deep merge, one level per key)
+{ const i = process.argv.indexOf('--override'); if (i > 0) { const o = JSON.parse(process.argv[i + 1]); for (const k of Object.keys(o)) cfg[k] = typeof o[k] === 'object' && !Array.isArray(o[k]) ? { ...cfg[k], ...o[k] } : o[k]; } }
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const set = arg('set', 'binance')!, newsOn = arg('news', 'on') === 'on', detect = process.argv.includes('--detect');
 const from = Date.parse(arg('from', '2022-01-01') + 'T00:00:00Z'), to = Date.parse(arg('to', '2026-12-09') + 'T23:45:00Z');

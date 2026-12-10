@@ -14,6 +14,8 @@ const ok = (b: boolean) => b ? '<span class="ok">✔ قبول</span>' : '<span c
 
 const runs = { bn: J('bt-binance-news.json'), bx: J('bt-binance-nonews.json'), ln: J('bt-live-news.json'), lx: J('bt-live-nonews.json'), pf: J('bt-binance-paxg-full-news.json'),
   d24x: J('bt-b24-detect-nonews.json'), d24n: J('bt-b24-detect-news.json'), l24x: J('bt-l24-detect-nonews.json'), l24n: J('bt-l24-detect-news.json') };
+const diag = ['binance', 'live'].flatMap((set) => ['thr85', 'noB', 'thr85-noB'].map((v) => ({ set, v, r: J(`bt-diag-${set}-${v}.json`) }))).filter((x) => x.r);
+const diagTable = diag.length ? `<table><tr><th>منبع</th><th>حالت</th><th>دارایی</th><th>سیگنال</th><th>معامله</th><th>امید R [CI]</th><th>PF [CI]</th><th>دراودان</th><th>TP1</th><th>حکم</th></tr>${diag.flatMap(({ set, v, r }) => Object.entries<any>(r.per).map(([k, x]) => `<tr><td>${set}</td><td>${{ thr85: 'آستانه ۸۵', noB: 'حذف ستاپ B', 'thr85-noB': 'آستانه ۸۵ + حذف B' }[v]}</td><td>${k}</td><td>${fa(x.summary.signals)}</td><td>${fa(x.summary.filled)}</td><td>${n(x.summary.expectancyR, 3)} [${n(x.summary.ci?.expectancy[0], 3)} ، ${n(x.summary.ci?.expectancy[1], 3)}]</td><td>${n(x.summary.pf)} [${n(x.summary.ci?.pf[0])} ، ${n(x.summary.ci?.pf[1])}]</td><td>${n(x.summary.maxDDR, 1)}</td><td>${pct(x.summary.tp1Rate)}</td><td>${x.acceptance.pass ? '<b class="ok">PASS</b>' : '<b class="no">FAIL</b>'}</td></tr>`)).join('')}</table>` : '<p>اجرا نشد.</p>';
 const wf = { binance: J('wf-binance.json'), live: J('wf-live.json') };
 const par = { binance: J('replay-parity-binance.json'), live: J('replay-parity-live.json') };
 const duka = J('dukascopy-coverage-XAUUSD.json'), alt = J('alt-1m-check.json');
@@ -118,7 +120,9 @@ ${pfRow ? `<p>PAXG بایننس روی کل تاریخچه (2020-10-01 تا 2026
 <table><tr><th>دارایی-ستاپ</th><th>سیگنال</th><th>معامله</th><th>امید R</th><th>PF</th><th>TP1</th><th>دراودان</th></tr>${setupTable(runs.bn, 'بایننس')}${setupTable(runs.ln, 'OKX / KuCoin')}</table>
 <table><tr><th>سری</th><th>نوع خروج</th><th>تساوی SL-اول (۱m)</th><th>کندل ۱۵m بدون ۱m</th><th>میانگین کارمزد هر معامله (R)</th></tr>${exitsTable(runs.bn)}${exitsTable(runs.ln)}</table>
 
-<h2>۶. Walk-forward</h2>
+<h2>۶. مسیر §۱۳ بعد از رد: «آستانه بالاتر یا حذف B» (فقط تشخیصی، سخت‌گیرانه‌تر؛ config عوض نشد)</h2>
+<p>spec می‌گوید اگر پذیرش رد شد: آستانه بالاتر یا حذف ستاپ B؛ باز هم نه ← انتشار ممنوع. این دو حالت (که فیلتر را سخت‌تر می‌کنند، نه شل‌تر) فقط برای تصمیم مهرداد اجرا شد:</p>${diagTable}
+<h2>۶-ب. Walk-forward</h2>
 <p>پنجره غلتان ۶ ماه آموزش / ۲ ماه آزمون (spec §۱۳). فقط ۴ پارامتر مجاز: آستانه امتیاز {۷۰،۷۵،۸۰،۸۵}، بافر SL {۰٫۳،۰٫۵،۰٫۷}، R مربوط به TP1 {۰٫۸،۱٫۰،۱٫۲}، پنجره ریتست {۳–۱۲، ۳–۱۶، ۳–۲۰} (۱۰۸ ترکیب). انتخاب فقط روی داده آموزش: بیشترین «امید میانگین ترکیب و همسایه‌هایش در شبکه» (ناحیه پایدار) با حداقل ۱۵ معامله؛ اعمال روی ۲ ماه بعد. <b>فقط گزارش</b> — چیزی در config نوشته نمی‌شود.</p>
 ${wfBlock(wf.binance, 'بایننس')}${wfBlock(wf.live, 'OKX / KuCoin')}
 
@@ -148,7 +152,7 @@ ${wfBlock(wf.binance, 'بایننس')}${wfBlock(wf.live, 'OKX / KuCoin')}
 </body></html>`;
 writeFileSync(path.join(DOCS, 'step4-report.html'), html);
 writeFileSync(path.join(D, 'equity.svg'), svg);
-const { chromium } = await import('playwright');
-const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-await p.setContent(`<html><body style="margin:0">${svg}</body></html>`); await p.screenshot({ path: path.join(DOCS, 'step4-equity.png') }); await b.close();
+// PNG: matplotlib (Chromium cannot start in this sandbox: missing libatk) — same data, see scripts/step4-equity.py
+const { execFileSync } = await import('node:child_process');
+execFileSync('python3', [path.join(ROOT, 'scripts', 'step4-equity.py')], { stdio: 'inherit' });
 console.log('wrote docs/step4-report.html and docs/step4-equity.png', series.map((s) => `${s.label}:${s.pts.length - 1}`).join(' '));

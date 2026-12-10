@@ -18,7 +18,7 @@ for (let d = today - MS.day; d >= from; d -= MS.day) {
     const was = src.cached(sym, d); const rows = was ?? await src.day(sym, d);
     if (was) cachedHits++; else fetched++;
     if (rows.length) { daysWithData++; bars += rows.length; } oldest = d;
-    if (fetched && fetched % 25 === 0) console.log('…', ymd(d), 'fetched', fetched);
+    if (fetched && (fetched <= 3 || fetched % 25 === 0)) console.log('…', ymd(d), 'fetched', fetched, 'rows', rows.length);
   } catch (e: any) {
     stopped = `${ymd(d)}: ${e.message}`; if (!(e instanceof DukascopyBlocked)) console.log('non-retryable', e.message); break;
   }

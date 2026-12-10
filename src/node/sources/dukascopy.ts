@@ -53,12 +53,24 @@ export async function dukascopyTodayHours(cfg: DataCfg, sym: string, day: number
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import type { DataSource } from '../../core/sources/datasource.js';
 import type { Tf } from '../../core/types.js';
 import { aggregate } from '../../core/aggregate.js';
 import { HttpError } from '../../core/http.js';
 
-export interface DukaPolicy { cache_dir: string; pace_ms: number; backoff_rounds_ms: number[]; }
+export interface DukaPolicy { cache_dir: string; pace_ms: number; backoff_rounds_ms: number[]; transport?: 'fetch' | 'curl' }
+/** curl transport: in this sandbox Node's fetch cannot reach datafeed.dukascopy.com (connect timeout) while curl (system proxy) can. */
+function curlGet(url: string, ua: string, timeoutMs: number): Uint8Array | null {
+  const tmp = path.join(os.tmpdir(), `duka-${process.pid}.bi5`);
+  let code = 0;
+  try { code = Number(execFileSync('curl', ['-s', '-A', ua, '-m', String(Math.ceil(timeoutMs / 1000)), '-o', tmp, '-w', '%{http_code}', url], { encoding: 'utf8' })); }
+  catch { throw new Error('curl transport failed'); }
+  if (code === 404) return null;
+  if (code !== 200) throw new HttpError(code, `HTTP ${code} ${url}`);
+  return new Uint8Array(readFileSync(tmp));
+}
 export class DukascopyBlocked extends Error {}
 const sleepMs = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -101,7 +113,9 @@ export class DukascopyNodeSource implements DataSource {
     const c = this.cached(sym, day); if (c) return c;
     const http = { ...this.cfg.http, max_retries: 0 };
     const rows = await this.polite(async () => {
-      const raw = await httpGet(`${dayPath(this.cfg, sym, day)}/BID_candles_min_1.bi5`, http, { binary: true, allow404: true, headers: { 'User-Agent': this.cfg.dukascopy.user_agent } });
+      const url = `${dayPath(this.cfg, sym, day)}/BID_candles_min_1.bi5`;
+      const raw = this.pol.transport === 'curl' ? curlGet(url, this.cfg.dukascopy.user_agent, this.cfg.http.timeout_ms)
+        : await httpGet(url, http, { binary: true, allow404: true, headers: { 'User-Agent': this.cfg.dukascopy.user_agent } });
       return raw === null ? [] : decodeDay1m(raw, day, this.cfg.dukascopy.price_scale);
     });
     this.save(sym, day, rows); return rows;

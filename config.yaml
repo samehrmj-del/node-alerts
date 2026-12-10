@@ -104,6 +104,7 @@ data:
       cache_dir: data/dukascopy       # one gz CSV per UTC day; resume = skip cached days
       pace_ms: 2500                   # one request at a time, ≥2.5 s apart
       backoff_rounds_ms: [60000, 180000]   # on 429/503/5xx/network: wait 1 min, then 3 min; still failing → stop and report coverage
+      transport: curl                 # Node fetch times out to datafeed.dukascopy.com from this sandbox (curl via the system proxy works) — Node-only loader
   run:
     time_budget_ms: 100000            # each CLI run stops cleanly before sandbox command timeout; rerun resumes
   gaps:
