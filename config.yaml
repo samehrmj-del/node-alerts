@@ -100,6 +100,10 @@ data:
     price_scale: 1000                 # XAUUSD point = 0.001
     concurrency: 1                    # 4 parallel got the host temporarily blocked (2026-12-10)
     user_agent: Mozilla/5.0
+    loader:                           # step 4: polite resumable loader (src/node/sources/dukascopy.ts DukascopyNodeSource)
+      cache_dir: data/dukascopy       # one gz CSV per UTC day; resume = skip cached days
+      pace_ms: 2500                   # one request at a time, ≥2.5 s apart
+      backoff_rounds_ms: [60000, 180000]   # on 429/503/5xx/network: wait 1 min, then 3 min; still failing → stop and report coverage
   run:
     time_budget_ms: 100000            # each CLI run stops cleanly before sandbox command timeout; rerun resumes
   gaps:
@@ -188,3 +192,43 @@ score_detail:
   session_off_frac: 0.4                # outside the full hours → 40% of the session points
   session_weekend_frac: 0.0            # BTC on weekends
   normalize_missing_weights: true      # CONFIG v1 LOCK (2026-12-10 21:28): backtest cross_confirm weight 0 → rescale to 100 (fix of a defect, DECISIONS.md D1)
+
+# ── Step 4: trade simulator / signal manager (spec §9, §10, §13) — interpretations where the spec is silent ─
+sim:
+  # costs per data source (spec §13: Binance 0.1% per side, slippage 0.02%; gold spread $0.35 applies to spot XAUUSD only).
+  # OKX / KuCoin: regular-tier spot fee 0.10% (same as costs.binance_fee) — conservative taker rate on both sides.
+  cost_profiles:
+    binance: { fee: 0.001, slippage: 0.0002, spread_usd: 0 }
+    okx:     { fee: 0.001, slippage: 0.0002, spread_usd: 0 }
+    kucoin:  { fee: 0.001, slippage: 0.0002, spread_usd: 0 }
+    dukascopy: { fee: 0, slippage: 0.0002, spread_usd: 0.35 }   # spot XAUUSD (BID candles): spread charged per round trip
+  entry_fill: limit_or_better        # limit entry fills at min(E, open) for longs (max for shorts) when the 1m bar opens beyond it, else at E
+  cancel_unfilled_on_tp1: true       # unfilled E2/E3 are cancelled when TP1 is hit
+  cancel_unfilled_after_validity: true   # …and when the 8-bar validity ends (E1 unfilled by then → EXPIRED)
+  be_price: avg_fill                 # "TP1 → SL to the average entry" = average fill price of the filled tranches
+  time_stop: { bars: 12, min_progress_r: 0.5 }   # §10: 12 bars after activation without +0.5R (MFE measured from the average FILL price, in planned R) and no TP1 → exit at that 15m close
+  tp3_trail: { lookback_bars: 5, ema: 20 }       # §9: after TP2 the last 25% trails "under the last 15m swing or EMA20": stop = max(stop, min(lowest low of last 5 bars, EMA20)) (mirrored for shorts), updated at 15m closes
+  intrabar_path: ohlc_heuristic      # within one 1m bar: bullish O→L→H→C, bearish O→H→L→C; overridden by SL-first when the bar-start stop AND a TP are both touched
+  missing_1m: sl_first_15m           # if a 15m bar has no 1m data: resolve on the 15m bar with SL-first on any SL/TP conflict (counted)
+  circuit_breaker_scope: global      # one breaker across both assets of a source set
+  dedup_mode: spec                   # §7 with a trade manager: veto while a PENDING/ACTIVE trade exists on the asset, or a same-direction signal in the last 8 bars
+acceptance:                          # spec §13 — UNCHANGED (Mehrdad 2026-12-10: acceptance criteria stay as in the spec)
+  min_signals: 300
+  min_tp1_rate: 0.60
+  min_pf: 1.5
+  min_expectancy_r: 0.25
+  max_dd_r: 10
+  min_third_pf: 1.2
+walk_forward:                        # spec §13: 6 months train / 2 months test, rolling; tune ONLY these four, pick a stable region
+  train_months: 6
+  test_months: 2
+  grid:
+    threshold: [70, 75, 80, 85]
+    sl_buffer_atr: [0.3, 0.5, 0.7]
+    tp1_r: [0.8, 1.0, 1.2]
+    retest_window: [[3, 12], [3, 16], [3, 20]]
+  objective: expectancy_r            # train objective, averaged over the combo and its grid neighbours (= "stable region")
+  min_train_trades: 15               # fewer filled trades in train → keep the locked v1 parameters for that window
+  report_only: true                  # WF choices are reported, never written back to config (DECISIONS.md)
+live:
+  windows: { c15: 3000, c1h: 3000, c4h: 1000 }   # bars read from D1 per 15m tick; long enough that EMA200(1h)/Wilder seeds converge (replay parity)

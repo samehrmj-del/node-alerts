@@ -10,7 +10,9 @@ import { MS } from './time.js';
 export type VetoId = 'counter_trend_4h' | 'adx_1h' | 'news' | 'gold_hours' | 'atr_regime' | 'rr_tp2' | 'risk_atr' | 'dedup' | 'circuit_breaker';
 export interface NewsEvent { ts: number; currency: string; impact: string; title: string }
 export interface RiskState { consecutiveLosses: number; dayLossR: number; dayKey: number /* UTC day start ms */ }
-export interface VetoInput { ctx: MarketCtx; cand: Candidate; lv: Levels; asOf: number; lastSignalTs: number | null; news: NewsEvent[]; risk: RiskState }
+export interface VetoInput { ctx: MarketCtx; cand: Candidate; lv: Levels; asOf: number; lastSignalTs: number | null; news: NewsEvent[]; risk: RiskState;
+  /** step 4 (trade simulator / signal manager present): a PENDING or ACTIVE trade exists on this asset. undefined = detection-only mode */
+  active?: boolean; lastSignalDir?: 1 | -1 | null }
 
 export function isGoldClosed(asOf: number, cfg: any): boolean {
   const V = cfg.veto_detail, d = new Date(asOf), dow = d.getUTCDay(), hm = d.getUTCHours() + d.getUTCMinutes() / 60;
@@ -46,7 +48,20 @@ export function evaluateVetoes(v: VetoInput, cfg: any): VetoId[] {
   const room = V.rr_room_check === 'nearest_opposing_node' ? lv.roomR : Infinity;   // 'tp2_only' = check TP2 as built (≥1.8R by construction)
   if (!(lv.risk > 0) || room < F.min_rr_tp2 || lv.tpR[1] < F.min_rr_tp2) hits.push('rr_tp2');
   if (!(lv.risk > 0) || lv.riskAtr > F.max_risk_atr) hits.push('risk_atr');
-  if (v.lastSignalTs !== null && cand.ts - v.lastSignalTs < V.dedup_bars * 15 * MS.minute) hits.push('dedup');
+  const recent = v.lastSignalTs !== null && cand.ts - v.lastSignalTs < V.dedup_bars * 15 * MS.minute;
+  if (v.active === undefined ? recent                                       // detection-only (step 3): any signal on the asset in the last 8 bars
+    : (v.active || (recent && v.lastSignalDir === cand.dir))) hits.push('dedup'); // spec §7: active/pending on the asset, or same direction in the last 8 bars
   if (circuitBroken(v.risk, asOf, cfg)) hits.push('circuit_breaker');
   return hits;
+}
+
+/** Feed one CLOSED trade into the circuit-breaker state (spec §7: 3 losses in a row or −3R in the UTC day → stop until 00:00 UTC).
+ * A new UTC day resets the day's R; a consecutive-loss streak that already tripped the breaker is reset at the day change
+ * (the stop was served). Loss = net result (after costs) < 0. */
+export function applyTradeResult(r: RiskState, closeTs: number, rNet: number, cfg: any): RiskState {
+  const day = Math.floor(closeTs / MS.day) * MS.day;
+  if (day !== r.dayKey) { r.dayKey = day; r.dayLossR = 0; if (r.consecutiveLosses >= cfg.filters.max_consecutive_losses) r.consecutiveLosses = 0; }
+  if (rNet < 0) r.consecutiveLosses++; else r.consecutiveLosses = 0;
+  r.dayLossR = Math.max(0, r.dayLossR - rNet);      // net day loss in R (positive when losing)
+  return r;
 }

@@ -48,3 +48,78 @@ export async function dukascopyTodayHours(cfg: DataCfg, sym: string, day: number
   }
   return out;
 }
+
+// ── Step 4: polite, resumable, file-cached Dukascopy loader behind the DataSource interface ─────────────
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { gzipSync, gunzipSync } from 'node:zlib';
+import path from 'node:path';
+import type { DataSource } from '../../core/sources/datasource.js';
+import type { Tf } from '../../core/types.js';
+import { aggregate } from '../../core/aggregate.js';
+import { HttpError } from '../../core/http.js';
+
+export interface DukaPolicy { cache_dir: string; pace_ms: number; backoff_rounds_ms: number[]; }
+export class DukascopyBlocked extends Error {}
+const sleepMs = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Real XAUUSD (1m BID) from Dukascopy day files. Node-only (Buffer + lzma).
+ * - every day is cached as data/dukascopy/<SYM>/<YYYY-MM-DD>.csv.gz (ts,o,h,l,c,v) → resume = skip cached days
+ * - empty days (weekend/holiday, 0 bytes or 404) are cached as an empty file
+ * - one request at a time, `pace_ms` between requests; on 429/503/network error: back off per `backoff_rounds_ms`
+ *   (e.g. [60s, 180s]); if the request still fails after the last round → DukascopyBlocked (caller stops & reports)
+ * Live use is impossible (files appear after the day ends) → latestPrice reads the newest completed tick hour.
+ */
+export class DukascopyNodeSource implements DataSource {
+  readonly id = 'dukascopy';
+  private last = 0;
+  constructor(private cfg: DataCfg, private pol: DukaPolicy, private root: string) {}
+  private file(sym: string, day: number) { const d = new Date(day); const p = (n: number) => String(n).padStart(2, '0');
+    return path.join(this.root, this.pol.cache_dir, sym, `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}.csv.gz`); }
+  cached(sym: string, day: number): Candle[] | null {
+    const f = this.file(sym, day); if (!existsSync(f)) return null;
+    const t = gunzipSync(readFileSync(f)).toString('utf8').trim();
+    return t ? t.split('\n').map((l) => { const [ts, o, h, l2, c, v] = l.split(',').map(Number); return { ts, o, h, l: l2, c, v }; }) : [];
+  }
+  private save(sym: string, day: number, rows: Candle[]) {
+    const f = this.file(sym, day); mkdirSync(path.dirname(f), { recursive: true });
+    writeFileSync(f, gzipSync(rows.map((k) => `${k.ts},${k.o},${k.h},${k.l},${k.c},${k.v}`).join('\n')));
+  }
+  private async polite<T>(fn: () => Promise<T>): Promise<T> {
+    const rounds = [0, ...this.pol.backoff_rounds_ms];
+    let lastErr: any;
+    for (const wait of rounds) {
+      if (wait) await sleepMs(wait);
+      const gap = this.last + this.pol.pace_ms - Date.now(); if (gap > 0) await sleepMs(gap);
+      try { this.last = Date.now(); return await fn(); }
+      catch (e: any) { lastErr = e; if (e instanceof HttpError && ![429, 503, 502, 500].includes(e.status)) throw e; }
+    }
+    throw new DukascopyBlocked(`Dukascopy still failing after ${this.pol.backoff_rounds_ms.length} backoff rounds: ${lastErr?.message ?? lastErr}`);
+  }
+  /** One UTC day of 1m candles (cache first). */
+  async day(sym: string, day: number): Promise<Candle[]> {
+    const c = this.cached(sym, day); if (c) return c;
+    const http = { ...this.cfg.http, max_retries: 0 };
+    const rows = await this.polite(async () => {
+      const raw = await httpGet(`${dayPath(this.cfg, sym, day)}/BID_candles_min_1.bi5`, http, { binary: true, allow404: true, headers: { 'User-Agent': this.cfg.dukascopy.user_agent } });
+      return raw === null ? [] : decodeDay1m(raw, day, this.cfg.dukascopy.price_scale);
+    });
+    this.save(sym, day, rows); return rows;
+  }
+  async fetchCandles(symbol: string, tf: Tf, from: number, to: number, now = Date.now()): Promise<Candle[]> {
+    const out: Candle[] = [];
+    for (let d = floorTo(from, MS.day); d <= to && d + MS.day <= now; d += MS.day) {
+      const m1 = await this.day(symbol, d);
+      const rows = tf === '1m' ? m1 : aggregate(m1, '1m', tf, d + MS.day);
+      for (const k of rows) if (k.ts >= from && k.ts <= to) out.push(k);
+    }
+    return out;
+  }
+  /** Delayed: close of the newest completed tick hour (Dukascopy has no real-time public feed). */
+  async latestPrice(symbol: string, now = Date.now()): Promise<number> {
+    const day = floorTo(now, MS.day);
+    const m = await this.polite(() => dukascopyTodayHours(this.cfg, symbol, day, now));
+    if (!m.length) throw new Error('dukascopy: no completed tick hour today');
+    return m[m.length - 1].c;
+  }
+}

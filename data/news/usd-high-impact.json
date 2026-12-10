@@ -1,0 +1,3769 @@
+{
+ "version": 1,
+ "built": "2026-12-10",
+ "sources": {
+  "CPI": "https://www.bls.gov/bls/news-release/cpi.htm",
+  "PPI": "https://www.bls.gov/bls/news-release/ppi.htm",
+  "NFP": "https://www.bls.gov/bls/news-release/empsit.htm",
+  "FOMC": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (2021-2027) + fomchistorical2020.htm"
+ },
+ "coverage": {
+  "CPI": "2020-01 .. 2026-11-10 (Oct-2025 CPI not published: 2025 shutdown)",
+  "PPI": "2020-01 .. 2026-11-13",
+  "NFP": "2020-01 .. 2026-12-04",
+  "FOMC": "2020 .. 2027 scheduled meetings (2027 = published schedule)",
+  "not_covered": "Fed Chair speeches other than FOMC press conferences (Jackson Hole, testimony); notation votes; events after the last archived release; non-USD events"
+ },
+ "events": [
+  {
+   "ts": 1578663000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-01-10",
+   "time_et": "08:30",
+   "utc": "2020-01-10T13:30Z"
+  },
+  {
+   "ts": 1579008600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-01-14",
+   "time_et": "08:30",
+   "utc": "2020-01-14T13:30Z"
+  },
+  {
+   "ts": 1579095000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-01-15",
+   "time_et": "08:30",
+   "utc": "2020-01-15T13:30Z"
+  },
+  {
+   "ts": 1580324400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2020-01-29",
+   "time_et": "14:00",
+   "utc": "2020-01-29T19:00Z"
+  },
+  {
+   "ts": 1580326200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2020-01-29",
+   "time_et": "14:30",
+   "utc": "2020-01-29T19:30Z"
+  },
+  {
+   "ts": 1581082200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-02-07",
+   "time_et": "08:30",
+   "utc": "2020-02-07T13:30Z"
+  },
+  {
+   "ts": 1581600600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-02-13",
+   "time_et": "08:30",
+   "utc": "2020-02-13T13:30Z"
+  },
+  {
+   "ts": 1582119000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-02-19",
+   "time_et": "08:30",
+   "utc": "2020-02-19T13:30Z"
+  },
+  {
+   "ts": 1583247600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision (unscheduled)",
+   "kind": "FOMC",
+   "date_et": "2020-03-03",
+   "time_et": "10:00",
+   "utc": "2020-03-03T15:00Z"
+  },
+  {
+   "ts": 1583501400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-03-06",
+   "time_et": "08:30",
+   "utc": "2020-03-06T13:30Z"
+  },
+  {
+   "ts": 1583929800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-03-11",
+   "time_et": "08:30",
+   "utc": "2020-03-11T12:30Z"
+  },
+  {
+   "ts": 1584016200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-03-12",
+   "time_et": "08:30",
+   "utc": "2020-03-12T12:30Z"
+  },
+  {
+   "ts": 1584306000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision (unscheduled)",
+   "kind": "FOMC",
+   "date_et": "2020-03-15",
+   "time_et": "17:00",
+   "utc": "2020-03-15T21:00Z"
+  },
+  {
+   "ts": 1585917000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-04-03",
+   "time_et": "08:30",
+   "utc": "2020-04-03T12:30Z"
+  },
+  {
+   "ts": 1586435400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-04-09",
+   "time_et": "08:30",
+   "utc": "2020-04-09T12:30Z"
+  },
+  {
+   "ts": 1586521800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-04-10",
+   "time_et": "08:30",
+   "utc": "2020-04-10T12:30Z"
+  },
+  {
+   "ts": 1588183200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2020-04-29",
+   "time_et": "14:00",
+   "utc": "2020-04-29T18:00Z"
+  },
+  {
+   "ts": 1588185000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2020-04-29",
+   "time_et": "14:30",
+   "utc": "2020-04-29T18:30Z"
+  },
+  {
+   "ts": 1588941000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-05-08",
+   "time_et": "08:30",
+   "utc": "2020-05-08T12:30Z"
+  },
+  {
+   "ts": 1589286600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-05-12",
+   "time_et": "08:30",
+   "utc": "2020-05-12T12:30Z"
+  },
+  {
+   "ts": 1589373000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-05-13",
+   "time_et": "08:30",
+   "utc": "2020-05-13T12:30Z"
+  },
+  {
+   "ts": 1591360200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-06-05",
+   "time_et": "08:30",
+   "utc": "2020-06-05T12:30Z"
+  },
+  {
+   "ts": 1591792200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-06-10",
+   "time_et": "08:30",
+   "utc": "2020-06-10T12:30Z"
+  },
+  {
+   "ts": 1591812000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2020-06-10",
+   "time_et": "14:00",
+   "utc": "2020-06-10T18:00Z"
+  },
+  {
+   "ts": 1591813800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2020-06-10",
+   "time_et": "14:30",
+   "utc": "2020-06-10T18:30Z"
+  },
+  {
+   "ts": 1591878600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-06-11",
+   "time_et": "08:30",
+   "utc": "2020-06-11T12:30Z"
+  },
+  {
+   "ts": 1593693000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-07-02",
+   "time_et": "08:30",
+   "utc": "2020-07-02T12:30Z"
+  },
+  {
+   "ts": 1594384200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-07-10",
+   "time_et": "08:30",
+   "utc": "2020-07-10T12:30Z"
+  },
+  {
+   "ts": 1594729800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-07-14",
+   "time_et": "08:30",
+   "utc": "2020-07-14T12:30Z"
+  },
+  {
+   "ts": 1596045600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2020-07-29",
+   "time_et": "14:00",
+   "utc": "2020-07-29T18:00Z"
+  },
+  {
+   "ts": 1596047400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2020-07-29",
+   "time_et": "14:30",
+   "utc": "2020-07-29T18:30Z"
+  },
+  {
+   "ts": 1596803400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-08-07",
+   "time_et": "08:30",
+   "utc": "2020-08-07T12:30Z"
+  },
+  {
+   "ts": 1597149000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-08-11",
+   "time_et": "08:30",
+   "utc": "2020-08-11T12:30Z"
+  },
+  {
+   "ts": 1597235400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-08-12",
+   "time_et": "08:30",
+   "utc": "2020-08-12T12:30Z"
+  },
+  {
+   "ts": 1599222600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-09-04",
+   "time_et": "08:30",
+   "utc": "2020-09-04T12:30Z"
+  },
+  {
+   "ts": 1599741000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-09-10",
+   "time_et": "08:30",
+   "utc": "2020-09-10T12:30Z"
+  },
+  {
+   "ts": 1599827400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-09-11",
+   "time_et": "08:30",
+   "utc": "2020-09-11T12:30Z"
+  },
+  {
+   "ts": 1600279200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2020-09-16",
+   "time_et": "14:00",
+   "utc": "2020-09-16T18:00Z"
+  },
+  {
+   "ts": 1600281000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2020-09-16",
+   "time_et": "14:30",
+   "utc": "2020-09-16T18:30Z"
+  },
+  {
+   "ts": 1601641800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-10-02",
+   "time_et": "08:30",
+   "utc": "2020-10-02T12:30Z"
+  },
+  {
+   "ts": 1602592200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-10-13",
+   "time_et": "08:30",
+   "utc": "2020-10-13T12:30Z"
+  },
+  {
+   "ts": 1602678600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-10-14",
+   "time_et": "08:30",
+   "utc": "2020-10-14T12:30Z"
+  },
+  {
+   "ts": 1604602800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2020-11-05",
+   "time_et": "14:00",
+   "utc": "2020-11-05T19:00Z"
+  },
+  {
+   "ts": 1604604600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2020-11-05",
+   "time_et": "14:30",
+   "utc": "2020-11-05T19:30Z"
+  },
+  {
+   "ts": 1604669400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-11-06",
+   "time_et": "08:30",
+   "utc": "2020-11-06T13:30Z"
+  },
+  {
+   "ts": 1605187800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-11-12",
+   "time_et": "08:30",
+   "utc": "2020-11-12T13:30Z"
+  },
+  {
+   "ts": 1605274200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-11-13",
+   "time_et": "08:30",
+   "utc": "2020-11-13T13:30Z"
+  },
+  {
+   "ts": 1607088600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2020-12-04",
+   "time_et": "08:30",
+   "utc": "2020-12-04T13:30Z"
+  },
+  {
+   "ts": 1607607000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2020-12-10",
+   "time_et": "08:30",
+   "utc": "2020-12-10T13:30Z"
+  },
+  {
+   "ts": 1607693400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2020-12-11",
+   "time_et": "08:30",
+   "utc": "2020-12-11T13:30Z"
+  },
+  {
+   "ts": 1608145200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2020-12-16",
+   "time_et": "14:00",
+   "utc": "2020-12-16T19:00Z"
+  },
+  {
+   "ts": 1608147000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2020-12-16",
+   "time_et": "14:30",
+   "utc": "2020-12-16T19:30Z"
+  },
+  {
+   "ts": 1610112600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-01-08",
+   "time_et": "08:30",
+   "utc": "2021-01-08T13:30Z"
+  },
+  {
+   "ts": 1610544600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-01-13",
+   "time_et": "08:30",
+   "utc": "2021-01-13T13:30Z"
+  },
+  {
+   "ts": 1610717400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-01-15",
+   "time_et": "08:30",
+   "utc": "2021-01-15T13:30Z"
+  },
+  {
+   "ts": 1611774000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2021-01-27",
+   "time_et": "14:00",
+   "utc": "2021-01-27T19:00Z"
+  },
+  {
+   "ts": 1611775800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2021-01-27",
+   "time_et": "14:30",
+   "utc": "2021-01-27T19:30Z"
+  },
+  {
+   "ts": 1612531800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-02-05",
+   "time_et": "08:30",
+   "utc": "2021-02-05T13:30Z"
+  },
+  {
+   "ts": 1612963800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-02-10",
+   "time_et": "08:30",
+   "utc": "2021-02-10T13:30Z"
+  },
+  {
+   "ts": 1613568600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-02-17",
+   "time_et": "08:30",
+   "utc": "2021-02-17T13:30Z"
+  },
+  {
+   "ts": 1614951000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-03-05",
+   "time_et": "08:30",
+   "utc": "2021-03-05T13:30Z"
+  },
+  {
+   "ts": 1615383000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-03-10",
+   "time_et": "08:30",
+   "utc": "2021-03-10T13:30Z"
+  },
+  {
+   "ts": 1615555800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-03-12",
+   "time_et": "08:30",
+   "utc": "2021-03-12T13:30Z"
+  },
+  {
+   "ts": 1616004000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2021-03-17",
+   "time_et": "14:00",
+   "utc": "2021-03-17T18:00Z"
+  },
+  {
+   "ts": 1616005800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2021-03-17",
+   "time_et": "14:30",
+   "utc": "2021-03-17T18:30Z"
+  },
+  {
+   "ts": 1617366600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-04-02",
+   "time_et": "08:30",
+   "utc": "2021-04-02T12:30Z"
+  },
+  {
+   "ts": 1617971400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-04-09",
+   "time_et": "08:30",
+   "utc": "2021-04-09T12:30Z"
+  },
+  {
+   "ts": 1618317000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-04-13",
+   "time_et": "08:30",
+   "utc": "2021-04-13T12:30Z"
+  },
+  {
+   "ts": 1619632800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2021-04-28",
+   "time_et": "14:00",
+   "utc": "2021-04-28T18:00Z"
+  },
+  {
+   "ts": 1619634600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2021-04-28",
+   "time_et": "14:30",
+   "utc": "2021-04-28T18:30Z"
+  },
+  {
+   "ts": 1620390600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-05-07",
+   "time_et": "08:30",
+   "utc": "2021-05-07T12:30Z"
+  },
+  {
+   "ts": 1620822600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-05-12",
+   "time_et": "08:30",
+   "utc": "2021-05-12T12:30Z"
+  },
+  {
+   "ts": 1620909000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-05-13",
+   "time_et": "08:30",
+   "utc": "2021-05-13T12:30Z"
+  },
+  {
+   "ts": 1622809800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-06-04",
+   "time_et": "08:30",
+   "utc": "2021-06-04T12:30Z"
+  },
+  {
+   "ts": 1623328200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-06-10",
+   "time_et": "08:30",
+   "utc": "2021-06-10T12:30Z"
+  },
+  {
+   "ts": 1623760200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-06-15",
+   "time_et": "08:30",
+   "utc": "2021-06-15T12:30Z"
+  },
+  {
+   "ts": 1623866400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2021-06-16",
+   "time_et": "14:00",
+   "utc": "2021-06-16T18:00Z"
+  },
+  {
+   "ts": 1623868200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2021-06-16",
+   "time_et": "14:30",
+   "utc": "2021-06-16T18:30Z"
+  },
+  {
+   "ts": 1625229000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-07-02",
+   "time_et": "08:30",
+   "utc": "2021-07-02T12:30Z"
+  },
+  {
+   "ts": 1626179400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-07-13",
+   "time_et": "08:30",
+   "utc": "2021-07-13T12:30Z"
+  },
+  {
+   "ts": 1626265800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-07-14",
+   "time_et": "08:30",
+   "utc": "2021-07-14T12:30Z"
+  },
+  {
+   "ts": 1627495200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2021-07-28",
+   "time_et": "14:00",
+   "utc": "2021-07-28T18:00Z"
+  },
+  {
+   "ts": 1627497000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2021-07-28",
+   "time_et": "14:30",
+   "utc": "2021-07-28T18:30Z"
+  },
+  {
+   "ts": 1628253000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-08-06",
+   "time_et": "08:30",
+   "utc": "2021-08-06T12:30Z"
+  },
+  {
+   "ts": 1628685000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-08-11",
+   "time_et": "08:30",
+   "utc": "2021-08-11T12:30Z"
+  },
+  {
+   "ts": 1628771400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-08-12",
+   "time_et": "08:30",
+   "utc": "2021-08-12T12:30Z"
+  },
+  {
+   "ts": 1630672200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-09-03",
+   "time_et": "08:30",
+   "utc": "2021-09-03T12:30Z"
+  },
+  {
+   "ts": 1631277000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-09-10",
+   "time_et": "08:30",
+   "utc": "2021-09-10T12:30Z"
+  },
+  {
+   "ts": 1631622600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-09-14",
+   "time_et": "08:30",
+   "utc": "2021-09-14T12:30Z"
+  },
+  {
+   "ts": 1632333600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2021-09-22",
+   "time_et": "14:00",
+   "utc": "2021-09-22T18:00Z"
+  },
+  {
+   "ts": 1632335400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2021-09-22",
+   "time_et": "14:30",
+   "utc": "2021-09-22T18:30Z"
+  },
+  {
+   "ts": 1633696200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-10-08",
+   "time_et": "08:30",
+   "utc": "2021-10-08T12:30Z"
+  },
+  {
+   "ts": 1634128200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-10-13",
+   "time_et": "08:30",
+   "utc": "2021-10-13T12:30Z"
+  },
+  {
+   "ts": 1634214600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-10-14",
+   "time_et": "08:30",
+   "utc": "2021-10-14T12:30Z"
+  },
+  {
+   "ts": 1635962400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2021-11-03",
+   "time_et": "14:00",
+   "utc": "2021-11-03T18:00Z"
+  },
+  {
+   "ts": 1635964200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2021-11-03",
+   "time_et": "14:30",
+   "utc": "2021-11-03T18:30Z"
+  },
+  {
+   "ts": 1636115400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-11-05",
+   "time_et": "08:30",
+   "utc": "2021-11-05T12:30Z"
+  },
+  {
+   "ts": 1636464600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-11-09",
+   "time_et": "08:30",
+   "utc": "2021-11-09T13:30Z"
+  },
+  {
+   "ts": 1636551000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-11-10",
+   "time_et": "08:30",
+   "utc": "2021-11-10T13:30Z"
+  },
+  {
+   "ts": 1638538200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2021-12-03",
+   "time_et": "08:30",
+   "utc": "2021-12-03T13:30Z"
+  },
+  {
+   "ts": 1639143000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2021-12-10",
+   "time_et": "08:30",
+   "utc": "2021-12-10T13:30Z"
+  },
+  {
+   "ts": 1639488600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2021-12-14",
+   "time_et": "08:30",
+   "utc": "2021-12-14T13:30Z"
+  },
+  {
+   "ts": 1639594800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2021-12-15",
+   "time_et": "14:00",
+   "utc": "2021-12-15T19:00Z"
+  },
+  {
+   "ts": 1639596600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2021-12-15",
+   "time_et": "14:30",
+   "utc": "2021-12-15T19:30Z"
+  },
+  {
+   "ts": 1641562200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-01-07",
+   "time_et": "08:30",
+   "utc": "2022-01-07T13:30Z"
+  },
+  {
+   "ts": 1641994200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-01-12",
+   "time_et": "08:30",
+   "utc": "2022-01-12T13:30Z"
+  },
+  {
+   "ts": 1642080600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-01-13",
+   "time_et": "08:30",
+   "utc": "2022-01-13T13:30Z"
+  },
+  {
+   "ts": 1643223600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2022-01-26",
+   "time_et": "14:00",
+   "utc": "2022-01-26T19:00Z"
+  },
+  {
+   "ts": 1643225400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2022-01-26",
+   "time_et": "14:30",
+   "utc": "2022-01-26T19:30Z"
+  },
+  {
+   "ts": 1643981400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-02-04",
+   "time_et": "08:30",
+   "utc": "2022-02-04T13:30Z"
+  },
+  {
+   "ts": 1644499800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-02-10",
+   "time_et": "08:30",
+   "utc": "2022-02-10T13:30Z"
+  },
+  {
+   "ts": 1644931800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-02-15",
+   "time_et": "08:30",
+   "utc": "2022-02-15T13:30Z"
+  },
+  {
+   "ts": 1646400600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-03-04",
+   "time_et": "08:30",
+   "utc": "2022-03-04T13:30Z"
+  },
+  {
+   "ts": 1646919000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-03-10",
+   "time_et": "08:30",
+   "utc": "2022-03-10T13:30Z"
+  },
+  {
+   "ts": 1647347400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-03-15",
+   "time_et": "08:30",
+   "utc": "2022-03-15T12:30Z"
+  },
+  {
+   "ts": 1647453600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2022-03-16",
+   "time_et": "14:00",
+   "utc": "2022-03-16T18:00Z"
+  },
+  {
+   "ts": 1647455400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2022-03-16",
+   "time_et": "14:30",
+   "utc": "2022-03-16T18:30Z"
+  },
+  {
+   "ts": 1648816200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-04-01",
+   "time_et": "08:30",
+   "utc": "2022-04-01T12:30Z"
+  },
+  {
+   "ts": 1649766600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-04-12",
+   "time_et": "08:30",
+   "utc": "2022-04-12T12:30Z"
+  },
+  {
+   "ts": 1649853000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-04-13",
+   "time_et": "08:30",
+   "utc": "2022-04-13T12:30Z"
+  },
+  {
+   "ts": 1651687200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2022-05-04",
+   "time_et": "14:00",
+   "utc": "2022-05-04T18:00Z"
+  },
+  {
+   "ts": 1651689000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2022-05-04",
+   "time_et": "14:30",
+   "utc": "2022-05-04T18:30Z"
+  },
+  {
+   "ts": 1651840200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-05-06",
+   "time_et": "08:30",
+   "utc": "2022-05-06T12:30Z"
+  },
+  {
+   "ts": 1652272200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-05-11",
+   "time_et": "08:30",
+   "utc": "2022-05-11T12:30Z"
+  },
+  {
+   "ts": 1652358600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-05-12",
+   "time_et": "08:30",
+   "utc": "2022-05-12T12:30Z"
+  },
+  {
+   "ts": 1654259400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-06-03",
+   "time_et": "08:30",
+   "utc": "2022-06-03T12:30Z"
+  },
+  {
+   "ts": 1654864200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-06-10",
+   "time_et": "08:30",
+   "utc": "2022-06-10T12:30Z"
+  },
+  {
+   "ts": 1655209800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-06-14",
+   "time_et": "08:30",
+   "utc": "2022-06-14T12:30Z"
+  },
+  {
+   "ts": 1655316000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2022-06-15",
+   "time_et": "14:00",
+   "utc": "2022-06-15T18:00Z"
+  },
+  {
+   "ts": 1655317800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2022-06-15",
+   "time_et": "14:30",
+   "utc": "2022-06-15T18:30Z"
+  },
+  {
+   "ts": 1657283400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-07-08",
+   "time_et": "08:30",
+   "utc": "2022-07-08T12:30Z"
+  },
+  {
+   "ts": 1657715400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-07-13",
+   "time_et": "08:30",
+   "utc": "2022-07-13T12:30Z"
+  },
+  {
+   "ts": 1657801800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-07-14",
+   "time_et": "08:30",
+   "utc": "2022-07-14T12:30Z"
+  },
+  {
+   "ts": 1658944800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2022-07-27",
+   "time_et": "14:00",
+   "utc": "2022-07-27T18:00Z"
+  },
+  {
+   "ts": 1658946600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2022-07-27",
+   "time_et": "14:30",
+   "utc": "2022-07-27T18:30Z"
+  },
+  {
+   "ts": 1659702600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-08-05",
+   "time_et": "08:30",
+   "utc": "2022-08-05T12:30Z"
+  },
+  {
+   "ts": 1660134600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-08-10",
+   "time_et": "08:30",
+   "utc": "2022-08-10T12:30Z"
+  },
+  {
+   "ts": 1660221000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-08-11",
+   "time_et": "08:30",
+   "utc": "2022-08-11T12:30Z"
+  },
+  {
+   "ts": 1662121800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-09-02",
+   "time_et": "08:30",
+   "utc": "2022-09-02T12:30Z"
+  },
+  {
+   "ts": 1663072200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-09-13",
+   "time_et": "08:30",
+   "utc": "2022-09-13T12:30Z"
+  },
+  {
+   "ts": 1663158600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-09-14",
+   "time_et": "08:30",
+   "utc": "2022-09-14T12:30Z"
+  },
+  {
+   "ts": 1663783200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2022-09-21",
+   "time_et": "14:00",
+   "utc": "2022-09-21T18:00Z"
+  },
+  {
+   "ts": 1663785000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2022-09-21",
+   "time_et": "14:30",
+   "utc": "2022-09-21T18:30Z"
+  },
+  {
+   "ts": 1665145800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-10-07",
+   "time_et": "08:30",
+   "utc": "2022-10-07T12:30Z"
+  },
+  {
+   "ts": 1665577800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-10-12",
+   "time_et": "08:30",
+   "utc": "2022-10-12T12:30Z"
+  },
+  {
+   "ts": 1665664200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-10-13",
+   "time_et": "08:30",
+   "utc": "2022-10-13T12:30Z"
+  },
+  {
+   "ts": 1667412000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2022-11-02",
+   "time_et": "14:00",
+   "utc": "2022-11-02T18:00Z"
+  },
+  {
+   "ts": 1667413800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2022-11-02",
+   "time_et": "14:30",
+   "utc": "2022-11-02T18:30Z"
+  },
+  {
+   "ts": 1667565000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-11-04",
+   "time_et": "08:30",
+   "utc": "2022-11-04T12:30Z"
+  },
+  {
+   "ts": 1668087000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-11-10",
+   "time_et": "08:30",
+   "utc": "2022-11-10T13:30Z"
+  },
+  {
+   "ts": 1668519000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-11-15",
+   "time_et": "08:30",
+   "utc": "2022-11-15T13:30Z"
+  },
+  {
+   "ts": 1669987800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2022-12-02",
+   "time_et": "08:30",
+   "utc": "2022-12-02T13:30Z"
+  },
+  {
+   "ts": 1670592600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2022-12-09",
+   "time_et": "08:30",
+   "utc": "2022-12-09T13:30Z"
+  },
+  {
+   "ts": 1670938200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2022-12-13",
+   "time_et": "08:30",
+   "utc": "2022-12-13T13:30Z"
+  },
+  {
+   "ts": 1671044400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2022-12-14",
+   "time_et": "14:00",
+   "utc": "2022-12-14T19:00Z"
+  },
+  {
+   "ts": 1671046200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2022-12-14",
+   "time_et": "14:30",
+   "utc": "2022-12-14T19:30Z"
+  },
+  {
+   "ts": 1673011800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-01-06",
+   "time_et": "08:30",
+   "utc": "2023-01-06T13:30Z"
+  },
+  {
+   "ts": 1673530200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-01-12",
+   "time_et": "08:30",
+   "utc": "2023-01-12T13:30Z"
+  },
+  {
+   "ts": 1674048600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-01-18",
+   "time_et": "08:30",
+   "utc": "2023-01-18T13:30Z"
+  },
+  {
+   "ts": 1675278000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2023-02-01",
+   "time_et": "14:00",
+   "utc": "2023-02-01T19:00Z"
+  },
+  {
+   "ts": 1675279800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2023-02-01",
+   "time_et": "14:30",
+   "utc": "2023-02-01T19:30Z"
+  },
+  {
+   "ts": 1675431000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-02-03",
+   "time_et": "08:30",
+   "utc": "2023-02-03T13:30Z"
+  },
+  {
+   "ts": 1676381400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-02-14",
+   "time_et": "08:30",
+   "utc": "2023-02-14T13:30Z"
+  },
+  {
+   "ts": 1676554200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-02-16",
+   "time_et": "08:30",
+   "utc": "2023-02-16T13:30Z"
+  },
+  {
+   "ts": 1678455000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-03-10",
+   "time_et": "08:30",
+   "utc": "2023-03-10T13:30Z"
+  },
+  {
+   "ts": 1678797000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-03-14",
+   "time_et": "08:30",
+   "utc": "2023-03-14T12:30Z"
+  },
+  {
+   "ts": 1678883400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-03-15",
+   "time_et": "08:30",
+   "utc": "2023-03-15T12:30Z"
+  },
+  {
+   "ts": 1679508000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2023-03-22",
+   "time_et": "14:00",
+   "utc": "2023-03-22T18:00Z"
+  },
+  {
+   "ts": 1679509800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2023-03-22",
+   "time_et": "14:30",
+   "utc": "2023-03-22T18:30Z"
+  },
+  {
+   "ts": 1680870600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-04-07",
+   "time_et": "08:30",
+   "utc": "2023-04-07T12:30Z"
+  },
+  {
+   "ts": 1681302600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-04-12",
+   "time_et": "08:30",
+   "utc": "2023-04-12T12:30Z"
+  },
+  {
+   "ts": 1681389000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-04-13",
+   "time_et": "08:30",
+   "utc": "2023-04-13T12:30Z"
+  },
+  {
+   "ts": 1683136800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2023-05-03",
+   "time_et": "14:00",
+   "utc": "2023-05-03T18:00Z"
+  },
+  {
+   "ts": 1683138600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2023-05-03",
+   "time_et": "14:30",
+   "utc": "2023-05-03T18:30Z"
+  },
+  {
+   "ts": 1683289800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-05-05",
+   "time_et": "08:30",
+   "utc": "2023-05-05T12:30Z"
+  },
+  {
+   "ts": 1683721800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-05-10",
+   "time_et": "08:30",
+   "utc": "2023-05-10T12:30Z"
+  },
+  {
+   "ts": 1683808200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-05-11",
+   "time_et": "08:30",
+   "utc": "2023-05-11T12:30Z"
+  },
+  {
+   "ts": 1685709000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-06-02",
+   "time_et": "08:30",
+   "utc": "2023-06-02T12:30Z"
+  },
+  {
+   "ts": 1686659400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-06-13",
+   "time_et": "08:30",
+   "utc": "2023-06-13T12:30Z"
+  },
+  {
+   "ts": 1686745800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-06-14",
+   "time_et": "08:30",
+   "utc": "2023-06-14T12:30Z"
+  },
+  {
+   "ts": 1686765600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2023-06-14",
+   "time_et": "14:00",
+   "utc": "2023-06-14T18:00Z"
+  },
+  {
+   "ts": 1686767400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2023-06-14",
+   "time_et": "14:30",
+   "utc": "2023-06-14T18:30Z"
+  },
+  {
+   "ts": 1688733000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-07-07",
+   "time_et": "08:30",
+   "utc": "2023-07-07T12:30Z"
+  },
+  {
+   "ts": 1689165000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-07-12",
+   "time_et": "08:30",
+   "utc": "2023-07-12T12:30Z"
+  },
+  {
+   "ts": 1689251400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-07-13",
+   "time_et": "08:30",
+   "utc": "2023-07-13T12:30Z"
+  },
+  {
+   "ts": 1690394400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2023-07-26",
+   "time_et": "14:00",
+   "utc": "2023-07-26T18:00Z"
+  },
+  {
+   "ts": 1690396200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2023-07-26",
+   "time_et": "14:30",
+   "utc": "2023-07-26T18:30Z"
+  },
+  {
+   "ts": 1691152200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-08-04",
+   "time_et": "08:30",
+   "utc": "2023-08-04T12:30Z"
+  },
+  {
+   "ts": 1691670600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-08-10",
+   "time_et": "08:30",
+   "utc": "2023-08-10T12:30Z"
+  },
+  {
+   "ts": 1691757000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-08-11",
+   "time_et": "08:30",
+   "utc": "2023-08-11T12:30Z"
+  },
+  {
+   "ts": 1693571400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-09-01",
+   "time_et": "08:30",
+   "utc": "2023-09-01T12:30Z"
+  },
+  {
+   "ts": 1694608200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-09-13",
+   "time_et": "08:30",
+   "utc": "2023-09-13T12:30Z"
+  },
+  {
+   "ts": 1694694600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-09-14",
+   "time_et": "08:30",
+   "utc": "2023-09-14T12:30Z"
+  },
+  {
+   "ts": 1695232800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2023-09-20",
+   "time_et": "14:00",
+   "utc": "2023-09-20T18:00Z"
+  },
+  {
+   "ts": 1695234600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2023-09-20",
+   "time_et": "14:30",
+   "utc": "2023-09-20T18:30Z"
+  },
+  {
+   "ts": 1696595400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-10-06",
+   "time_et": "08:30",
+   "utc": "2023-10-06T12:30Z"
+  },
+  {
+   "ts": 1697027400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-10-11",
+   "time_et": "08:30",
+   "utc": "2023-10-11T12:30Z"
+  },
+  {
+   "ts": 1697113800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-10-12",
+   "time_et": "08:30",
+   "utc": "2023-10-12T12:30Z"
+  },
+  {
+   "ts": 1698861600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2023-11-01",
+   "time_et": "14:00",
+   "utc": "2023-11-01T18:00Z"
+  },
+  {
+   "ts": 1698863400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2023-11-01",
+   "time_et": "14:30",
+   "utc": "2023-11-01T18:30Z"
+  },
+  {
+   "ts": 1699014600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-11-03",
+   "time_et": "08:30",
+   "utc": "2023-11-03T12:30Z"
+  },
+  {
+   "ts": 1699968600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-11-14",
+   "time_et": "08:30",
+   "utc": "2023-11-14T13:30Z"
+  },
+  {
+   "ts": 1700055000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-11-15",
+   "time_et": "08:30",
+   "utc": "2023-11-15T13:30Z"
+  },
+  {
+   "ts": 1702042200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2023-12-08",
+   "time_et": "08:30",
+   "utc": "2023-12-08T13:30Z"
+  },
+  {
+   "ts": 1702387800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2023-12-12",
+   "time_et": "08:30",
+   "utc": "2023-12-12T13:30Z"
+  },
+  {
+   "ts": 1702474200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2023-12-13",
+   "time_et": "08:30",
+   "utc": "2023-12-13T13:30Z"
+  },
+  {
+   "ts": 1702494000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2023-12-13",
+   "time_et": "14:00",
+   "utc": "2023-12-13T19:00Z"
+  },
+  {
+   "ts": 1702495800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2023-12-13",
+   "time_et": "14:30",
+   "utc": "2023-12-13T19:30Z"
+  },
+  {
+   "ts": 1704461400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-01-05",
+   "time_et": "08:30",
+   "utc": "2024-01-05T13:30Z"
+  },
+  {
+   "ts": 1704979800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-01-11",
+   "time_et": "08:30",
+   "utc": "2024-01-11T13:30Z"
+  },
+  {
+   "ts": 1705066200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-01-12",
+   "time_et": "08:30",
+   "utc": "2024-01-12T13:30Z"
+  },
+  {
+   "ts": 1706727600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2024-01-31",
+   "time_et": "14:00",
+   "utc": "2024-01-31T19:00Z"
+  },
+  {
+   "ts": 1706729400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2024-01-31",
+   "time_et": "14:30",
+   "utc": "2024-01-31T19:30Z"
+  },
+  {
+   "ts": 1706880600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-02-02",
+   "time_et": "08:30",
+   "utc": "2024-02-02T13:30Z"
+  },
+  {
+   "ts": 1707831000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-02-13",
+   "time_et": "08:30",
+   "utc": "2024-02-13T13:30Z"
+  },
+  {
+   "ts": 1708090200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-02-16",
+   "time_et": "08:30",
+   "utc": "2024-02-16T13:30Z"
+  },
+  {
+   "ts": 1709904600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-03-08",
+   "time_et": "08:30",
+   "utc": "2024-03-08T13:30Z"
+  },
+  {
+   "ts": 1710246600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-03-12",
+   "time_et": "08:30",
+   "utc": "2024-03-12T12:30Z"
+  },
+  {
+   "ts": 1710419400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-03-14",
+   "time_et": "08:30",
+   "utc": "2024-03-14T12:30Z"
+  },
+  {
+   "ts": 1710957600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2024-03-20",
+   "time_et": "14:00",
+   "utc": "2024-03-20T18:00Z"
+  },
+  {
+   "ts": 1710959400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2024-03-20",
+   "time_et": "14:30",
+   "utc": "2024-03-20T18:30Z"
+  },
+  {
+   "ts": 1712320200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-04-05",
+   "time_et": "08:30",
+   "utc": "2024-04-05T12:30Z"
+  },
+  {
+   "ts": 1712752200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-04-10",
+   "time_et": "08:30",
+   "utc": "2024-04-10T12:30Z"
+  },
+  {
+   "ts": 1712838600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-04-11",
+   "time_et": "08:30",
+   "utc": "2024-04-11T12:30Z"
+  },
+  {
+   "ts": 1714586400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2024-05-01",
+   "time_et": "14:00",
+   "utc": "2024-05-01T18:00Z"
+  },
+  {
+   "ts": 1714588200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2024-05-01",
+   "time_et": "14:30",
+   "utc": "2024-05-01T18:30Z"
+  },
+  {
+   "ts": 1714739400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-05-03",
+   "time_et": "08:30",
+   "utc": "2024-05-03T12:30Z"
+  },
+  {
+   "ts": 1715689800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-05-14",
+   "time_et": "08:30",
+   "utc": "2024-05-14T12:30Z"
+  },
+  {
+   "ts": 1715776200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-05-15",
+   "time_et": "08:30",
+   "utc": "2024-05-15T12:30Z"
+  },
+  {
+   "ts": 1717763400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-06-07",
+   "time_et": "08:30",
+   "utc": "2024-06-07T12:30Z"
+  },
+  {
+   "ts": 1718195400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-06-12",
+   "time_et": "08:30",
+   "utc": "2024-06-12T12:30Z"
+  },
+  {
+   "ts": 1718215200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2024-06-12",
+   "time_et": "14:00",
+   "utc": "2024-06-12T18:00Z"
+  },
+  {
+   "ts": 1718217000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2024-06-12",
+   "time_et": "14:30",
+   "utc": "2024-06-12T18:30Z"
+  },
+  {
+   "ts": 1718281800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-06-13",
+   "time_et": "08:30",
+   "utc": "2024-06-13T12:30Z"
+  },
+  {
+   "ts": 1720182600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-07-05",
+   "time_et": "08:30",
+   "utc": "2024-07-05T12:30Z"
+  },
+  {
+   "ts": 1720701000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-07-11",
+   "time_et": "08:30",
+   "utc": "2024-07-11T12:30Z"
+  },
+  {
+   "ts": 1720787400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-07-12",
+   "time_et": "08:30",
+   "utc": "2024-07-12T12:30Z"
+  },
+  {
+   "ts": 1722448800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2024-07-31",
+   "time_et": "14:00",
+   "utc": "2024-07-31T18:00Z"
+  },
+  {
+   "ts": 1722450600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2024-07-31",
+   "time_et": "14:30",
+   "utc": "2024-07-31T18:30Z"
+  },
+  {
+   "ts": 1722601800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-08-02",
+   "time_et": "08:30",
+   "utc": "2024-08-02T12:30Z"
+  },
+  {
+   "ts": 1723552200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-08-13",
+   "time_et": "08:30",
+   "utc": "2024-08-13T12:30Z"
+  },
+  {
+   "ts": 1723638600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-08-14",
+   "time_et": "08:30",
+   "utc": "2024-08-14T12:30Z"
+  },
+  {
+   "ts": 1725625800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-09-06",
+   "time_et": "08:30",
+   "utc": "2024-09-06T12:30Z"
+  },
+  {
+   "ts": 1726057800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-09-11",
+   "time_et": "08:30",
+   "utc": "2024-09-11T12:30Z"
+  },
+  {
+   "ts": 1726144200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-09-12",
+   "time_et": "08:30",
+   "utc": "2024-09-12T12:30Z"
+  },
+  {
+   "ts": 1726682400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2024-09-18",
+   "time_et": "14:00",
+   "utc": "2024-09-18T18:00Z"
+  },
+  {
+   "ts": 1726684200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2024-09-18",
+   "time_et": "14:30",
+   "utc": "2024-09-18T18:30Z"
+  },
+  {
+   "ts": 1728045000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-10-04",
+   "time_et": "08:30",
+   "utc": "2024-10-04T12:30Z"
+  },
+  {
+   "ts": 1728563400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-10-10",
+   "time_et": "08:30",
+   "utc": "2024-10-10T12:30Z"
+  },
+  {
+   "ts": 1728649800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-10-11",
+   "time_et": "08:30",
+   "utc": "2024-10-11T12:30Z"
+  },
+  {
+   "ts": 1730464200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-11-01",
+   "time_et": "08:30",
+   "utc": "2024-11-01T12:30Z"
+  },
+  {
+   "ts": 1731006000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2024-11-07",
+   "time_et": "14:00",
+   "utc": "2024-11-07T19:00Z"
+  },
+  {
+   "ts": 1731007800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2024-11-07",
+   "time_et": "14:30",
+   "utc": "2024-11-07T19:30Z"
+  },
+  {
+   "ts": 1731504600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-11-13",
+   "time_et": "08:30",
+   "utc": "2024-11-13T13:30Z"
+  },
+  {
+   "ts": 1731591000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-11-14",
+   "time_et": "08:30",
+   "utc": "2024-11-14T13:30Z"
+  },
+  {
+   "ts": 1733491800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2024-12-06",
+   "time_et": "08:30",
+   "utc": "2024-12-06T13:30Z"
+  },
+  {
+   "ts": 1733923800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2024-12-11",
+   "time_et": "08:30",
+   "utc": "2024-12-11T13:30Z"
+  },
+  {
+   "ts": 1734010200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2024-12-12",
+   "time_et": "08:30",
+   "utc": "2024-12-12T13:30Z"
+  },
+  {
+   "ts": 1734548400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2024-12-18",
+   "time_et": "14:00",
+   "utc": "2024-12-18T19:00Z"
+  },
+  {
+   "ts": 1734550200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2024-12-18",
+   "time_et": "14:30",
+   "utc": "2024-12-18T19:30Z"
+  },
+  {
+   "ts": 1736515800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2025-01-10",
+   "time_et": "08:30",
+   "utc": "2025-01-10T13:30Z"
+  },
+  {
+   "ts": 1736861400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2025-01-14",
+   "time_et": "08:30",
+   "utc": "2025-01-14T13:30Z"
+  },
+  {
+   "ts": 1736947800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2025-01-15",
+   "time_et": "08:30",
+   "utc": "2025-01-15T13:30Z"
+  },
+  {
+   "ts": 1738177200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2025-01-29",
+   "time_et": "14:00",
+   "utc": "2025-01-29T19:00Z"
+  },
+  {
+   "ts": 1738179000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2025-01-29",
+   "time_et": "14:30",
+   "utc": "2025-01-29T19:30Z"
+  },
+  {
+   "ts": 1738935000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2025-02-07",
+   "time_et": "08:30",
+   "utc": "2025-02-07T13:30Z"
+  },
+  {
+   "ts": 1739367000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2025-02-12",
+   "time_et": "08:30",
+   "utc": "2025-02-12T13:30Z"
+  },
+  {
+   "ts": 1739453400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2025-02-13",
+   "time_et": "08:30",
+   "utc": "2025-02-13T13:30Z"
+  },
+  {
+   "ts": 1741354200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2025-03-07",
+   "time_et": "08:30",
+   "utc": "2025-03-07T13:30Z"
+  },
+  {
+   "ts": 1741782600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2025-03-12",
+   "time_et": "08:30",
+   "utc": "2025-03-12T12:30Z"
+  },
+  {
+   "ts": 1741869000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2025-03-13",
+   "time_et": "08:30",
+   "utc": "2025-03-13T12:30Z"
+  },
+  {
+   "ts": 1742407200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2025-03-19",
+   "time_et": "14:00",
+   "utc": "2025-03-19T18:00Z"
+  },
+  {
+   "ts": 1742409000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2025-03-19",
+   "time_et": "14:30",
+   "utc": "2025-03-19T18:30Z"
+  },
+  {
+   "ts": 1743769800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2025-04-04",
+   "time_et": "08:30",
+   "utc": "2025-04-04T12:30Z"
+  },
+  {
+   "ts": 1744288200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2025-04-10",
+   "time_et": "08:30",
+   "utc": "2025-04-10T12:30Z"
+  },
+  {
+   "ts": 1744374600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2025-04-11",
+   "time_et": "08:30",
+   "utc": "2025-04-11T12:30Z"
+  },
+  {
+   "ts": 1746189000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2025-05-02",
+   "time_et": "08:30",
+   "utc": "2025-05-02T12:30Z"
+  },
+  {
+   "ts": 1746640800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2025-05-07",
+   "time_et": "14:00",
+   "utc": "2025-05-07T18:00Z"
+  },
+  {
+   "ts": 1746642600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2025-05-07",
+   "time_et": "14:30",
+   "utc": "2025-05-07T18:30Z"
+  },
+  {
+   "ts": 1747139400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2025-05-13",
+   "time_et": "08:30",
+   "utc": "2025-05-13T12:30Z"
+  },
+  {
+   "ts": 1747312200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2025-05-15",
+   "time_et": "08:30",
+   "utc": "2025-05-15T12:30Z"
+  },
+  {
+   "ts": 1749213000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2025-06-06",
+   "time_et": "08:30",
+   "utc": "2025-06-06T12:30Z"
+  },
+  {
+   "ts": 1749645000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2025-06-11",
+   "time_et": "08:30",
+   "utc": "2025-06-11T12:30Z"
+  },
+  {
+   "ts": 1749731400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2025-06-12",
+   "time_et": "08:30",
+   "utc": "2025-06-12T12:30Z"
+  },
+  {
+   "ts": 1750269600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2025-06-18",
+   "time_et": "14:00",
+   "utc": "2025-06-18T18:00Z"
+  },
+  {
+   "ts": 1750271400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2025-06-18",
+   "time_et": "14:30",
+   "utc": "2025-06-18T18:30Z"
+  },
+  {
+   "ts": 1751545800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2025-07-03",
+   "time_et": "08:30",
+   "utc": "2025-07-03T12:30Z"
+  },
+  {
+   "ts": 1752582600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2025-07-15",
+   "time_et": "08:30",
+   "utc": "2025-07-15T12:30Z"
+  },
+  {
+   "ts": 1752669000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2025-07-16",
+   "time_et": "08:30",
+   "utc": "2025-07-16T12:30Z"
+  },
+  {
+   "ts": 1753898400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2025-07-30",
+   "time_et": "14:00",
+   "utc": "2025-07-30T18:00Z"
+  },
+  {
+   "ts": 1753900200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2025-07-30",
+   "time_et": "14:30",
+   "utc": "2025-07-30T18:30Z"
+  },
+  {
+   "ts": 1754051400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2025-08-01",
+   "time_et": "08:30",
+   "utc": "2025-08-01T12:30Z"
+  },
+  {
+   "ts": 1755001800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2025-08-12",
+   "time_et": "08:30",
+   "utc": "2025-08-12T12:30Z"
+  },
+  {
+   "ts": 1755174600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2025-08-14",
+   "time_et": "08:30",
+   "utc": "2025-08-14T12:30Z"
+  },
+  {
+   "ts": 1757075400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2025-09-05",
+   "time_et": "08:30",
+   "utc": "2025-09-05T12:30Z"
+  },
+  {
+   "ts": 1757507400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2025-09-10",
+   "time_et": "08:30",
+   "utc": "2025-09-10T12:30Z"
+  },
+  {
+   "ts": 1757593800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2025-09-11",
+   "time_et": "08:30",
+   "utc": "2025-09-11T12:30Z"
+  },
+  {
+   "ts": 1758132000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2025-09-17",
+   "time_et": "14:00",
+   "utc": "2025-09-17T18:00Z"
+  },
+  {
+   "ts": 1758133800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2025-09-17",
+   "time_et": "14:30",
+   "utc": "2025-09-17T18:30Z"
+  },
+  {
+   "ts": 1761309000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2025-10-24",
+   "time_et": "08:30",
+   "utc": "2025-10-24T12:30Z"
+  },
+  {
+   "ts": 1761760800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2025-10-29",
+   "time_et": "14:00",
+   "utc": "2025-10-29T18:00Z"
+  },
+  {
+   "ts": 1761762600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2025-10-29",
+   "time_et": "14:30",
+   "utc": "2025-10-29T18:30Z"
+  },
+  {
+   "ts": 1763645400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2025-11-20",
+   "time_et": "08:30",
+   "utc": "2025-11-20T13:30Z"
+  },
+  {
+   "ts": 1764077400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2025-11-25",
+   "time_et": "08:30",
+   "utc": "2025-11-25T13:30Z"
+  },
+  {
+   "ts": 1765393200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2025-12-10",
+   "time_et": "14:00",
+   "utc": "2025-12-10T19:00Z"
+  },
+  {
+   "ts": 1765395000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2025-12-10",
+   "time_et": "14:30",
+   "utc": "2025-12-10T19:30Z"
+  },
+  {
+   "ts": 1765891800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2025-12-16",
+   "time_et": "08:30",
+   "utc": "2025-12-16T13:30Z"
+  },
+  {
+   "ts": 1766064600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2025-12-18",
+   "time_et": "08:30",
+   "utc": "2025-12-18T13:30Z"
+  },
+  {
+   "ts": 1767965400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-01-09",
+   "time_et": "08:30",
+   "utc": "2026-01-09T13:30Z"
+  },
+  {
+   "ts": 1768311000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-01-13",
+   "time_et": "08:30",
+   "utc": "2026-01-13T13:30Z"
+  },
+  {
+   "ts": 1768397400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-01-14",
+   "time_et": "08:30",
+   "utc": "2026-01-14T13:30Z"
+  },
+  {
+   "ts": 1769626800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2026-01-28",
+   "time_et": "14:00",
+   "utc": "2026-01-28T19:00Z"
+  },
+  {
+   "ts": 1769628600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2026-01-28",
+   "time_et": "14:30",
+   "utc": "2026-01-28T19:30Z"
+  },
+  {
+   "ts": 1769779800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-01-30",
+   "time_et": "08:30",
+   "utc": "2026-01-30T13:30Z"
+  },
+  {
+   "ts": 1770816600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-02-11",
+   "time_et": "08:30",
+   "utc": "2026-02-11T13:30Z"
+  },
+  {
+   "ts": 1770989400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-02-13",
+   "time_et": "08:30",
+   "utc": "2026-02-13T13:30Z"
+  },
+  {
+   "ts": 1772199000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-02-27",
+   "time_et": "08:30",
+   "utc": "2026-02-27T13:30Z"
+  },
+  {
+   "ts": 1772803800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-03-06",
+   "time_et": "08:30",
+   "utc": "2026-03-06T13:30Z"
+  },
+  {
+   "ts": 1773232200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-03-11",
+   "time_et": "08:30",
+   "utc": "2026-03-11T12:30Z"
+  },
+  {
+   "ts": 1773837000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-03-18",
+   "time_et": "08:30",
+   "utc": "2026-03-18T12:30Z"
+  },
+  {
+   "ts": 1773856800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2026-03-18",
+   "time_et": "14:00",
+   "utc": "2026-03-18T18:00Z"
+  },
+  {
+   "ts": 1773858600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2026-03-18",
+   "time_et": "14:30",
+   "utc": "2026-03-18T18:30Z"
+  },
+  {
+   "ts": 1775219400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-04-03",
+   "time_et": "08:30",
+   "utc": "2026-04-03T12:30Z"
+  },
+  {
+   "ts": 1775824200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-04-10",
+   "time_et": "08:30",
+   "utc": "2026-04-10T12:30Z"
+  },
+  {
+   "ts": 1776169800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-04-14",
+   "time_et": "08:30",
+   "utc": "2026-04-14T12:30Z"
+  },
+  {
+   "ts": 1777485600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2026-04-29",
+   "time_et": "14:00",
+   "utc": "2026-04-29T18:00Z"
+  },
+  {
+   "ts": 1777487400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2026-04-29",
+   "time_et": "14:30",
+   "utc": "2026-04-29T18:30Z"
+  },
+  {
+   "ts": 1778243400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-05-08",
+   "time_et": "08:30",
+   "utc": "2026-05-08T12:30Z"
+  },
+  {
+   "ts": 1778589000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-05-12",
+   "time_et": "08:30",
+   "utc": "2026-05-12T12:30Z"
+  },
+  {
+   "ts": 1778675400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-05-13",
+   "time_et": "08:30",
+   "utc": "2026-05-13T12:30Z"
+  },
+  {
+   "ts": 1780662600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-06-05",
+   "time_et": "08:30",
+   "utc": "2026-06-05T12:30Z"
+  },
+  {
+   "ts": 1781094600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-06-10",
+   "time_et": "08:30",
+   "utc": "2026-06-10T12:30Z"
+  },
+  {
+   "ts": 1781181000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-06-11",
+   "time_et": "08:30",
+   "utc": "2026-06-11T12:30Z"
+  },
+  {
+   "ts": 1781719200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2026-06-17",
+   "time_et": "14:00",
+   "utc": "2026-06-17T18:00Z"
+  },
+  {
+   "ts": 1781721000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2026-06-17",
+   "time_et": "14:30",
+   "utc": "2026-06-17T18:30Z"
+  },
+  {
+   "ts": 1782995400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-07-02",
+   "time_et": "08:30",
+   "utc": "2026-07-02T12:30Z"
+  },
+  {
+   "ts": 1784032200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-07-14",
+   "time_et": "08:30",
+   "utc": "2026-07-14T12:30Z"
+  },
+  {
+   "ts": 1784118600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-07-15",
+   "time_et": "08:30",
+   "utc": "2026-07-15T12:30Z"
+  },
+  {
+   "ts": 1785348000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2026-07-29",
+   "time_et": "14:00",
+   "utc": "2026-07-29T18:00Z"
+  },
+  {
+   "ts": 1785349800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2026-07-29",
+   "time_et": "14:30",
+   "utc": "2026-07-29T18:30Z"
+  },
+  {
+   "ts": 1786105800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-08-07",
+   "time_et": "08:30",
+   "utc": "2026-08-07T12:30Z"
+  },
+  {
+   "ts": 1786537800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-08-12",
+   "time_et": "08:30",
+   "utc": "2026-08-12T12:30Z"
+  },
+  {
+   "ts": 1786624200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-08-13",
+   "time_et": "08:30",
+   "utc": "2026-08-13T12:30Z"
+  },
+  {
+   "ts": 1788525000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-09-04",
+   "time_et": "08:30",
+   "utc": "2026-09-04T12:30Z"
+  },
+  {
+   "ts": 1789043400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-09-10",
+   "time_et": "08:30",
+   "utc": "2026-09-10T12:30Z"
+  },
+  {
+   "ts": 1789129800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-09-11",
+   "time_et": "08:30",
+   "utc": "2026-09-11T12:30Z"
+  },
+  {
+   "ts": 1789581600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2026-09-16",
+   "time_et": "14:00",
+   "utc": "2026-09-16T18:00Z"
+  },
+  {
+   "ts": 1789583400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2026-09-16",
+   "time_et": "14:30",
+   "utc": "2026-09-16T18:30Z"
+  },
+  {
+   "ts": 1790944200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-10-02",
+   "time_et": "08:30",
+   "utc": "2026-10-02T12:30Z"
+  },
+  {
+   "ts": 1791981000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-10-14",
+   "time_et": "08:30",
+   "utc": "2026-10-14T12:30Z"
+  },
+  {
+   "ts": 1792067400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-10-15",
+   "time_et": "08:30",
+   "utc": "2026-10-15T12:30Z"
+  },
+  {
+   "ts": 1793210400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2026-10-28",
+   "time_et": "14:00",
+   "utc": "2026-10-28T18:00Z"
+  },
+  {
+   "ts": 1793212200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2026-10-28",
+   "time_et": "14:30",
+   "utc": "2026-10-28T18:30Z"
+  },
+  {
+   "ts": 1793971800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-11-06",
+   "time_et": "08:30",
+   "utc": "2026-11-06T13:30Z"
+  },
+  {
+   "ts": 1794317400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-11-10",
+   "time_et": "08:30",
+   "utc": "2026-11-10T13:30Z"
+  },
+  {
+   "ts": 1794576600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-11-13",
+   "time_et": "08:30",
+   "utc": "2026-11-13T13:30Z"
+  },
+  {
+   "ts": 1796391000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2026-12-04",
+   "time_et": "08:30",
+   "utc": "2026-12-04T13:30Z"
+  },
+  {
+   "ts": 1796842800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2026-12-09",
+   "time_et": "14:00",
+   "utc": "2026-12-09T19:00Z"
+  },
+  {
+   "ts": 1796844600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2026-12-09",
+   "time_et": "14:30",
+   "utc": "2026-12-09T19:30Z"
+  },
+  {
+   "ts": 1801076400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2027-01-27",
+   "time_et": "14:00",
+   "utc": "2027-01-27T19:00Z"
+  },
+  {
+   "ts": 1801078200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2027-01-27",
+   "time_et": "14:30",
+   "utc": "2027-01-27T19:30Z"
+  },
+  {
+   "ts": 1805306400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2027-03-17",
+   "time_et": "14:00",
+   "utc": "2027-03-17T18:00Z"
+  },
+  {
+   "ts": 1805308200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2027-03-17",
+   "time_et": "14:30",
+   "utc": "2027-03-17T18:30Z"
+  },
+  {
+   "ts": 1808935200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2027-04-28",
+   "time_et": "14:00",
+   "utc": "2027-04-28T18:00Z"
+  },
+  {
+   "ts": 1808937000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2027-04-28",
+   "time_et": "14:30",
+   "utc": "2027-04-28T18:30Z"
+  },
+  {
+   "ts": 1812564000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2027-06-09",
+   "time_et": "14:00",
+   "utc": "2027-06-09T18:00Z"
+  },
+  {
+   "ts": 1812565800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2027-06-09",
+   "time_et": "14:30",
+   "utc": "2027-06-09T18:30Z"
+  },
+  {
+   "ts": 1816797600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2027-07-28",
+   "time_et": "14:00",
+   "utc": "2027-07-28T18:00Z"
+  },
+  {
+   "ts": 1816799400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2027-07-28",
+   "time_et": "14:30",
+   "utc": "2027-07-28T18:30Z"
+  },
+  {
+   "ts": 1821031200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2027-09-15",
+   "time_et": "14:00",
+   "utc": "2027-09-15T18:00Z"
+  },
+  {
+   "ts": 1821033000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2027-09-15",
+   "time_et": "14:30",
+   "utc": "2027-09-15T18:30Z"
+  },
+  {
+   "ts": 1824660000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2027-10-27",
+   "time_et": "14:00",
+   "utc": "2027-10-27T18:00Z"
+  },
+  {
+   "ts": 1824661800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2027-10-27",
+   "time_et": "14:30",
+   "utc": "2027-10-27T18:30Z"
+  },
+  {
+   "ts": 1826478000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Statement / Interest Rate Decision",
+   "kind": "FOMC",
+   "date_et": "2027-11-17",
+   "time_et": "14:00",
+   "utc": "2027-11-17T19:00Z"
+  },
+  {
+   "ts": 1826479800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "FOMC Press Conference (Fed Chair)",
+   "kind": "FED_CHAIR",
+   "date_et": "2027-11-17",
+   "time_et": "14:30",
+   "utc": "2027-11-17T19:30Z"
+  }
+ ]
+}

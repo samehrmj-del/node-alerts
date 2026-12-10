@@ -1,6 +1,6 @@
 /**
  * KuCoin public market data (Worker-safe: fetch only). Fallback for OKX.
- *  GET /api/v1/market/candles?type=15min&symbol=BTC-USDT&startAt=<s>&endAt=<s>  (seconds; ≤1500 bars per call, newest first)
+ *  GET /api/v1/market/candles?type=15min&symbol=BTC-USDT&startAt=<s>&endAt=<s>  (seconds; ≤1500 bars per call, newest first; endAt EXCLUSIVE)
  * Row: [time(s), open, CLOSE, HIGH, LOW, volume(BASE), turnover(quote)] — note the o,c,h,l order.
  * KuCoin has no "confirmed" flag: a bar is closed iff open + tf ≤ now (the newest bar is usually still open).
  */
@@ -20,7 +20,7 @@ export async function kucoinRange(cfg: KucoinCfg, http: HttpCfg, symbol: string,
   let end = Math.min(to, now);
   while (end >= from) {
     const start = Math.max(from, end - (cfg.max_bars - 1) * step);
-    const r = await httpGet(`${cfg.base_url}/api/v1/market/candles?type=${KUCOIN_TYPE[tf]}&symbol=${kucoinSymbol(symbol)}&startAt=${Math.floor(start / 1000)}&endAt=${Math.floor(end / 1000)}`, http);
+    const r = await httpGet(`${cfg.base_url}/api/v1/market/candles?type=${KUCOIN_TYPE[tf]}&symbol=${kucoinSymbol(symbol)}&startAt=${Math.floor(start / 1000)}&endAt=${Math.floor((end + step) / 1000)}`   /* endAt is EXCLUSIVE (verified 2026-12-10) → +1 bar so `end` is included */, http);
     if (r.code !== '200000') throw new Error(`KuCoin ${r.code} ${r.msg}`);
     const rows: any[][] = r.data ?? [];
     for (const k of parseKucoinRows(rows, now, tf)) if (k.ts >= from && k.ts <= to) out.set(k.ts, k);
