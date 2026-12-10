@@ -152,7 +152,14 @@ describe('veto filters (spec §7) — each one alone', () => {
     expect(V({ asset: 'PAXGUSDT' }, { asOf: at(1, 5) })).toEqual(['gold_hours']); expect(V({ asset: 'BTCUSDT' }, { asOf: at(1, 5) })).toEqual([]);
   });
   it('ATR15 > 3× or < 0.5× its 50-bar mean', () => { expect(V({ atrSma: 0.3 })).toEqual(['atr_regime']); expect(V({ atrSma: 2.5 })).toEqual(['atr_regime']); });
-  it('room to the nearest opposing node < 1.5R', () => { expect(V({}, {}, [Z(100.6, 101.2)])).toEqual(['rr_tp2']); expect(V({}, {}, [Z(103, 104)])).toEqual([]); });
+  it('legacy mode nearest_opposing_node: room to the nearest opposing node < 1.5R', () => {
+    const old = cfg.veto_detail.rr_room_check; cfg.veto_detail.rr_room_check = 'nearest_opposing_node';
+    try { expect(V({}, {}, [Z(100.6, 101.2)])).toEqual(['rr_tp2']); expect(V({}, {}, [Z(103, 104)])).toEqual([]); } finally { cfg.veto_detail.rr_room_check = old; }
+  });
+  it('config v1 (tp2_only): a near opposing node does NOT veto; only the computed TP2 is checked', () => {
+    expect(cfg.veto_detail.rr_room_check).toBe('tp2_only');
+    expect(V({}, {}, [Z(100.6, 101.2)])).toEqual([]);
+  });
   it('risk > 2.5×ATR15', () => { const a = candA(); expect(V({}, { lv: { ...a.lv, riskAtr: 2.6 } })).toEqual(['risk_atr']); });
   it('dedup: a signal on the same asset in the last 8 bars', () => { const a = candA(); expect(V({}, { last: a.cand.ts - 5 * Q })).toEqual(['dedup']); expect(V({}, { last: a.cand.ts - 8 * Q })).toEqual([]); });
   it('circuit breaker: 3 losses in a row or −3R today, until 00:00 UTC', () => {
@@ -167,10 +174,14 @@ describe('score (spec §8) and threshold', () => {
   it('weights come from config; cross-confirmation 0 in backtest, up to 5 live', () => {
     const { ctx, cand, asOf } = candA();
     const b = scoreCandidate(ctx, cand, asOf, cfg, 'backtest', 1), l = scoreCandidate(ctx, cand, asOf, cfg, 'live', 1);
-    expect(b.parts.cross_confirm).toBe(0); expect(b.max).toBe(95); expect(l.parts.cross_confirm).toBe(5); expect(l.total - b.total).toBeCloseTo(5);
+    expect(b.parts.cross_confirm).toBe(0); expect(l.parts.cross_confirm).toBe(5); expect(l.max).toBe(100);
+    // config v1: backtest score normalised to 100 (weights sum 95 → ×100/95)
+    expect(cfg.score_detail.normalize_missing_weights).toBe(true); expect(b.max).toBe(100);
+    const raw = scoreCandidate(ctx, cand, asOf, { ...cfg, score_detail: { ...cfg.score_detail, normalize_missing_weights: false } }, 'backtest', 1);
+    expect(raw.max).toBe(95); expect(b.total).toBeCloseTo(raw.total * 100 / 95); expect(l.total - raw.total).toBeCloseTo(5);
   });
   it('components: node 70 → 10.5/15; trend fully aligned → 20; session 11:30 UTC BTC → 5; vol regime 1 → 5', () => {
-    const { ctx, cand, asOf } = candA({ e50_1h: 98, e200_1h: 90, e50_4h: 90 }); const s = scoreCandidate(ctx, cand, asOf, cfg, 'backtest');
+    const { ctx, cand, asOf } = candA({ e50_1h: 98, e200_1h: 90, e50_4h: 90 }); const s = scoreCandidate(ctx, cand, asOf, { ...cfg, score_detail: { ...cfg.score_detail, normalize_missing_weights: false } }, 'backtest');
     expect(s.parts.node_strength).toBeCloseTo(10.5); expect(s.parts.trend).toBeCloseTo(20); expect(s.parts.session).toBe(5); expect(s.parts.vol_regime).toBe(5);
     // breakout: close +0.5 ATR (0.75), body 0.9 (1), vol 2× (0.583) → 15 × mean
     expect(s.parts.breakout).toBeCloseTo(15 * (lin(0.5, 0.2, 0.6) + 1 + lin(2, 1.3, 2.5)) / 3);
@@ -236,10 +247,10 @@ describe('engine', () => {
 });
 
 describe('node.clamp_after_merge flag', () => {
-  it('false (default) keeps step-2 behaviour; true caps every zone at 1.2×ATR', async () => {
+  it('config v1 = true; true caps every zone at 1.2×ATR', async () => {
     const { computeNodesAt } = await import('../src/core/nodes.js'); const { atr } = await import('../src/core/indicators.js');
     const c = trendWalk(1200, 9), a = atr(c, 14), h = agg(c, 4);
-    expect(cfg.nodes.clamp_after_merge).toBe(false);
+    expect(cfg.nodes.clamp_after_merge).toBe(true);
     const on = computeNodesAt(c, 1100, a, h, { ...cfg.nodes, clamp_after_merge: true }, cfg.node_detail);
     for (const z of on.all) expect(z.high - z.low).toBeLessThanOrEqual(cfg.node_detail.hvn_width_atr[1] * on.atr + 1e-9);
   });

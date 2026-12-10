@@ -9,7 +9,7 @@ nodes:
   cluster_atr_mult: 0.35
   min_strength: 40
   max_distance_atr: 4
-  clamp_after_merge: false        # open issue (2026-12-10): false = clamp 0.3–1.2×ATR only before merge (merged zones can reach ~1.9×ATR); true = clamp again after merge. Not decided by Mehrdad yet.
+  clamp_after_merge: true         # CONFIG v1 LOCK (Mehrdad 2026-12-10 21:28): clamp 0.3–1.2×ATR also AFTER merge = approved spec interpretation. See DECISIONS.md D3
 setup:
   breakout_min_close_atr: 0.2
   breakout_body_pct: 0.55
@@ -71,6 +71,9 @@ data:
   binance:
     base_url: https://data-api.binance.vision/api/v3/klines   # api.binance.com returns 451 from this host
     limit: 1000
+  live_source:                        # CONFIG v1 LOCK (2026-12-10 21:28), TEMPORARY until an EU VPS exists (DECISIONS.md D4)
+    BTCUSDT: okx
+    PAXGUSDT: kucoin
   okx:                                # live USD source on Cloudflare Workers Free (approved 2026-12-10); Binance is blocked there
     base_url: https://www.okx.com
     history_limit: 100                # /market/history-candles max per call
@@ -162,7 +165,7 @@ veto_detail:
   gold_week_open:  { dow: 0, hour: 22 }   # Sunday night 22:00 UTC → open (spec: "یکشنبه شب")
   weekend_assets: [BTCUSDT, BTCIRT]    # BTC weekend (Sat/Sun UTC) → threshold score.weekend_threshold
   dedup_bars: 8                        # no new signal on the same asset while one is pending (valid 8 bars); detection-only mode treats every signal as pending for 8 bars
-  rr_room_check: nearest_opposing_node # nearest_opposing_node | tp2_only. TP2/risk check = room from average entry to the nearest opposing kept node (TP2 as built is ≥1.8R by construction)
+  rr_room_check: tp2_only              # CONFIG v1 LOCK (2026-12-10 21:28): TP2/risk veto evaluated ONLY on the computed TP2 (fix of a defect, DECISIONS.md D2). Old: nearest_opposing_node
   news_impact_keywords: [CPI, NFP, Non-Farm, FOMC, PPI, Interest Rate, Fed Chair, Powell]
 signal_build:
   e3_frac: 0.15                        # E3 = zl + 0.15×(zh − zl) (spec §9)
@@ -184,4 +187,4 @@ score_detail:
   session_full_hours_utc: { BTC: [7, 20], GOLD: [12, 17] }
   session_off_frac: 0.4                # outside the full hours → 40% of the session points
   session_weekend_frac: 0.0            # BTC on weekends
-  normalize_missing_weights: false     # backtest: cross_confirm weight 0 → max score 95. true would rescale to 100 (not decided)
+  normalize_missing_weights: true      # CONFIG v1 LOCK (2026-12-10 21:28): backtest cross_confirm weight 0 → rescale to 100 (fix of a defect, DECISIONS.md D1)
