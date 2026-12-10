@@ -1,0 +1,311 @@
+{
+  "generated": "2026-12-10T13:18Z",
+  "series": [
+    {
+      "asset": "BTCIRT",
+      "tf": "15m",
+      "source": "nobitex",
+      "unit": "TOMAN",
+      "from": "2026-12-03T13:15Z",
+      "to": "2026-12-10T13:00Z",
+      "expected": 672,
+      "actual": 672,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 0,
+      "coveragePct": 100,
+      "gapsUnexpected": 0,
+      "gapsExpected": 0,
+      "topUnexpected": []
+    },
+    {
+      "asset": "BTCIRT",
+      "tf": "1h",
+      "source": "nobitex",
+      "unit": "TOMAN",
+      "from": "2024-12-10T00:30Z",
+      "to": "2026-12-10T11:30Z",
+      "expected": 17532,
+      "actual": 16991,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 541,
+      "coveragePct": 96.914,
+      "gapsUnexpected": 2,
+      "gapsExpected": 0,
+      "topUnexpected": [
+        {
+          "start": "2025-06-18T05:30Z",
+          "end": "2025-07-01T13:30Z",
+          "missing": 321
+        },
+        {
+          "start": "2025-06-08T00:30Z",
+          "end": "2025-06-17T03:30Z",
+          "missing": 220
+        }
+      ]
+    },
+    {
+      "asset": "BTCIRT",
+      "tf": "4h",
+      "source": "aggregate",
+      "unit": "TOMAN",
+      "from": "2024-12-10T00:30Z",
+      "to": "2026-12-10T08:30Z",
+      "expected": 4383,
+      "actual": 4249,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 134,
+      "coveragePct": 96.943,
+      "gapsUnexpected": 2,
+      "gapsExpected": 0,
+      "topUnexpected": [
+        {
+          "start": "2025-06-18T08:30Z",
+          "end": "2025-07-01T08:30Z",
+          "missing": 79
+        },
+        {
+          "start": "2025-06-08T00:30Z",
+          "end": "2025-06-17T00:30Z",
+          "missing": 55
+        }
+      ]
+    },
+    {
+      "asset": "BTCUSDT",
+      "tf": "15m",
+      "source": "binance",
+      "unit": "USD",
+      "from": "2024-12-10T00:00Z",
+      "to": "2026-12-10T13:00Z",
+      "expected": 70133,
+      "actual": 70133,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 0,
+      "coveragePct": 100,
+      "gapsUnexpected": 0,
+      "gapsExpected": 0,
+      "topUnexpected": []
+    },
+    {
+      "asset": "BTCUSDT",
+      "tf": "1h",
+      "source": "aggregate",
+      "unit": "USD",
+      "from": "2024-12-10T00:00Z",
+      "to": "2026-12-10T12:00Z",
+      "expected": 17533,
+      "actual": 17533,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 0,
+      "coveragePct": 100,
+      "gapsUnexpected": 0,
+      "gapsExpected": 0,
+      "topUnexpected": []
+    },
+    {
+      "asset": "BTCUSDT",
+      "tf": "4h",
+      "source": "aggregate",
+      "unit": "USD",
+      "from": "2024-12-10T00:00Z",
+      "to": "2026-12-10T08:00Z",
+      "expected": 4383,
+      "actual": 4383,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 0,
+      "coveragePct": 100,
+      "gapsUnexpected": 0,
+      "gapsExpected": 0,
+      "topUnexpected": []
+    },
+    {
+      "asset": "PAXGUSDT",
+      "tf": "15m",
+      "source": "binance",
+      "unit": "USD",
+      "from": "2024-12-10T00:00Z",
+      "to": "2026-12-10T13:00Z",
+      "expected": 70133,
+      "actual": 70133,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 0,
+      "coveragePct": 100,
+      "gapsUnexpected": 0,
+      "gapsExpected": 0,
+      "topUnexpected": []
+    },
+    {
+      "asset": "PAXGUSDT",
+      "tf": "1h",
+      "source": "aggregate",
+      "unit": "USD",
+      "from": "2024-12-10T00:00Z",
+      "to": "2026-12-10T12:00Z",
+      "expected": 17533,
+      "actual": 17533,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 0,
+      "coveragePct": 100,
+      "gapsUnexpected": 0,
+      "gapsExpected": 0,
+      "topUnexpected": []
+    },
+    {
+      "asset": "PAXGUSDT",
+      "tf": "4h",
+      "source": "aggregate",
+      "unit": "USD",
+      "from": "2024-12-10T00:00Z",
+      "to": "2026-12-10T08:00Z",
+      "expected": 4383,
+      "actual": 4383,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 0,
+      "coveragePct": 100,
+      "gapsUnexpected": 0,
+      "gapsExpected": 0,
+      "topUnexpected": []
+    },
+    {
+      "asset": "USDTIRT",
+      "tf": "15m",
+      "source": "nobitex",
+      "unit": "TOMAN",
+      "from": "2026-12-03T13:15Z",
+      "to": "2026-12-10T13:00Z",
+      "expected": 672,
+      "actual": 672,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 0,
+      "coveragePct": 100,
+      "gapsUnexpected": 0,
+      "gapsExpected": 0,
+      "topUnexpected": []
+    },
+    {
+      "asset": "USDTIRT",
+      "tf": "1h",
+      "source": "nobitex",
+      "unit": "TOMAN",
+      "from": "2024-12-10T00:30Z",
+      "to": "2026-12-10T11:30Z",
+      "expected": 17532,
+      "actual": 16985,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 547,
+      "coveragePct": 96.88,
+      "gapsUnexpected": 2,
+      "gapsExpected": 0,
+      "topUnexpected": [
+        {
+          "start": "2025-06-17T20:30Z",
+          "end": "2025-07-01T10:30Z",
+          "missing": 327
+        },
+        {
+          "start": "2025-06-08T00:30Z",
+          "end": "2025-06-17T03:30Z",
+          "missing": 220
+        }
+      ]
+    },
+    {
+      "asset": "USDTIRT",
+      "tf": "4h",
+      "source": "aggregate",
+      "unit": "TOMAN",
+      "from": "2024-12-10T00:30Z",
+      "to": "2026-12-10T08:30Z",
+      "expected": 4383,
+      "actual": 4247,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 136,
+      "coveragePct": 96.897,
+      "gapsUnexpected": 2,
+      "gapsExpected": 0,
+      "topUnexpected": [
+        {
+          "start": "2025-06-17T20:30Z",
+          "end": "2025-07-01T04:30Z",
+          "missing": 81
+        },
+        {
+          "start": "2025-06-08T00:30Z",
+          "end": "2025-06-17T00:30Z",
+          "missing": 55
+        }
+      ]
+    },
+    {
+      "asset": "XAUTIRT",
+      "tf": "15m",
+      "source": "nobitex",
+      "unit": "TOMAN",
+      "from": "2026-12-03T13:15Z",
+      "to": "2026-12-10T13:00Z",
+      "expected": 672,
+      "actual": 672,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 0,
+      "coveragePct": 100,
+      "gapsUnexpected": 0,
+      "gapsExpected": 0,
+      "topUnexpected": []
+    },
+    {
+      "asset": "XAUTIRT",
+      "tf": "1h",
+      "source": "nobitex",
+      "unit": "TOMAN",
+      "from": "2024-12-10T00:30Z",
+      "to": "2026-12-10T11:30Z",
+      "expected": 17532,
+      "actual": 16820,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 712,
+      "coveragePct": 95.939,
+      "gapsUnexpected": 2,
+      "gapsExpected": 0,
+      "topUnexpected": [
+        {
+          "start": "2025-06-18T05:30Z",
+          "end": "2025-07-08T16:30Z",
+          "missing": 492
+        },
+        {
+          "start": "2025-06-08T00:30Z",
+          "end": "2025-06-17T03:30Z",
+          "missing": 220
+        }
+      ]
+    },
+    {
+      "asset": "XAUTIRT",
+      "tf": "4h",
+      "source": "aggregate",
+      "unit": "TOMAN",
+      "from": "2024-12-10T00:30Z",
+      "to": "2026-12-10T08:30Z",
+      "expected": 4383,
+      "actual": 4206,
+      "expectedClosedSlots": 0,
+      "missingUnexpected": 177,
+      "coveragePct": 95.962,
+      "gapsUnexpected": 2,
+      "gapsExpected": 0,
+      "topUnexpected": [
+        {
+          "start": "2025-06-18T08:30Z",
+          "end": "2025-07-08T12:30Z",
+          "missing": 122
+        },
+        {
+          "start": "2025-06-08T00:30Z",
+          "end": "2025-06-17T00:30Z",
+          "missing": 55
+        }
+      ]
+    }
+  ]
+}

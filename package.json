@@ -1,0 +1,40 @@
+{
+  "name": "code",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "backfill": "tsx src/node/cli.ts backfill",
+    "collect": "tsx src/node/cli.ts collect",
+    "report": "tsx src/node/cli.ts report",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "download-1m": "bash scripts/download-1m.sh 24 BTCUSDT PAXGUSDT",
+    "validate:step2": "tsx scripts/validate-step2.ts",
+    "chart:nodes": "tsx scripts/nodes-chart.ts",
+    "download-okx": "tsx scripts/download-okx.ts 24",
+    "download-kucoin": "tsx scripts/download-kucoin.ts 24",
+    "parity": "tsx scripts/parity-nodes.ts 16",
+    "signals": "tsx scripts/step3-signals.ts",
+    "chart:signals": "tsx scripts/signals-chart.ts",
+    "bench": "tsx scripts/bench-cpu.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "lzma": "^2.3.2",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "lightweight-charts": "^4.2.3",
+    "playwright": "^1.65.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}

@@ -1,0 +1,187 @@
+# ── Spec v1.0 §14 defaults (unchanged) ─────────────────────────────
+assets: [BTC, XAU]
+timeframe: 15m
+htf: [1h, 4h]
+nodes:
+  profile_lookback_candles: 288
+  bin_atr_mult: 0.2
+  hvn_ratio: 1.5
+  cluster_atr_mult: 0.35
+  min_strength: 40
+  max_distance_atr: 4
+  clamp_after_merge: false        # open issue (2026-12-10): false = clamp 0.3–1.2×ATR only before merge (merged zones can reach ~1.9×ATR); true = clamp again after merge. Not decided by Mehrdad yet.
+setup:
+  breakout_min_close_atr: 0.2
+  breakout_body_pct: 0.55
+  breakout_volume_mult: 1.3
+  retest_window: [3, 16]
+  max_penetration_atr: 0.3
+  rsi_range: [40, 65]
+filters:
+  adx_1h_min: 18
+  news_block_before_min: 30
+  news_block_after_min: 15
+  xau_hours_utc: [7, 20]
+  max_consecutive_losses: 3
+  daily_loss_r: 3
+  min_rr_tp2: 1.5
+  max_risk_atr: 2.5
+score:
+  threshold: 75
+  weekend_threshold: 80
+  weights: { trend: 20, node_strength: 15, breakout: 15, retest: 15, volume: 10, momentum: 10, vol_regime: 5, session: 5, cross_confirm: 5 }   # spec §8
+entries:
+  weights: [0.30, 0.30, 0.40]
+  signal_valid_candles: 8
+stops:
+  sl_buffer_atr: 0.5
+targets:
+  tp_r: [1.0, 1.8, 3.0]
+  tp_size: [0.40, 0.35, 0.25]
+risk:
+  default_risk_pct: 1.0
+costs:
+  binance_fee: 0.001
+  nobitex_fee: 0.0025
+  xau_spread_usd: 0.35
+  slippage_pct: 0.0002
+
+# ── Data layer (roadmap step 1) ────────────────────────────────────
+data:
+  db_path: data/candles.sqlite        # SQLite now; sql/schema.sql is Postgres-compatible
+  gold_source: paxg                   # decision A 2026-12-10: paxg | dukascopy (stub) | twelvedata (stub) — swap to real XAUUSD here
+  gold_asset: PAXGUSDT                # DB asset the engine uses as "gold" (becomes XAUUSD when gold_source changes)
+  backfill_months: 24
+  base_tf: 15m
+  aggregate_tfs: [1h, 4h]
+  http:
+    timeout_ms: 30000
+    max_retries: 5
+    backoff_base_ms: 1000
+    backoff_max_ms: 30000
+    min_interval_ms: 300              # politeness delay between requests per source
+  # series = (asset id in DB, source, source symbol, native tf fetched)
+  series:
+    - { asset: BTCUSDT,  source: binance,   symbol: BTCUSDT,  native_tf: 15m, market: crypto }
+    - { asset: PAXGUSDT, source: binance,   symbol: PAXGUSDT, native_tf: 15m, market: crypto }   # spec fallback for gold
+    - { asset: XAUUSD,   source: dukascopy, symbol: XAUUSD,   native_tf: 15m, market: metal }    # built from Dukascopy 1m BID
+    - { asset: BTCIRT,   source: nobitex,   symbol: btcirt,   native_tf: 15m, market: crypto }
+    - { asset: USDTIRT,  source: nobitex,   symbol: usdtirt,  native_tf: 15m, market: crypto }
+    - { asset: XAUTIRT,  source: nobitex,   symbol: xautirt,  native_tf: 15m, market: crypto }
+  binance:
+    base_url: https://data-api.binance.vision/api/v3/klines   # api.binance.com returns 451 from this host
+    limit: 1000
+  okx:                                # live USD source on Cloudflare Workers Free (approved 2026-12-10); Binance is blocked there
+    base_url: https://www.okx.com
+    history_limit: 100                # /market/history-candles max per call
+    recent_limit: 300                 # /market/candles max per call
+    min_interval_ms: 120              # public limit 20 req / 2 s → stay well under
+    alt_db_path: data/alt-candles.sqlite   # OKX/KuCoin history for parity tests — separate file, never mixed with Binance data
+  kucoin:                             # fallback for OKX
+    base_url: https://api.kucoin.com
+    max_bars: 1500
+    min_interval_ms: 300
+  nobitex:
+    base_url: https://apiv2.nobitex.ir                        # api.nobitex.ir CONNECT is blocked (403) from this host
+    udf_path: /market/udf/history
+    stats_path: /market/stats
+    max_bars_per_request: 500
+    retention_days_15m: 7             # observed 2026-12-10: 15m history only ~7 days back; 60m goes back >24 months
+    long_history_resolution: 60       # used to backfill 1h natively for the full period
+    bar_offset_minutes: 30            # Nobitex 1h/4h bars start at Tehran hour boundaries = HH:30 UTC (verified 2026-12-10)
+    unit_ratio_tolerance: 0.05        # |udf_close*10/stats_rial - 1| tolerance when detecting toman vs rial
+    rial_per_toman: 10
+    stats_check: { src: btc, dst: rls, symbol: btcirt }
+  dukascopy:
+    base_url: https://datafeed.dukascopy.com/datafeed
+    price_scale: 1000                 # XAUUSD point = 0.001
+    concurrency: 1                    # 4 parallel got the host temporarily blocked (2026-12-10)
+    user_agent: Mozilla/5.0
+  run:
+    time_budget_ms: 100000            # each CLI run stops cleanly before sandbox command timeout; rerun resumes
+  gaps:
+    # Expected market-closed windows for metals (UTC). Gaps fully inside these are NOT errors.
+    metal_weekend_close: { from_dow: 5, from_hour: 20, to_dow: 0, to_hour: 23 }   # Fri 20:00 → Sun 23:00 UTC (covers DST shift)
+    metal_daily_break: { from_hour: 20, to_hour: 23 }                              # daily rollover break, DST-safe envelope
+    metal_holiday_dates: ["2024-12-25", "2025-01-01", "2025-04-18", "2025-12-25", "2026-01-01", "2026-04-03"]  # UTC dates (Xmas, New Year, Good Friday)
+
+# ── Step 2: indicators & nodes (spec §4, §5) — extra knobs the spec leaves open ─
+indicators:
+  atr_len: 14            # Wilder RMA (TradingView ta.atr)
+  rsi_len: 14            # Wilder RMA (ta.rsi)
+  adx_len: 14            # Wilder RMA (ta.dmi), DI length = ADX smoothing = 14
+  ema_lens: [20, 50, 200]   # standard EMA, SMA-seeded like Pine ta.ema
+  vol_sma_len: 20
+  vwap_anchor: utc_day   # daily VWAP reset at 00:00 UTC, source hlc3
+node_detail:
+  gauss_sigma_bins: 1.5
+  value_area_pct: 0.70
+  hvn_range_frac: 0.60          # HVN range = contiguous bins with smoothed volume > 60% of the peak
+  hvn_width_atr: [0.3, 1.2]     # clamp of HVN (and swing-cluster) zone width, × ATR15
+  pivot_15m: [5, 5]
+  pivot_1h: [3, 3]
+  swing_lookback_15m: 288       # 15m candles scanned for pivots (= profile window)
+  swing_lookback_1h: 168        # 1h candles scanned for pivots (7 days)
+  min_touches: 2
+  vol_ratio_full: 3.0           # zone peak/mean volume ratio that earns the full 40 points (linear from 1.0)
+  touches_cap: 4
+  fresh_hours: 48
+  score: { volume: 40, touches: 25, origin_1h: 20, fresh: 15 }
+
+# ── Backtest (decision B 2026-12-10) ───────────────────────────────
+backtest:
+  charts: usd_only              # backtest only on USD charts (BTCUSDT, gold_asset)
+  cross_confirm_weight: 0       # overrides score.weights.cross_confirm (5) in backtest: no toman history for it
+  intrabar:
+    mode: 1m                    # 1m = resolve SL/TP inside a 15m bar with Binance 1m archives; sl_first = fallback
+    dir_1m: data/1m             # data/1m/<SYM>/<YYYY-MM>.csv.gz (ts,o,h,l,c,v), NOT in the DB (decision D)
+    same_1m_bar_rule: sl_first  # spec §3: SL and TP inside the same 1m bar → assume SL first
+
+# ── Step 3: setups / veto / score (spec §6–§9) — knobs the spec leaves open; spec §14 values above stay the source ─
+setup_detail:
+  breakout_require_prev_inside: true   # breakout bar's previous close must be at/below the top edge (long) → a real cross, not a bar already above
+  breakout_use_nodes_of_prev_bar: true # node zones used for a breakout/pullback are those computed at the PREVIOUS closed bar (known before the trigger bar)
+  retest_band_atr: 0.25                # retest zone = top edge … top edge + 0.25×ATR15 (spec §6 A3); bar low must reach it
+  confirm_wick_pct: 0.50               # lower wick ≥ 50% of the candle range (or bullish engulfing)
+  pullback_volume: mean                # A: mean volume of bars breakout+1..confirm must be < breakout-bar volume (mean | max | last)
+  rsi_range_short: [35, 60]            # mirror of setup.rsi_range for shorts (100 − [40,65])
+  b_min_node_strength: 60
+  b_ema_lens: [20, 50]                 # 15m EMAs the node must be near (spec §6 B)
+  b_ema_max_dist_atr: 0.5
+  b_approach_bars: 8                   # B: some close in the last 8 bars was beyond the node's outer edge (price comes back INTO the node)
+  b_pullback_bars: 3                   # B: mean volume of the last 3 bars (incl. confirm) must be < volume SMA × b_pullback_vol_max
+  b_pullback_vol_max: 1.0
+  b_min_score: 80                      # spec §6 B: only with score ≥ 80
+  max_breakouts_tracked: 6             # pending breakouts kept in state per asset
+veto_detail:
+  atr_regime_len: 50                   # ATR15 vs SMA50(ATR15)
+  atr_regime_max: 3.0
+  atr_regime_min: 0.5
+  gold_assets: [PAXGUSDT, XAUUSD]      # assets that get gold trading hours
+  gold_week_close: { dow: 5, hour: 19 }   # Fri 19:00 UTC → closed
+  gold_week_open:  { dow: 0, hour: 22 }   # Sunday night 22:00 UTC → open (spec: "یکشنبه شب")
+  weekend_assets: [BTCUSDT, BTCIRT]    # BTC weekend (Sat/Sun UTC) → threshold score.weekend_threshold
+  dedup_bars: 8                        # no new signal on the same asset while one is pending (valid 8 bars); detection-only mode treats every signal as pending for 8 bars
+  rr_room_check: nearest_opposing_node # nearest_opposing_node | tp2_only. TP2/risk check = room from average entry to the nearest opposing kept node (TP2 as built is ≥1.8R by construction)
+  news_impact_keywords: [CPI, NFP, Non-Farm, FOMC, PPI, Interest Rate, Fed Chair, Powell]
+signal_build:
+  e3_frac: 0.15                        # E3 = zl + 0.15×(zh − zl) (spec §9)
+  tp1_node_window_r: [0.8, 1.3]
+  tp3_min_r: 2.5
+score_detail:
+  trend_sep_full_atr1h: 1.0            # 1h |EMA50−EMA200| ≥ 1×ATR1h → full trend sub-score
+  trend_dist_full_atr4h: 1.0           # 4h distance close−EMA50 ≥ 1×ATR4h → full
+  breakout_close_full_atr: 0.6         # close beyond edge: 0.2→0, 0.6×ATR → full
+  breakout_vol_full: 2.5               # volume ratio: 1.3→0, 2.5 → full
+  breakout_body_full: 0.85             # body: 0.55→0, 0.85 → full
+  retest_wick_full: 0.8                # wick fraction 0.5→0.5, 0.8 → full; engulfing = full
+  volume_ratio_full: 0.5               # A: pullback/breakout volume ≤ 0.5 → full, ≥ 1 → 0; B: pullback/SMA same scale
+  rsi_center: 52.5                     # long; short mirrored (47.5)
+  rsi_halfwidth: 12.5
+  divergence_lookback: 20              # hidden divergence vs the extreme of the previous 20 bars (excluding last 3)
+  momentum_split: [0.6, 0.4]           # RSI position, divergence
+  vol_regime_band: [0.8, 1.5]          # ATR/SMA50(ATR) inside → full; fades to 0 at atr_regime_min/max
+  session_full_hours_utc: { BTC: [7, 20], GOLD: [12, 17] }
+  session_off_frac: 0.4                # outside the full hours → 40% of the session points
+  session_weekend_frac: 0.0            # BTC on weekends
+  normalize_missing_weights: false     # backtest: cross_confirm weight 0 → max score 95. true would rescale to 100 (not decided)

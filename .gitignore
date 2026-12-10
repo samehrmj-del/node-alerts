@@ -1,0 +1,9 @@
+node_modules/
+data/*.sqlite*
+data/1m/
+data/1m-alt/
+data/dukascopy/
+data/step3/
+data/step4/
+data/hist/
+*.log

@@ -1,0 +1,12 @@
+name: probe
+on: [push, workflow_dispatch]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: curl -s ipinfo.io || true
+      - run: node run-node.mjs
+      - run: sleep 20 && node run-node.mjs
