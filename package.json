@@ -1,7 +1,7 @@
 {
   "name": "code",
   "version": "1.0.0",
-  "description": "",
+  "description": "Informational price-node alerts for BTC and gold (PAXG) on Telegram — not trading advice",
   "main": "index.js",
   "scripts": {
     "backfill": "tsx src/node/cli.ts backfill",
