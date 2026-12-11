@@ -233,3 +233,29 @@ walk_forward:                        # spec §13: 6 months train / 2 months test
   report_only: true                  # WF choices are reported, never written back to config (DECISIONS.md)
 live:
   windows: { c15: 3000, c1h: 3000, c4h: 1000 }   # bars read from D1 per 15m tick; long enough that EMA200(1h)/Wilder seeds converge (replay parity)
+
+# ── ALERT TOOL v0 (DECISIONS.md A0–A8, docs/spec-alert-v0.1.md) — written 2026-12-11 BEFORE any alert output was reviewed ─
+# Every threshold below is a spec v1.0 default (§5/§6/§14) or plan default (docs/alert-tool-plan.md); NOT tuned on any data.
+alerts:
+  assets: [BTCUSDT, PAXGUSDT]          # Binance spot, data-api.binance.vision (one fixed source, A3)
+  source_base_url: https://data-api.binance.vision/api/v3
+  seed_days: 60                        # first run: 60 d of 15m (1h/4h aggregated from it)
+  windows: { c15: 1000, c1h: 600, c4h: 250 }   # fixed per-bar windows ending at the bar → result depends only on the bar (idempotent / resumable)
+  strong_node_min: 60                  # spec §6 B (b_min_node_strength) — "reaching a strong node"
+  breakout_node_min: 40                # spec §5 keep threshold (nodes.min_strength); breakout rule = spec §6 A2 unchanged (setup.*)
+  retest_window: [3, 16]               # spec §6 A3 (setup.retest_window); band = setup_detail.retest_band_atr (0.25), invalidation = setup.max_penetration_atr (0.3)
+  cooldown_bars: 8                     # plan §1: max 1 alert per overlapping zone per 8 bars (engine stage, deterministic)
+  daily_cap: 10                        # plan §1: max sent alerts per UTC day (delivery stage)
+  max_alert_age_min: 30                # backfilled bars older than this are logged as suppressed_stale, never sent late
+  value_area_events: false             # plan §1: POC cross / VAH-VAL exit-return — OFF by default
+  value_area_cooldown_bars: 16         # plan §1: max one per level per 4 h when enabled
+  intrabar:                            # VPS only (A6): 1-minute tick, latest price vs nodes saved at the last 15m close
+    enabled: false                     # sandbox runs every 15 min → off; set true on the VPS
+    ticker_path: /ticker/price
+  nobitex:                             # Toman display + premium only; NEVER blocks alerts (A3)
+    base_url: https://apiv2.nobitex.ir
+    timeout_ms: 4000
+    premium_flag_pct: 0.5              # spec §2: |BTCIRT / (BTCUSDT × USDTIRT) − 1| > 0.5% → «اختلاف/حباب»
+  http: { timeout_ms: 15000, max_retries: 2, backoff_base_ms: 1000, backoff_max_ms: 4000, min_interval_ms: 200 }
+  disclaimer: هشدار اطلاعاتی است، توصیه معامله نیست
+  lock_stale_min: 10
