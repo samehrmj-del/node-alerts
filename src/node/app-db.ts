@@ -11,19 +11,16 @@ import { ROOT } from './config.js';
 import { SqliteJournal } from './journal-db.js';
 import { defaultSettings, normalizeSettings, type UserSettings } from '../alert/settings.js';
 
-export type SubStatus = 'pending' | 'active' | 'stopped' | 'blocked';
-export interface Subscriber { userId: string; status: SubStatus; settings: UserSettings; acceptedAt: number | null; policyVersion: string | null; createdAt: number; updatedAt: number }
-export interface QueueRow { id: number; alert_key: string; user_id: string; kind: string; priority: number; text: string; buttons: string | null; event_at: number;
-  created_at: number; status: string; attempts: number; next_at: number; sent_at: number | null; last_error: string | null }
-export type QueueKind = 'alert' | 'reply' | 'contact' | 'notice' | 'monitor';
-export interface EnqueueIn { alertKey: string; userId: string; text: string; eventAt: number; kind?: QueueKind; buttons?: unknown; now: number }
+import type { AppStore, SubStatus, Subscriber, QueueRow, EnqueueIn, MonitorStateRow, MonitorRow } from '../alert/store.js';
+export type { SubStatus, Subscriber, QueueRow, EnqueueIn, QueueKind } from '../alert/store.js';
 /** Tables (and the column) holding a user id — all are cleared by deleteUser. */
 export const USER_TABLES: [string, string][] = [['subscribers', 'user_id'], ['allowlist', 'user_id'], ['send_queue', 'user_id'], ['send_log', 'user_id'],
   ['pending_actions', 'user_id'], ['journal_trades', 'user_id'], ['invite_codes', 'used_by']];
 const row2sub = (r: any): Subscriber => ({ userId: r.user_id, status: r.status, settings: normalizeSettings(JSON.parse(r.settings)), acceptedAt: r.accepted_at,
   policyVersion: r.policy_version, createdAt: r.created_at, updatedAt: r.updated_at });
 
-export class AppDb {
+/** SQLite adapter of AppStore (A31). A Cloudflare D1/KV adapter implements the same interface. */
+export class AppDb implements AppStore {
   readonly db: Database.Database; readonly journal: SqliteJournal;
   constructor(file: string) {
     const full = file === ':memory:' || path.isAbsolute(file) ? file : path.join(ROOT, file);
@@ -128,6 +125,18 @@ export class AppDb {
   }
   /** Retention (privacy-fa): send log rows older than `keepMs` (default 90 d) are deleted. */
   pruneLog(now: number, keepMs = 90 * 86_400_000) { return this.db.prepare('DELETE FROM send_log WHERE at<?').run(now - keepMs).changes; }
+  blockUserQueue(uid: string) { return this.db.prepare(`UPDATE send_queue SET status='blocked', last_error='HTTP 403 (user)' WHERE user_id=? AND status='queued'`).run(uid).changes; }
+  recipientsOf(alertKey: string) { return (this.db.prepare('SELECT user_id FROM send_queue WHERE alert_key=? ORDER BY id').all(alertKey) as { user_id: string }[]).map((r) => r.user_id); }
+  sentAlertLatenciesOver(from: number, thr: number) { return (this.db.prepare(`SELECT latency_ms l FROM send_log WHERE outcome='sent' AND kind='alert' AND at>=? AND latency_ms>?`).all(from, thr) as any[]).map((r) => r.l as number); }
+  // ── owner monitoring lane (A29) ────────────────────────────────
+  monitorState(cls: string) { return (this.db.prepare('SELECT * FROM monitor_state WHERE class=?').get(cls) as MonitorStateRow | undefined) ?? null; }
+  monitorSuppress(cls: string) { this.db.prepare('INSERT INTO monitor_state(class,last_emit_at,suppressed) VALUES (?,?,1) ON CONFLICT(class) DO UPDATE SET suppressed=suppressed+1').run(cls, -1e15); }
+  monitorEmit(cls: string, now: number, detail: string) { this.db.prepare('INSERT INTO monitor_state(class,last_emit_at,suppressed,last_detail) VALUES (?,?,0,?) ON CONFLICT(class) DO UPDATE SET last_emit_at=excluded.last_emit_at, suppressed=0, last_detail=excluded.last_detail').run(cls, now, detail); }
+  monitorEnqueue(cls: string, text: string, now: number) { this.db.prepare('INSERT INTO monitor_outbox(class,text,created_at,next_at) VALUES (?,?,?,?)').run(cls, text, now, now); }
+  monitorDue(now: number) { return (this.db.prepare(`SELECT * FROM monitor_outbox WHERE status='queued' AND next_at<=? ORDER BY id LIMIT 1`).get(now) as MonitorRow | undefined) ?? null; }
+  monitorMark(id: number, f: { status: string; attempts: number; next_at?: number; sent_at?: number | null }) {
+    this.db.prepare(`UPDATE monitor_outbox SET status=@status, attempts=@attempts, next_at=COALESCE(@next_at,next_at), sent_at=COALESCE(@sent_at,sent_at) WHERE id=@id`).run({ next_at: null, sent_at: null, ...f, id });
+  }
   fanoutDone(key: string) { return !!this.db.prepare('SELECT 1 FROM fanout_done WHERE alert_key=?').get(key); }
   markFanout(key: string, at: number, n: number) { this.db.prepare('INSERT OR IGNORE INTO fanout_done(alert_key,at,recipients) VALUES (?,?,?)').run(key, at, n); }
 

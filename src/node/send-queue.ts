@@ -7,13 +7,13 @@
  * Alerts for a user who is no longer active (/stop, revoked, deleted) are not sent. Every outcome is logged in send_log (no text).
  * Clock and sleep are injected → tests run on a fake clock.
  */
-import type { AppDb, QueueRow } from './app-db.js';
+import type { AppStore, QueueRow } from '../alert/store.js';
 import type { FetchLike } from '../alert/nobitex.js';
 
 export interface TransportResult { ok: boolean; status: number; retryAfterSec?: number; description?: string }
 export interface Transport { readonly mode: 'dry_run' | 'telegram'; send(chatId: string, text: string, buttons?: unknown): Promise<TransportResult> }
 export interface DrainOpts {
-  db: AppDb; transport: Transport; clock: () => number; sleep: (ms: number) => Promise<void>;
+  db: AppStore; transport: Transport; clock: () => number; sleep: (ms: number) => Promise<void>;
   perChatMs?: number; globalPerSec?: number; maxAgeMs?: number; maxAttempts?: number; backoffBaseMs?: number; backoffMaxMs?: number;
   /** stop after this much (clock) time even if rows remain queued for later (default: until nothing is queued) */
   maxRunMs?: number;
@@ -51,9 +51,9 @@ export async function drainQueue(o: DrainOpts): Promise<DrainSummary> {
     let now = o.clock();
     if (o.maxRunMs !== undefined && now - t0 >= o.maxRunMs) break;
     if (now < pauseUntil) { await o.sleep(pauseUntil - now); continue; }
-    const due = db.dueRows(now, 200, !!o.holdAlerts);
+    const due = await db.dueRows(now, 200, !!o.holdAlerts);
     if (!due.length) {
-      const nx = db.nextDueAt(!!o.holdAlerts); if (nx === null) break;
+      const nx = await db.nextDueAt(!!o.holdAlerts); if (nx === null) break;
       const wait = Math.max(1, nx - now);
       if (o.maxRunMs !== undefined && now + wait - t0 > o.maxRunMs) break;
       await o.sleep(wait); continue;
@@ -64,9 +64,9 @@ export async function drainQueue(o: DrainOpts): Promise<DrainSummary> {
       if (now < pauseUntil) break;
       if (blockedNow.has(r.user_id)) continue;                         // already marked blocked in this batch
       if (r.kind === 'alert') {
-        if (now - r.event_at > maxAge) { finish(r, 'dropped_stale', now, null, 'stale'); S.dropped_stale++; progressed = true; continue; }
-        const sub = db.subscriber(r.user_id);
-        if (!sub || sub.status !== 'active') { db.update(r.id, { status: 'failed', last_error: 'unsubscribed' }); S.unsubscribed++; progressed = true; continue; }
+        if (now - r.event_at > maxAge) { await finish(r, 'dropped_stale', now, null, 'stale'); S.dropped_stale++; progressed = true; continue; }
+        const sub = await db.subscriber(r.user_id);
+        if (!sub || sub.status !== 'active') { await db.update(r.id, { status: 'failed', last_error: 'unsubscribed' }); S.unsubscribed++; progressed = true; continue; }
       }
       const lc = lastChat.get(r.user_id);
       if (lc !== undefined && now - lc < perChat) { earliest = Math.min(earliest, lc + perChat); continue; }
@@ -75,34 +75,34 @@ export async function drainQueue(o: DrainOpts): Promise<DrainSummary> {
       const res = await o.transport.send(r.user_id, r.text, r.buttons ? JSON.parse(r.buttons) : undefined);
       const at = o.clock(); lastChat.set(r.user_id, at); window.push(at); progressed = true;
       if (res.ok) {
-        db.update(r.id, { status: 'sent', sent_at: at, attempts: r.attempts + 1, last_error: null, ...(r.kind === 'contact' ? { text: '' } : {}) });
-        db.log({ queueId: r.id, userId: r.user_id, kind: r.kind, at, outcome: 'sent', http: res.status, latencyMs: at - r.event_at }); S.sent++;
+        await db.update(r.id, { status: 'sent', sent_at: at, attempts: r.attempts + 1, last_error: null, ...(r.kind === 'contact' ? { text: '' } : {}) });
+        await db.log({ queueId: r.id, userId: r.user_id, kind: r.kind, at, outcome: 'sent', http: res.status, latencyMs: at - r.event_at }); S.sent++;
       } else if (res.status === 429) {
         const ra = Math.max(1, Number(res.retryAfterSec ?? 1)) * 1000;
-        db.update(r.id, { attempts: r.attempts + 1, next_at: at + ra, last_error: 'HTTP 429' });
-        db.log({ queueId: r.id, userId: r.user_id, kind: r.kind, at, outcome: 'retry_429', http: 429 }); S.retries429++;
+        await db.update(r.id, { attempts: r.attempts + 1, next_at: at + ra, last_error: 'HTTP 429' });
+        await db.log({ queueId: r.id, userId: r.user_id, kind: r.kind, at, outcome: 'retry_429', http: 429 }); S.retries429++;
         pauseUntil = at + ra; break;                                   // honour retry_after for every send
       } else if (res.status === 403) {
-        db.update(r.id, { status: 'blocked', attempts: r.attempts + 1, last_error: 'HTTP 403' });
-        db.db.prepare(`UPDATE send_queue SET status='blocked', last_error='HTTP 403 (user)' WHERE user_id=? AND status='queued'`).run(r.user_id);
-        db.setStatus(r.user_id, 'blocked', at); blockedNow.add(r.user_id);                         // auto-deactivate; /start reactivates
-        db.log({ queueId: r.id, userId: r.user_id, kind: r.kind, at, outcome: 'blocked', http: 403 }); S.blocked++;
+        await db.update(r.id, { status: 'blocked', attempts: r.attempts + 1, last_error: 'HTTP 403' });
+        await db.blockUserQueue(r.user_id);
+        await db.setStatus(r.user_id, 'blocked', at); blockedNow.add(r.user_id);                         // auto-deactivate; /start reactivates
+        await db.log({ queueId: r.id, userId: r.user_id, kind: r.kind, at, outcome: 'blocked', http: 403 }); S.blocked++;
       } else if (res.status >= 400 && res.status < 500) {
-        finish(r, 'failed', at, res.status, `HTTP ${res.status}`); S.failed++;
+        await finish(r, 'failed', at, res.status, `HTTP ${res.status}`); S.failed++;
       } else {
         const att = r.attempts + 1;
-        if (att >= maxAtt) { finish(r, 'failed', at, res.status || null, `HTTP ${res.status || 'network'} ×${att}`); S.failed++; }
-        else { db.update(r.id, { attempts: att, next_at: at + Math.min(bMax, bBase * 2 ** (att - 1)), last_error: `HTTP ${res.status || 'network'}` });
-          db.log({ queueId: r.id, userId: r.user_id, kind: r.kind, at, outcome: 'retry_error', http: res.status || null }); S.retriesError++; }
+        if (att >= maxAtt) { await finish(r, 'failed', at, res.status || null, `HTTP ${res.status || 'network'} ×${att}`); S.failed++; }
+        else { await db.update(r.id, { attempts: att, next_at: at + Math.min(bMax, bBase * 2 ** (att - 1)), last_error: `HTTP ${res.status || 'network'}` });
+          await db.log({ queueId: r.id, userId: r.user_id, kind: r.kind, at, outcome: 'retry_error', http: res.status || null }); S.retriesError++; }
       }
     }
     if (!progressed) { const n = o.clock(); await o.sleep(Math.max(1, (Number.isFinite(earliest) ? earliest : n + 1) - n)); }
   }
-  db.pruneLog(o.clock());
+  await db.pruneLog(o.clock());
   return S;
 
-  function finish(r: QueueRow, status: 'failed' | 'dropped_stale', at: number, http: number | null, err: string) {
-    db.update(r.id, { status, attempts: status === 'failed' ? r.attempts + 1 : r.attempts, last_error: err });
-    db.log({ queueId: r.id, userId: r.user_id, kind: r.kind, at, outcome: status, http });
+  async function finish(r: QueueRow, status: 'failed' | 'dropped_stale', at: number, http: number | null, err: string) {
+    await db.update(r.id, { status, attempts: status === 'failed' ? r.attempts + 1 : r.attempts, last_error: err });
+    await db.log({ queueId: r.id, userId: r.user_id, kind: r.kind, at, outcome: status, http });
   }
 }

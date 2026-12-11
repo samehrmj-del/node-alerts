@@ -6,14 +6,14 @@
  * locked per-user daily cap (cfg.alerts.daily_cap, per UTC day). Idempotent: UNIQUE(alert_key, user_id) + fanout_done cursor.
  * Events older than the locked max_alert_age_min are never fanned out.
  */
-import type { AppDb } from './app-db.js';
+import type { AppStore } from '../alert/store.js';
 import type { AlertEvent } from '../alert/engine.js';
 import { wantsEvent, type FilterReason } from '../alert/settings.js';
 import { bannedHits, DISCLAIMER } from '../alert/format.js';
 
 export interface LoggedEvent { ev: AlertEvent; message?: string | null }
 export interface FanoutOpts {
-  db: AppDb; events: LoggedEvent[]; now: number; dailyCap: number; maxAgeMin: number;
+  db: AppStore; events: LoggedEvent[]; now: number; dailyCap: number; maxAgeMin: number;
   /** message for an event without a stored message (e.g. owner-cap suppressed) — must not fetch anything (no Toman line) */
   format: (ev: AlertEvent) => string;
   excludeUserIds?: string[];
@@ -31,29 +31,30 @@ export function eventsFromLog(rows: any[]): LoggedEvent[] {
   return out;
 }
 
-export function fanout(o: FanoutOpts): FanoutSummary {
+export async function fanout(o: FanoutOpts): Promise<FanoutSummary> {
   const S: FanoutSummary = { events: 0, skippedDone: 0, skippedStale: 0, queued: 0, filtered: { symbol_off: 0, event_off: 0, quiet_hours: 0, daily_cap: 0, excluded: 0, banned_text: 0 } };
-  if (o.db.halted()) return { ...S, held: 'halt' };                       // A26 owner kill switch
+  if (await o.db.halted()) return { ...S, held: 'halt' };                       // A26 owner kill switch
   if (o.stale) return { ...S, held: 'stale' };                            // A27 stale-data guard
-  const subs = o.db.activeSubscribers(), dayStart = Math.floor(o.now / 86_400_000) * 86_400_000, excl = new Set(o.excludeUserIds ?? []);
+  const subs = await o.db.activeSubscribers(), dayStart = Math.floor(o.now / 86_400_000) * 86_400_000, excl = new Set(o.excludeUserIds ?? []);
   for (const { ev, message } of [...o.events].sort((a, b) => a.ev.asOf - b.ev.asOf || a.ev.key.localeCompare(b.ev.key))) {
-    if (o.db.fanoutDone(ev.key)) { S.skippedDone++; continue; }
-    if (o.now - ev.asOf > o.maxAgeMin * 60_000) { o.db.markFanout(ev.key, o.now, 0); S.skippedStale++; continue; }
+    if (await o.db.fanoutDone(ev.key)) { S.skippedDone++; continue; }
+    if (o.now - ev.asOf > o.maxAgeMin * 60_000) { await o.db.markFanout(ev.key, o.now, 0); S.skippedStale++; continue; }
     S.events++;
     const full = message ?? o.format(ev), plain = withoutToman(full);         // computed once per event, shared by every recipient
     let n = 0;
-    o.db.db.transaction(() => {
+    // no transaction needed: UNIQUE(alert_key, user_id) makes a re-run after a crash harmless; done-mark comes last
+    {
       for (const s of subs) {
         if (excl.has(s.userId)) { S.filtered.excluded++; continue; }
         const w = wantsEvent(s.settings, ev, o.now);
         if (!w.ok) { S.filtered[w.reason]++; continue; }
-        if (o.db.alertsQueuedSince(s.userId, dayStart) >= o.dailyCap) { S.filtered.daily_cap++; continue; }
+        if ((await o.db.alertsQueuedSince(s.userId, dayStart)) >= o.dailyCap) { S.filtered.daily_cap++; continue; }
         const text = s.settings.toman ? full : plain;
         if (bannedHits(text).length || !text.endsWith(DISCLAIMER)) { S.filtered.banned_text++; continue; }
-        if (o.db.enqueue({ alertKey: ev.key, userId: s.userId, text, eventAt: ev.asOf, now: o.now })) { n++; S.queued++; }
+        if (await o.db.enqueue({ alertKey: ev.key, userId: s.userId, text, eventAt: ev.asOf, now: o.now })) { n++; S.queued++; }
       }
-      o.db.markFanout(ev.key, o.now, n);
-    })();
+      await o.db.markFanout(ev.key, o.now, n);
+    }
   }
   return S;
 }

@@ -70,7 +70,7 @@ for (let t = S + Q + 2 * 60_000; t <= lastBar + Q + 2 * 60_000; t += Q) {
   if (!resumeDone && t >= RESUME) { await ownerSays('/resume'); resumeDone = true; ownerEvents.push(`${teh(clock())} مالک: /resume`); }
   const run = await runAlerts({ dir, cfg, news, now: t, fetchers, sender: new DryRunSender(files(dir).outbox, clock), clock, warmBars: 32 });
   simNow = t + 30_000;
-  const d = await deliveryTick({ db, dir, cfg, now: simNow, clock, sleep, transport, ownerChatId: OWNER, excludeUserIds: [OWNER], staleMaxBars: 2, latencyThresholdMs: 120_000,
+  const d = await deliveryTick({ db, dir, cfg, now: simNow, clock, sleep, transport, ownerChatId: OWNER, excludeUserIds: [OWNER], 
     monitor: { dryRunLog: monitorLogPath(dir) }, format: (ev) => formatAlert(ev, { toman: null, nextNews: nextHighImpact(news, ev.asOf, cfg.veto_detail.news_impact_keywords), disclaimer: cfg.alerts.disclaimer }) });
   ticks.push({ tick: teh(t), runErrors: run.errors, events: run.events, runnerDelivered: run.delivered, suppressed: run.suppressed, lag: d.stale.lagBars, stale: d.stale.stale,
     guard: d.guard.event, notices: d.guard.notices, halted: d.halted, held: d.fanout.held ?? null, fanoutQueued: d.fanout.queued, sent: d.drain.sent, monitor: d.monitor });
@@ -89,7 +89,7 @@ writeFileSync(outMd.replace(/\.md$/, '.json'), JSON.stringify(res, null, 1));
 const L: string[] = [`# تمرین سرتاسری (drill) — اجرای ${teh(Date.now())} تهران`, '',
   `محیط جدا: پوشه موقت \`${path.basename(tmp)}\` (رانر واقعی \`runAlerts\`، تیک تحویل واقعی، مسیر دریافت واقعی، dry-run). داده زنده \`data/alerts\` فقط خوانده شد (کندل‌های ذخیره به‌عنوان fixture)؛ هیچ فایلی از آن نوشته نشد.`,
   `زمان شبیه‌سازی (تهران): ${res.window.start} تا ${res.window.end}، هر ۱۵ دقیقه (:۰۲). قطعی منبع: ${res.window.outage[0]} تا ${res.window.outage[1]}. توقف مالک: /halt ${res.window.halt[0]} و /resume ${res.window.halt[1]}.`,
-  `کاربران: A (پیش‌فرض)، B (PAXG خاموش)، C (بدون خط تومانی، سکوت ۰۲:۰۰–۰۶:۰۰)؛ مالک از fan-out مستثناست. نگهبان داده کهنه: بیش از ۲ کندل.`, '',
+  `کاربران: A (پیش‌فرض)، B (PAXG خاموش)، C (بدون خط تومانی، سکوت ۰۲:۰۰–۰۶:۰۰)؛ مالک از fan-out مستثناست. پیش‌فرض‌های معماری رایگان (A31): نگهبان داده کهنه بیش از ۳ کندل، آستانه تأخیر پایش ۶۰۰ ثانیه.`, '',
   '## خلاصه هر کاربر (پیام‌های فرستاده‌شده در dry-run)', '| کاربر | کل | اعلان توقف | اعلان ادامه | هشدار/پاسخ دیگر |', '|---|---|---|---|---|',
   ...Object.entries(users).map(([k, v]) => `| ${k} | ${v.total} | ${v.pause} | ${v.resume} | ${v.alerts} |`), '',
   '## پایش مالک (مسیر جدا، dry-run ⇒ فایل لاگ)', ...(res.monitor.length ? res.monitor.map((m) => `- ${m.at} — ${m.class}: ${m.text.replace(/\n/g, ' / ')}`) : ['- —']), '',

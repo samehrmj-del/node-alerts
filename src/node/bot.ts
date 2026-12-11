@@ -5,7 +5,7 @@
  * Users can switch things on/off only; thresholds are locked (A22). Nothing that stores data (alerts, journal) works before the
  * explicit «accept» press, which stores the time + policy version (A24).
  */
-import type { AppDb } from './app-db.js';
+import type { AppStore } from '../alert/store.js';
 import type { Role, TgUpdate } from '../alert/receive.js';
 import { updateText } from '../alert/receive.js';
 import { handleCommand, HELP, type NodesProvider } from '../alert/commands.js';
@@ -15,7 +15,7 @@ import { parseSwitch, setSwitch, getSwitch, parseQuiet, settingsText, SWITCHES, 
 
 export type Buttons = { text: string; callback_data: string }[][];
 export interface BotDeps {
-  db: AppDb; now: () => number; ownerUserId: string; nodes?: NodesProvider;
+  db: AppStore; now: () => number; ownerUserId: string; nodes?: NodesProvider;
   /** direct send that leaves no row behind (used only for the /delete confirmation) */
   sendDirect: (chatId: string, text: string) => Promise<void> | void;
   /** A28: max accepted non-owner users (env BETA_CAP, default 20) */
@@ -41,101 +41,101 @@ const settingsButtons = (s: Parameters<typeof getSwitch>[0]): Buttons => {
 
 export async function handleBotUpdate(role: Role, uid: string, u: TgUpdate, d: BotDeps): Promise<void> {
   const now = d.now(), key = `reply:${u.update_id}`;
-  const reply = (text: string, buttons?: Buttons) => { d.db.enqueue({ alertKey: key, userId: uid, kind: 'reply', text, buttons, eventAt: now, now }); };
-  const sub = () => d.db.subscriber(uid);
-  const accepted = () => { const s = sub(); return !!s?.acceptedAt && s.policyVersion === POLICY_VERSION; };
+  const reply = async (text: string, buttons?: Buttons) => { await d.db.enqueue({ alertKey: key, userId: uid, kind: 'reply', text, buttons, eventAt: now, now }); };
+  const sub = async () => d.db.subscriber(uid);
+  const accepted = async () => { const s = await sub(); return !!s?.acceptedAt && s.policyVersion === POLICY_VERSION; };
   if (d.cmdLimiter) {                                                     // A28 per-user command rate limit
     const wait = d.cmdLimiter.take(uid, now);
     if (wait > 0) { let w = warned.get(d.cmdLimiter); if (!w) warned.set(d.cmdLimiter, w = new Map());
-      const lw = w.get(uid); if (lw === undefined || now - lw >= 60_000) { w.set(uid, now); reply(SLOW_FA); } return; }
+      const lw = w.get(uid); if (lw === undefined || now - lw >= 60_000) { w.set(uid, now); await reply(SLOW_FA); } return; }
   }
 
   // ── buttons ────────────────────────────────────────────────────
   const data = u.callback_query?.data;
   if (data !== undefined) {
     if (data === ACCEPT_CALLBACK) {
-      const prev = sub();
-      if (role !== 'admin' && !prev?.acceptedAt && d.db.acceptedCount(d.ownerUserId) >= (d.betaCap ?? 20)) return reply(BETA_FULL_FA);   // A28 cap
-      d.db.accept(uid, POLICY_VERSION, now); const s = sub()!;
+      const prev = await sub();
+      if (role !== 'admin' && !prev?.acceptedAt && (await d.db.acceptedCount(d.ownerUserId)) >= (d.betaCap ?? 20)) return reply(BETA_FULL_FA);   // A28 cap
+      await d.db.accept(uid, POLICY_VERSION, now); const s = (await sub())!;
       return reply(`✅ پذیرش ثبت شد (${POLICY_VERSION}). هشدارها برایت روشن است.\n\n${settingsText(s.settings)}`, settingsButtons(s.settings)); }
     if (data.startsWith('tog:')) {
-      const k = parseSwitch(data.slice(4)), s = sub();
-      if (!k || !s || !accepted()) return reply('اول /start و دکمه پذیرش.');
-      const n = setSwitch(s.settings, k, !getSwitch(s.settings, k)); d.db.setSettings(uid, n, now);
+      const k = parseSwitch(data.slice(4)), s = await sub();
+      if (!k || !s || !(await accepted())) return reply('اول /start و دکمه پذیرش.');
+      const n = setSwitch(s.settings, k, !getSwitch(s.settings, k)); await d.db.setSettings(uid, n, now);
       return reply(settingsText(n), settingsButtons(n));
     }
     if (data.startsWith('del:')) return confirmDelete(data.slice(4));
-    if (data === 'delno') { d.db.takePending(uid, 'delete', '', now); return reply('حذف لغو شد.'); }
+    if (data === 'delno') { await d.db.takePending(uid, 'delete', '', now); return reply('حذف لغو شد.'); }
     return;
   }
 
   const text = updateText(u), [head, ...rest] = text.split(/\s+/), cmd = (head ?? '').toLowerCase().replace(/@.*$/, '');
   switch (cmd) {
     case '/start': {
-      const s = d.db.ensureSubscriber(uid, now);
-      if (!accepted()) return reply(startText({ accepted: false, active: false }), [[{ text: ACCEPT_BUTTON, callback_data: ACCEPT_CALLBACK }]]);
+      const s = await d.db.ensureSubscriber(uid, now);
+      if (!(await accepted())) return reply(startText({ accepted: false, active: false }), [[{ text: ACCEPT_BUTTON, callback_data: ACCEPT_CALLBACK }]]);
       const wasActive = s.status === 'active';
-      if (!wasActive) d.db.setStatus(uid, 'active', now);
+      if (!wasActive) await d.db.setStatus(uid, 'active', now);
       return reply(startText({ accepted: true, active: wasActive }));
     }
     case '/privacy': return reply(privacyPlain());
     case '/help': return reply(role === 'admin' ? `${USER_HELP}\n\n${ADMIN_HELP}` : USER_HELP);
-    case '/settings': { const s = sub(); if (!s || !accepted()) return reply('اول /start و دکمه پذیرش.'); return reply(settingsText(s.settings), settingsButtons(s.settings)); }
+    case '/settings': { const s = await sub(); if (!s || !(await accepted())) return reply('اول /start و دکمه پذیرش.'); return reply(settingsText(s.settings), settingsButtons(s.settings)); }
     case '/on': case '/off': {
-      const s = sub(); if (!s || !accepted()) return reply('اول /start و دکمه پذیرش.');
+      const s = await sub(); if (!s || !(await accepted())) return reply('اول /start و دکمه پذیرش.');
       const k = parseSwitch(rest.join(' '));
       if (!k) return reply('نام نامعتبر. فقط روشن/خاموش این‌ها: btc، paxg، reach، breakout، retest، va، toman (آستانه‌ها قابل تغییر نیستند).');
-      const n = setSwitch(s.settings, k, cmd === '/on'); d.db.setSettings(uid, n, now); return reply(settingsText(n));
+      const n = setSwitch(s.settings, k, cmd === '/on'); await d.db.setSettings(uid, n, now); return reply(settingsText(n));
     }
     case '/quiet': {
-      const s = sub(); if (!s || !accepted()) return reply('اول /start و دکمه پذیرش.');
-      try { const q = parseQuiet(rest.join(' ')); const n = { ...s.settings, quiet: q }; d.db.setSettings(uid, n, now); return reply(settingsText(n)); }
+      const s = await sub(); if (!s || !(await accepted())) return reply('اول /start و دکمه پذیرش.');
+      try { const q = parseQuiet(rest.join(' ')); const n = { ...s.settings, quiet: q }; await d.db.setSettings(uid, n, now); return reply(settingsText(n)); }
       catch (e: any) { return reply(String(e?.message ?? e)); }
     }
     case '/stop': {
-      if (sub()) d.db.setStatus(uid, 'stopped', now);
+      if (await sub()) await d.db.setStatus(uid, 'stopped', now);
       return reply('⏸ هشدارها متوقف شد. تنظیمات و ژورنالت حذف نشد؛ برای ادامه /start و برای حذف کامل /delete.');
     }
     case '/delete': {
       if (rest[0]) return confirmDelete(rest[0]);
-      const nonce = d.db.setPending(uid, 'delete', now);
+      const nonce = await d.db.setPending(uid, 'delete', now);
       return reply('⚠️ با تأیید، همه داده‌های تو برای همیشه پاک می‌شود: تنظیمات، ژورنال، صف و گزارش ارسال، ثبت‌نام. برگشت‌پذیر نیست.\n'
         + `برای تأیید دکمه زیر را بزن یا بفرست: /delete ${nonce} (تا ۵ دقیقه)`, [[{ text: '🗑 بله، همه را پاک کن', callback_data: `del:${nonce}` }, { text: 'لغو', callback_data: 'delno' }]]);
     }
     case '/contact': {
       const msg = rest.join(' ').trim(); if (!msg) return reply('بعد از /contact پیامت را بنویس.');
-      if (uid !== d.ownerUserId) d.db.enqueue({ alertKey: `contact:${uid}:${u.update_id}`, userId: d.ownerUserId, kind: 'contact', text: `📩 پیام کاربر ${uid}:\n${msg.slice(0, 1500)}`, eventAt: now, now });
+      if (uid !== d.ownerUserId) await d.db.enqueue({ alertKey: `contact:${uid}:${u.update_id}`, userId: d.ownerUserId, kind: 'contact', text: `📩 پیام کاربر ${uid}:\n${msg.slice(0, 1500)}`, eventAt: now, now });
       return reply('پیامت برای مدیر ربات فرستاده شد.');
     }
     case '/invite': case '/revoke': case '/invites': case '/health': case '/halt': case '/resume':
       if (role !== 'admin') return reply('فرمان ناشناخته. /help را ببین.');
-      return reply(adminCommand(cmd, rest, d, now));
+      return reply(await adminCommand(cmd, rest, d, now));
   }
-  if (['/trade', '/journal', '/stats'].includes(cmd) && !accepted()) return reply('ژورنال بعد از پذیرش فعال می‌شود: /start');
+  if (['/trade', '/journal', '/stats'].includes(cmd) && !(await accepted())) return reply('ژورنال بعد از پذیرش فعال می‌شود: /start');
   return reply(await handleCommand(text, { userId: uid, now, journal: d.db.journal, nodes: d.nodes }));
 
   async function confirmDelete(nonce: string) {
-    if (!d.db.takePending(uid, 'delete', nonce, now)) return reply('کد تأیید نامعتبر یا منقضی است. دوباره /delete بفرست.');
-    d.db.deleteUser(uid);
+    if (!(await d.db.takePending(uid, 'delete', nonce, now))) return reply('کد تأیید نامعتبر یا منقضی است. دوباره /delete بفرست.');
+    await d.db.deleteUser(uid);
     await d.sendDirect(uid, '🗑 همه داده‌های تو پاک شد. برای استفاده دوباره به دعوت تازه نیاز است.');
   }
 }
 
 /** Admin commands: invite list management + aggregate health only. No command reads another user's journal or settings. */
-export function adminCommand(cmd: string, a: string[], d: BotDeps, now: number): string {
-  if (cmd === '/halt') { d.db.setFlag('halt', JSON.stringify({ at: now }), now); return '⛔️ ارسال هشدار به همه کاربران متوقف شد (رانر همچنان محاسبه و لاگ می‌کند). ادامه: /resume'; }
-  if (cmd === '/resume') { const was = d.db.halted(); d.db.setFlag('halt', null, now); return was ? '▶️ ارسال هشدار به کاربران از سر گرفته شد (هشدارهای قدیمی‌تر از ۳۰ دقیقه فرستاده نمی‌شوند).' : 'ارسال متوقف نبود.'; }
+export async function adminCommand(cmd: string, a: string[], d: BotDeps, now: number): Promise<string> {
+  if (cmd === '/halt') { await d.db.setFlag('halt', JSON.stringify({ at: now }), now); return '⛔️ ارسال هشدار به همه کاربران متوقف شد (رانر همچنان محاسبه و لاگ می‌کند). ادامه: /resume'; }
+  if (cmd === '/resume') { const was = await d.db.halted(); await d.db.setFlag('halt', null, now); return was ? '▶️ ارسال هشدار به کاربران از سر گرفته شد (هشدارهای قدیمی‌تر از ۳۰ دقیقه فرستاده نمی‌شوند).' : 'ارسال متوقف نبود.'; }
   if (cmd === '/invite') {
-    if (a[0]) { if (!/^\d{1,20}$/.test(a[0])) return 'شناسه عددی نامعتبر'; d.db.allow(a[0], now, 'admin'); return `✅ کاربر ${a[0]} به فهرست مجاز افزوده شد.`; }
-    const c = d.db.createCode(now); return `🎟 کد دعوت یک‌بارمصرف: ${c}\nلینک: https://t.me/<bot>?start=${c}`;
+    if (a[0]) { if (!/^\d{1,20}$/.test(a[0])) return 'شناسه عددی نامعتبر'; await d.db.allow(a[0], now, 'admin'); return `✅ کاربر ${a[0]} به فهرست مجاز افزوده شد.`; }
+    const c = await d.db.createCode(now); return `🎟 کد دعوت یک‌بارمصرف: ${c}\nلینک: https://t.me/<bot>?start=${c}`;
   }
-  if (cmd === '/revoke') { if (!a[0]) return '/revoke کد|شناسه'; const r = d.db.revoke(a[0], now); return r === 'code' ? '✅ کد باطل شد.' : r === 'user' ? '✅ از فهرست مجاز حذف شد (هشدارهایش متوقف شد).' : 'پیدا نشد.'; }
+  if (cmd === '/revoke') { if (!a[0]) return '/revoke کد|شناسه'; const r = await d.db.revoke(a[0], now); return r === 'code' ? '✅ کد باطل شد.' : r === 'user' ? '✅ از فهرست مجاز حذف شد (هشدارهایش متوقف شد).' : 'پیدا نشد.'; }
   if (cmd === '/invites') {
-    const l = d.db.listInvites();
+    const l = await d.db.listInvites();
     return [`👥 فهرست مجاز: ${l.users.length}`, ...l.users.map((x) => `- ${x.userId} (${x.source})`),
       `🎟 کدها: ${l.codes.length}`, ...l.codes.map((c: any) => `- ${c.code}: ${c.revokedAt ? 'باطل' : c.used ? 'استفاده‌شده' : 'باز'}`)].join('\n');
   }
-  const s = d.db.stats(now - 86_400_000, now), med = s.alertLatencyMs.length ? s.alertLatencyMs[Math.floor((s.alertLatencyMs.length - 1) / 2)] : null;
+  const s = await d.db.stats(now - 86_400_000, now), med = s.alertLatencyMs.length ? s.alertLatencyMs[Math.floor((s.alertLatencyMs.length - 1) / 2)] : null;
   return ['📈 سلامت (۲۴ ساعت، فقط آمار کلی)', `مشترکان: ${JSON.stringify(s.subscribers)}`, `صف: ${JSON.stringify(s.queue)} | در انتظار: ${s.backlog}`,
     `نتیجه ارسال‌ها: ${JSON.stringify(s.outcomes)}`, `تأخیر هشدار (میانه): ${med === null ? '—' : Math.round(med / 1000) + ' s'} (n=${s.alertLatencyMs.length})`,
     `دعوت‌ها: ${JSON.stringify(s.invites)}`].join('\n');

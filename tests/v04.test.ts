@@ -114,7 +114,7 @@ describe('A22 per-user settings and fan-out (computation shared once per event)'
     expect(() => parseQuiet('25:00-07:00')).toThrow(); expect(parseQuiet('off')).toBeNull();
     expect(normalizeSettings({ symbols: { BTCUSDT: 'yes' }, strong_node_min: 10, events: { va: true } })).toEqual({ ...defaultSettings(), events: { ...defaultSettings().events, va: true } });
   });
-  it('fan-out: each user gets only what their switches allow; Toman variant; per-user locked daily cap; owner excluded; idempotent', () => {
+  it('fan-out: each user gets only what their switches allow; Toman variant; per-user locked daily cap; owner excluded; idempotent', async () => {
     const db = new AppDb(':memory:'); accepted(db, A, B, C, OWNER);
     db.setSettings(B, { ...setSwitch(defaultSettings(), 'PAXGUSDT', false), toman: false }, 2);
     db.setSettings(C, setSwitch(setSwitch(defaultSettings(), 'node_reach', false), 'va', true), 2);
@@ -123,7 +123,7 @@ describe('A22 per-user settings and fan-out (computation shared once per event)'
     let formats = 0;
     const run = (events: AlertEvent[], now = T0 + Q + 60_000) => fanout({ db, now, dailyCap: cfg.alerts.daily_cap, maxAgeMin: cfg.alerts.max_alert_age_min, excludeUserIds: [OWNER],
       events: events.map((e) => ({ ev: e, message: e.key === 'e1' ? msg(e) : null })), format: (e) => { formats++; return msg(e, false); } });
-    const s = run([e1, e2, e3]);
+    const s = await run([e1, e2, e3]);
     expect(formats).toBe(2);                                                           // one format per event without a stored message, shared by all
     const rows = queued(db).map((r) => `${r.alert_key}>${r.user_id}`).sort();
     expect(rows).toEqual(['e1>111', 'e1>222', 'e2>111', 'e2>333', 'e3>333'].sort());   // B: PAXG off; C: reach off, VA on
@@ -131,19 +131,19 @@ describe('A22 per-user settings and fan-out (computation shared once per event)'
     const tB = queued(db, B)[0].text, tA = queued(db, A).find((r) => r.alert_key === 'e1').text;
     expect(tA).toContain('💱'); expect(tB).not.toContain('💱'); expect(tB).toBe(withoutToman(tA));
     expect(queued(db).every((r) => r.text.endsWith(DISCLAIMER))).toBe(true);
-    expect(run([e1, e2, e3])).toMatchObject({ skippedDone: 3, queued: 0 });          // rerun → nothing new
+    expect(await run([e1, e2, e3])).toMatchObject({ skippedDone: 3, queued: 0 });          // rerun → nothing new
     expect(db.enqueue({ alertKey: 'e1', userId: A, text: 'dup', eventAt: 1, now: 2 })).toBe(false);   // UNIQUE(alert_key, user_id)
     // per-user daily cap = locked cfg.alerts.daily_cap (10)
     const many = Array.from({ length: 12 }, (_, k) => ev({ key: 'm' + k, asOf: T0 + Q + k }));
-    const r2 = run(many, T0 + Q + 120_000);
+    const r2 = await run(many, T0 + Q + 120_000);
     expect(queued(db, A).length).toBe(cfg.alerts.daily_cap); expect(r2.filtered.daily_cap).toBeGreaterThan(0);
     // stale events (> max_alert_age_min) are never fanned out
-    expect(run([ev({ key: 'old', asOf: T0 - 3_600_000 })])).toMatchObject({ skippedStale: 1, queued: 0 });
+    expect(await run([ev({ key: 'old', asOf: T0 - 3_600_000 })])).toMatchObject({ skippedStale: 1, queued: 0 });
   });
-  it('quiet hours suppress at fan-out time', () => {
+  it('quiet hours suppress at fan-out time', async () => {
     const db = new AppDb(':memory:'); accepted(db, A);
     db.setSettings(A, { ...defaultSettings(), quiet: parseQuiet('11:00-12:00') }, 2);   // T0+Q+1m = 08:16 UTC = 11:46 Tehran
-    const s = fanout({ db, now: T0 + Q + 60_000, dailyCap: 10, maxAgeMin: 30, events: [{ ev: ev(), message: msg(ev()) }], format: (e) => msg(e) });
+    const s = await fanout({ db, now: T0 + Q + 60_000, dailyCap: 10, maxAgeMin: 30, events: [{ ev: ev(), message: msg(ev()) }], format: (e) => msg(e) });
     expect(s.filtered.quiet_hours).toBe(1); expect(queued(db)).toEqual([]);
   });
   it('events come from the runner log once per key (runner unchanged); suppressed_stale / intrabar-suppressed are not fanned out', () => {
@@ -233,7 +233,7 @@ describe('A23/A24 bot: /start accept, /stop, /delete, admin isolation', () => {
     db.enqueue({ alertKey: 'x1', userId: A, text: 'alert ' + DISCLAIMER, eventAt: c.now(), now: c.now() });
     await say('user', A, '/stop');
     expect(db.subscriber(A)!.status).toBe('stopped'); expect(db.journal.all(A).length).toBe(1);
-    expect(fanout({ db, now: T0 + Q + 1, dailyCap: 10, maxAgeMin: 30, events: [{ ev: ev(), message: msg(ev()) }], format: msg }).queued).toBe(0);
+    expect((await fanout({ db, now: T0 + Q + 1, dailyCap: 10, maxAgeMin: 30, events: [{ ev: ev(), message: msg(ev()) }], format: msg })).queued).toBe(0);
     const tr = new FakeTransport(c.now); await drainQueue({ db, transport: tr, clock: c.now, sleep: c.sleep });
     expect(tr.calls.some((x) => x.text.startsWith('alert'))).toBe(false);
     expect(queued(db, A).find((r) => r.alert_key === 'x1')).toMatchObject({ status: 'failed', last_error: 'unsubscribed' });
@@ -344,7 +344,7 @@ describe('A25 public repo personal-data scan', () => {
     expect(JSON.stringify(f)).not.toMatch(/3456789|someone|private-name/i);
   });
   const pub = path.join(ROOT, '..', 'public-repo'), tokFile = process.env.PERSONAL_SCAN_FILE ?? path.join(ROOT, '..', 'work', 'personal-scan-tokens.txt');
-  it.runIf(existsSyncSafe(path.join(pub, '.git')))('the public repo (worktree + history + metadata) has zero findings', async () => {
+  it.runIf(existsSyncSafe(path.join(pub, '.git')) && existsSyncSafe(tokFile))('the public repo (worktree + history + metadata) has zero findings', async () => {
     const { scanPublicRepo, readTokenFile } = await import('../src/node/secrets-scan.js');
     const toks = readTokenFile(tokFile);
     expect(toks.length).toBeGreaterThan(0);

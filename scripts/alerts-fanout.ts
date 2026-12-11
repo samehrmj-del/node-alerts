@@ -24,7 +24,7 @@ const live = process.env.ALERTS_MODE === 'telegram' && !!process.env.TELEGRAM_BO
 const transport = live ? new TelegramTransport(process.env.TELEGRAM_BOT_TOKEN!) : new DryRunTransport();
 const s = await deliveryTick({ db, dir, cfg, now: Date.now(), clock: Date.now, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), transport, ownerChatId: access.ownerChatId,
   excludeUserIds: [process.env.TELEGRAM_CHAT_ID, access.ownerUserId].filter((x): x is string => !!x), staleMaxBars: staleMaxBarsFromEnv(process.env),
-  latencyThresholdMs: Number(process.env.MON_LATENCY_SEC ?? 120) * 1000, monitor: { dryRunLog: live ? null : monitorLogPath(dir) }, maxRunMs: Number(process.env.QUEUE_MAX_RUN_MS ?? 55_000),
+  latencyThresholdMs: Number(process.env.MON_LATENCY_SEC ?? 600) * 1000, monitor: { dryRunLog: live ? null : monitorLogPath(dir) }, maxRunMs: Number(process.env.QUEUE_MAX_RUN_MS ?? 55_000),
   format: (ev) => formatAlert(ev, { toman: null, nextNews: nextHighImpact(news, ev.asOf, cfg.veto_detail.news_impact_keywords), disclaimer: A.disclaimer }) });
 console.log(JSON.stringify({ ...s, mode: transport.mode }));
 db.close();
