@@ -27,6 +27,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .sub { color: var(--mut); font-size: 12px; margin-top: 6px; display: flex; justify-content: space-between; gap: 8px; }
   .stale { color: var(--warn); }
+  .live { color: var(--up); }
   main { padding: 10px 12px; }
   .view { display: none; } .view.on { display: block; }
   .card { background: var(--bg2); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
@@ -328,13 +329,44 @@ function loadMarket(manual) {
       const A = cur(), age = A && A.asOf ? (Date.now() - A.asOf) / 60000 : null;
       $('fresh').textContent = age == null ? '' : age > 50 ? 'داده قدیمی (' + fa(Math.round(age)) + ' دقیقه)' : 'آخرین کندل ' + tehHm(A.asOf);
       $('fresh').className = age != null && age > 50 ? 'stale' : '';
-      render(); if (manual) toast('به‌روز شد');
+      render(); pollLive(); if (manual) toast('به‌روز شد');
     })
     .catch((e) => marketMsg('اتصال برقرار نشد. دوباره ↻ را بزن.'))
     .finally(() => $('refresh').classList.remove('spin'));
 }
 loadMarket(false);
 setInterval(() => { if (!document.hidden) loadMarket(false); }, 5 * 60000);
+
+// A47: live chart — the current (unclosed) 15m candle every 5 s from /live/<asset> (public market data; alerts still use closed candles only).
+let liveBusy = false, liveOk = 0;
+function mergeLive(A, rows) {
+  for (const k of rows) {
+    const i = A.candles.findIndex((c) => c[0] === k[0]);
+    if (i >= 0) A.candles[i] = k; else if (!A.candles.length || k[0] > A.candles[A.candles.length - 1][0]) A.candles.push(k);
+  }
+  if (A.candles.length > 300) A.candles.splice(0, A.candles.length - 300);
+}
+function pollLive() {
+  if (liveBusy || document.hidden || !D || !INIT) return;
+  const A = cur(); if (!A) return;
+  const a = asset; liveBusy = true;
+  fetch(BASE + '/live/' + a).then((r) => r.ok ? r.json() : null).then((j) => {
+    if (!j || !j.candles || a !== asset) return;
+    const A2 = cur(); if (!A2) return;
+    const wasLen = A2.candles.length; mergeLive(A2, j.candles);
+    const f = FX(), last = A2.candles[A2.candles.length - 1];
+    if (series && last) {
+      if (A2.candles.length !== wasLen) drawChart();
+      else for (const k of j.candles) if (k[0] >= A2.candles[0][0]) series.update({ time: k[0], open: k[1] * f, high: k[2] * f, low: k[3] * f, close: k[4] * f });
+    }
+    if (last) { $('pname').textContent = NAME[asset] + ' — قیمت لحظه‌ای'; $('pclose').textContent = fa(last[4] * f, dec()) + ' ' + UNIT(); $('ptime').textContent = '● زنده ' + tehHm(j.at) + ' · ' + j.source; }
+    liveOk = Date.now();
+    $('fresh').textContent = '● نمودار زنده'; $('fresh').className = 'live';
+  }).catch(() => {}).finally(() => { liveBusy = false; });
+}
+setInterval(pollLive, 5000);
+setInterval(() => { if (liveOk && Date.now() - liveOk > 30000) { $('fresh').textContent = 'اتصال زنده قطع است'; $('fresh').className = 'stale'; } }, 10000);
+
 
 // Journal (A13): never in a static file — loaded ONLY from the API with Telegram-signed initData; the server scopes rows to that user.
 // Stats (A11): per-trade R, expectancy (R and $) with 95% bootstrap CI, cumulative R, max drawdown after costs — nothing else (A11).

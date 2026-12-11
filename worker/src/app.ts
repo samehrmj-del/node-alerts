@@ -216,6 +216,41 @@ export async function marketView(store: D1Store, now: number) {
     .reverse();
   return { generatedAt: now, disclaimer: ALERTS_CFG.disclaimer, assets, alerts, nobitex: context?.nobitex ?? null, news: (context?.news ?? []).filter((n) => n.ts > now) };
 }
+/** A47: live (unclosed) 15m candles for the mini-app chart — public market data only, never used for alerts.
+ *  Order: data-api.binance.vision (runner source, A3) → OKX → Kraken → Coinbase; per-isolate cache 4 s. Source shown in the app. */
+type LiveRow = number[];  // [sec, o, h, l, c]
+interface LiveSource { name: string; url: (a: string) => string | null; rows: (j: any) => LiveRow[] }
+const UA = { 'user-agent': 'node-alerts/0.5.6 (+https://github.com/samehrmj-del/node-alerts)', accept: 'application/json' };
+const LIVE_SOURCES: LiveSource[] = [
+  { name: 'binance', url: (a) => ({ BTCUSDT: 'BTCUSDT', PAXGUSDT: 'PAXGUSDT' } as Record<string, string>)[a] ? `https://data-api.binance.vision/api/v3/klines?symbol=${a}&interval=15m&limit=3` : null,
+    rows: (j) => (j as unknown[][]).map((k) => [Number(k[0]) / 1000, +k[1]!, +k[2]!, +k[3]!, +k[4]!]) },
+  { name: 'okx', url: (a) => { const m: Record<string, string> = { BTCUSDT: 'BTC-USDT', PAXGUSDT: 'PAXG-USDT' }; return m[a] ? `https://www.okx.com/api/v5/market/candles?instId=${m[a]}&bar=15m&limit=3` : null; },
+    rows: (j) => ((j.data ?? []) as unknown[][]).map((k) => [Number(k[0]) / 1000, +k[1]!, +k[2]!, +k[3]!, +k[4]!]) },
+  { name: 'kraken', url: (a) => { const m: Record<string, string> = { BTCUSDT: 'XBTUSDT', PAXGUSDT: 'PAXGUSD' }; return m[a] ? `https://api.kraken.com/0/public/OHLC?pair=${m[a]}&interval=15` : null; },
+    rows: (j) => { const r = j.result ?? {}; const k = Object.keys(r).find((x) => x !== 'last'); return k ? (r[k] as unknown[][]).slice(-3).map((c) => [Number(c[0]), +c[1]!, +c[2]!, +c[3]!, +c[4]!]) : []; } },
+  { name: 'coinbase', url: (a) => { const m: Record<string, string> = { BTCUSDT: 'BTC-USDT', PAXGUSDT: 'PAXG-USD' }; return m[a] ? `https://api.exchange.coinbase.com/products/${m[a]}/candles?granularity=900` : null; },
+    rows: (j) => (Array.isArray(j) ? (j as unknown[][]).slice(0, 3) : []).map((c) => [Number(c[0]), +c[3]!, +c[2]!, +c[1]!, +c[4]!]) },
+];
+const liveCache = new Map<string, { at: number; body: unknown }>();
+export async function liveCandles(asset: string, d: Deps): Promise<Response> {
+  if (!(ALERTS_CFG.assets as readonly string[]).includes(asset) || !LIVE_SOURCES[0]!.url(asset)) return json(404, { error: 'unknown_asset' });
+  const now = d.now(), hit = liveCache.get(asset);
+  if (hit && now - hit.at < 4000) return json(200, hit.body, { 'cache-control': 'public, max-age=3' });
+  const tried: string[] = [];
+  for (const src of LIVE_SOURCES) {
+    const u = src.url(asset); if (!u) continue;
+    try {
+      const r = await d.fetch(u, { headers: UA }); tried.push(`${src.name}:${r.status}`);
+      if (!r.ok) continue;
+      const rows = src.rows(await r.json()).map((k) => [Math.floor(k[0]!), ...k.slice(1)]).filter((k) => k.length === 5 && k.every(Number.isFinite)).sort((x, y) => x[0]! - y[0]!);
+      if (!rows.length) continue;
+      const body = { asset, at: now, source: src.name, candles: rows, note: 'کندل جاری بسته نشده؛ هشدارها فقط با بسته‌شدن کندل ۱۵ دقیقه' };
+      liveCache.set(asset, { at: now, body });
+      return json(200, body, { 'cache-control': 'public, max-age=3' });
+    } catch { tried.push(`${src.name}:err`); }
+  }
+  return json(502, { error: 'live_unavailable', tried });
+}
 const APP_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors https://web.telegram.org https://*.telegram.org; base-uri 'none'; form-action 'none'";
 function serveApp(path: string): Response | null {
   const sec = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
@@ -232,6 +267,7 @@ export async function handleFetch(req: Request, env: WorkerEnv, d: Deps, waitUnt
     if (url.pathname === '/telegram' && req.method === 'POST') { const r = await handleTelegram(req, env, d); if (r.after) waitUntil(r.after()); return r.res; }
     if (url.pathname.startsWith('/admin/') && req.method === 'GET') return await handleAdmin(req, url, env, d);
     if (req.method === 'GET' && (url.pathname === '/app' || url.pathname.startsWith('/app/'))) return serveApp(url.pathname) ?? json(404, { error: 'not_found' });
+    if (req.method === 'GET' && url.pathname.startsWith('/live/')) return await liveCandles(url.pathname.slice(6), d);
     if (url.pathname.startsWith('/api/')) {
       if (!env.TELEGRAM_BOT_TOKEN) return json(503, { error: 'not_configured' });
       const store = new D1Store(env.DB, d.now), o = await resolveOwner(env, store);
