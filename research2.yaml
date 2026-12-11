@@ -1,0 +1,52 @@
+# research-2 run parameters (docs/prereg-research-2.md, tag research-prereg-2 @ 48192b0).
+# Written BEFORE any research-2 number was computed. Nothing here changes a prereg threshold/criterion/hypothesis;
+# it only fixes the operational interpretations the prereg leaves open. config.yaml (locked v1) is read unchanged and
+# only overridden in memory for the research runs.
+lock: research-prereg-2
+dev:
+  from: "2024-12-10T00:00:00Z"        # "24 months available data (same as step 4)" = step-4 report's 24-month window 2024-12-10..2026-12-09
+  to:   "2026-12-09T23:59:59Z"
+  warmup_from_month: "2024-06"        # 1m files from 2024-06 only seed indicators (EMA200 4h, EMA50 1d); no signal before dev.from is counted
+  source: binance                     # BTCUSDT + PAXGUSDT (gold proxy), Binance spot 1m archives (data.binance.vision). OKX/KuCoin 1m history not re-downloaded
+holdout: { from: "2017-08-17", to: "2021-12-31", asset: BTCUSDT }   # opened ONLY for a hypothesis passing ALL dev criteria
+tf:                                   # H2-1 role mapping of the locked 15m engine: base 15m→1h, "1h" trend role→4h, "4h" trend role→1d
+  base_min: 60
+  mid_min: 240
+  top_min: 1440
+  # every bar-count parameter (profile 288 bars, pivots, retest window, 8-bar validity/dedup, 12-bar time stop, 5-bar trail) is in BASE bars;
+  # every ATR multiple uses the ATR of its own timeframe; absolute-time knobs (fresh_hours 48, news ±30/15 min, UTC-day breaker,
+  # gold hours, session hours) unchanged. ADX veto (>=18) is read on the "1h role" = 4h. Setup A only (setup B disabled).
+units:                                # evaluation unit for the verdict
+  H2-1: [BTCUSDT, PAXGUSDT]           # pooled set, one shared circuit breaker (as step 4 runBacktest); per-asset reported too
+  H2-2: [BTCUSDT, PAXGUSDT]
+  H2-3: [BTCUSDT, PAXGUSDT]
+  H2-4: [BTCUSDT]                     # prereg: BTC only
+walk_forward:                         # H2-1/H2-2/H2-4: same grid/selection/fallback as config.yaml walk_forward (stage 4), per asset
+  evaluate_on: oos                    # all criteria are judged on the stitched out-of-sample test windows (2025-06-10..2026-12-09)
+  # H2-3 has none of the four allowed scenario parameters (no score, SL buffer fixed 0.3 by the prereg, target = POC) → no tuning,
+  # judged on the full dev window with fixed rules.
+costs:
+  taker: { fee: 0.001, slippage: 0.0002, spread_usd: 0 }
+  maker_entry: { fee: 0.0002, slippage: 0, spread_usd: 0 }   # H2-2 entries only; exits stay taker
+  # gold spread $0.35 applies only to spot XAUUSD (not tested: PAXG is a Binance spot pair); Nobitex 0.25% only for Toman lines (not tested)
+h2_2:
+  post_only: true                     # a tranche whose limit is marketable at the signal close (long: E >= close) is rejected (never a taker fill);
+                                      # the other tranches keep their R weights; all three rejected or none filled within validity = cancelled
+h2_3:
+  adx_max: 18                         # ADX(14) of the CLOSED 1h signal bar < 18
+  profile_bars: 288                   # value area / POC from the last 288 closed 1h bars, 70% VA (node_detail), bin 0.2×ATR1h, frozen at the bar before the excursion starts
+  max_excursion_bars: 16              # closes outside VA for at most 16 bars; first close back inside [VAL,VAH] = return candle = signal
+  sl_buffer_atr: 0.3                  # SL = excursion extreme ∓ 0.3×ATR1h(signal bar)
+  entry: next_open                    # market (taker) entry at the first 1m open after the signal close; sizing on the signal close
+  target: poc                         # whole position exits at POC (TP1 = POC); POC must be beyond the signal close
+  vetoes: [news, gold_hours, atr_regime, dedup, circuit_breaker]   # scenario vetoes that are not setup-specific; same scenario management (12-bar time stop)
+h2_4:
+  funding: "latest settled Binance USDT-M funding rate with fundingTime <= signal time; pass if dir × rate >= 0 (funding not opposite to the signal)"
+  oi: "Binance metrics sum_open_interest: latest snapshot <= signal time − 5 min vs latest snapshot <= that − 24 h; pass if it increased"
+  completeness: "every UTC day of dev must have a metrics file with >= 280 of 288 snapshots and no gap > 1 h; funding has no gap > 8 h 5 min; else H2-4 DROPPED"
+controls:
+  reps: 1000
+  seeds: { A: 20261211, B: 20261212, bootstrap: 42 }       # as research 1 (mulberry32, per-rep seed = seed×1000+rep)
+  strata: "UTC hour × ADX bucket (<18,18–25,25–35,>=35) of the hypothesis' ADX timeframe (4h for H2-1/2/4, 1h for H2-3) × ATR/SMA50(ATR) bucket of the base TF"
+  p_value: "one-sided, after costs: (1 + #{control runs with mean R >= real mean R}) / (reps + 1); criterion 6 uses max(p_A, p_B) (must beat both controls)"
+  holm_m: 4                           # Holm over the 4 pre-registered hypotheses; a dropped hypothesis enters with p = 1
