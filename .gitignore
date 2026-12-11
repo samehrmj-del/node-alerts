@@ -7,3 +7,4 @@ data/step3/
 data/step4/
 data/hist/
 *.log
+data/holdout/
