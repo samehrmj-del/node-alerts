@@ -2,148 +2,345 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>نقشه گره‌ها — هشدار اطلاعاتی</title>
 <style>
-  :root { --bg:#0f141a; --card:#171e26; --line:#26313d; --tx:#e6edf3; --mut:#8b98a5; --acc:#4aa3ff; --warn:#f0b429; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--tx); font-family: Vazirmatn, "Noto Sans Arabic", Tahoma, sans-serif; font-size:14px; line-height:1.7; }
-  header { padding:14px 16px 6px; }
-  h1 { font-size:18px; margin:0; }
-  .disc { margin:8px 16px; padding:8px 12px; border:1px solid var(--warn); border-radius:8px; color:var(--warn); font-size:13px; }
-  .tabs { display:flex; gap:8px; padding:8px 16px; }
-  .tabs button { background:var(--card); color:var(--tx); border:1px solid var(--line); border-radius:999px; padding:6px 14px; font:inherit; cursor:pointer; }
-  .tabs button.on { border-color:var(--acc); color:var(--acc); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; margin:10px 16px; padding:12px; }
-  .card h2 { font-size:15px; margin:0 0 8px; }
-  #chart { height:360px; direction:ltr; }
-  .meta { color:var(--mut); font-size:12px; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  td, th { padding:5px 6px; border-bottom:1px solid var(--line); text-align:right; }
-  th { color:var(--mut); font-weight:normal; }
-  .bar { display:inline-block; height:8px; border-radius:4px; background:var(--acc); vertical-align:middle; }
-  .alert { border-bottom:1px solid var(--line); padding:8px 0; white-space:pre-wrap; font-size:12.5px; }
-  .alert:last-child { border-bottom:0; }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; }
-  .stat { background:#111820; border-radius:8px; padding:8px; }
-  .stat b { display:block; font-size:16px; }
-  .empty { color:var(--mut); }
-  footer { color:var(--mut); font-size:12px; padding:8px 16px 24px; }
+  :root {
+    --bg: var(--tg-theme-bg-color, #0f141a); --bg2: var(--tg-theme-secondary-bg-color, #171e26);
+    --tx: var(--tg-theme-text-color, #e6edf3); --mut: var(--tg-theme-hint-color, #8b98a5);
+    --acc: var(--tg-theme-button-color, #4aa3ff); --acctx: var(--tg-theme-button-text-color, #fff);
+    --line: color-mix(in srgb, var(--mut) 25%, transparent); --warn: #e3a008; --up: #26a69a; --down: #ef5350;
+    --nav-h: 62px; --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--tx); }
+  body { font-family: Vazirmatn, "Noto Sans Arabic", Tahoma, -apple-system, sans-serif; font-size: 14px; line-height: 1.6;
+    padding-bottom: calc(var(--nav-h) + var(--safe-b) + 8px); overscroll-behavior-y: contain; }
+  .num { font-variant-numeric: tabular-nums; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 14px 8px; border-bottom: 1px solid var(--line); }
+  .hrow { display: flex; align-items: center; gap: 8px; }
+  .seg { display: flex; flex: 1; background: var(--bg2); border-radius: 10px; padding: 3px; }
+  .seg button { flex: 1; border: 0; background: transparent; color: var(--mut); font: inherit; font-weight: 600; padding: 7px 6px; border-radius: 8px; }
+  .seg button.on { background: var(--bg); color: var(--tx); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .icon-btn { border: 0; background: var(--bg2); color: var(--tx); width: 38px; height: 38px; border-radius: 10px; font-size: 17px; }
+  .icon-btn.spin { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sub { color: var(--mut); font-size: 12px; margin-top: 6px; display: flex; justify-content: space-between; gap: 8px; }
+  .stale { color: var(--warn); }
+  main { padding: 10px 12px; }
+  .view { display: none; } .view.on { display: block; }
+  .card { background: var(--bg2); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+  .card h2 { font-size: 15px; margin: 0 0 8px; }
+  .price { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .price b { font-size: 24px; }
+  .near { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .near div { background: var(--bg); border-radius: 10px; padding: 8px; font-size: 12px; color: var(--mut); }
+  .near div b { display: block; color: var(--tx); font-size: 14px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 8px; }
+  .chip { border: 1px solid var(--line); background: transparent; color: var(--mut); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12.5px; }
+  .chip.on { border-color: var(--acc); color: var(--acc); }
+  #chart { height: max(340px, 58vh); direction: ltr; border-radius: 10px; overflow: hidden; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--mut); margin-top: 8px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-left: 4px; }
+  .sec-t { font-size: 12.5px; color: var(--mut); margin: 12px 4px 6px; }
+  .node { display: flex; align-items: center; gap: 10px; background: var(--bg2); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; width: 100%; border: 0; color: inherit; font: inherit; text-align: right; }
+  .node .rng { flex: 1; } .node .rng b { display: block; font-size: 14px; } .node .rng span { font-size: 12px; color: var(--mut); }
+  .meter { width: 70px; text-align: left; font-size: 12px; color: var(--mut); }
+  .meter .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 3px; }
+  .meter .bar i { display: block; height: 100%; background: var(--acc); }
+  .inside { outline: 2px solid var(--warn); }
+  .poc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+  .poc div { background: var(--bg); border-radius: 10px; padding: 8px 4px; font-size: 12px; color: var(--mut); } .poc b { display: block; color: var(--tx); font-size: 13.5px; }
+  .al { background: var(--bg2); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .al .top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--mut); margin-bottom: 4px; }
+  .badge { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--acc); }
+  .al pre { white-space: pre-wrap; font: inherit; font-size: 12.5px; margin: 0; }
+  .al details summary { color: var(--acc); font-size: 12px; cursor: pointer; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid var(--line); gap: 10px; }
+  .row:last-child { border-bottom: 0; }
+  .sw { position: relative; width: 46px; height: 28px; flex: none; }
+  .sw input { opacity: 0; width: 0; height: 0; }
+  .sw span { position: absolute; inset: 0; background: var(--line); border-radius: 999px; transition: .2s; }
+  .sw span::before { content: ""; position: absolute; width: 22px; height: 22px; top: 3px; right: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .sw input:checked + span { background: var(--acc); }
+  .sw input:checked + span::before { transform: translateX(-18px); }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 12px; background: var(--acc); color: var(--acctx); font: inherit; font-weight: 700; margin-top: 10px; }
+  .empty { color: var(--mut); text-align: center; padding: 22px 8px; }
+  .disc { font-size: 12px; color: var(--warn); text-align: center; padding: 6px 8px 2px; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 8px; font-size: 12px; color: var(--mut); } .stat b { display: block; color: var(--tx); font-size: 15px; }
+  .meta { color: var(--mut); font-size: 12px; }
+  details.fold > summary { list-style: none; font-weight: 700; font-size: 15px; cursor: pointer; }
+  details.fold > summary::after { content: " ▾"; color: var(--mut); }
+  #privacy h2 { display: none; } #privacy h3 { font-size: 13.5px; margin: 10px 0 2px; } #privacy ul { margin: 0; padding-right: 18px; font-size: 12.5px; }
+  .skel { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--bg2), var(--line), var(--bg2)); background-size: 200% 100%; animation: sk 1.2s infinite; margin: 8px 0; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 6; display: flex; background: var(--bg2); border-top: 1px solid var(--line);
+    height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b); }
+  nav button { flex: 1; border: 0; background: transparent; color: var(--mut); font: inherit; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  nav button span { font-size: 19px; line-height: 1; }
+  nav button.on { color: var(--acc); }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + var(--safe-b) + 12px); background: var(--tx); color: var(--bg); padding: 8px 14px; border-radius: 10px; font-size: 13px; opacity: 0; transition: .2s; pointer-events: none; z-index: 9; }
+  .toast.on { opacity: .95; }
 </style>
 </head>
 <body>
-<header><h1>نقشه گره‌ها و تاریخچه هشدار</h1><div class="meta" id="gen"></div></header>
-<div class="disc" id="disc1"></div>
-<div class="tabs" id="tabs"></div>
-<div class="card"><h2 id="chartTitle">نمودار ۱۵ دقیقه</h2><div id="chart"></div><div class="meta" id="ctx"></div></div>
-<div class="card"><h2>گره‌های فعال</h2><table id="nodes"></table></div>
-<div class="card"><h2>هشدارهای ۷ روز اخیر</h2><div id="alerts"></div></div>
-<div class="card"><h2>⚙️ تنظیمات هشدار (فقط روشن/خاموش)</h2><div id="settings"></div></div>
-<div class="card"><h2>ژورنال شخصی (معامله‌های خودت، بعد از کارمزد)</h2><div id="journal"></div></div>
-<footer id="disc2"></footer>
+<header>
+  <div class="hrow">
+    <div class="seg" id="assets"><button data-a="BTCUSDT" class="on">بیت‌کوین</button><button data-a="PAXGUSDT">طلا (PAXG)</button></div>
+    <button class="icon-btn" id="refresh" aria-label="به‌روزرسانی">↻</button>
+  </div>
+  <div class="sub"><span id="gen">در حال بارگیری…</span><span id="fresh"></span></div>
+</header>
+
+<main>
+  <section class="view on" id="v-chart">
+    <div class="card">
+      <div class="price"><div><div class="meta" id="pname">—</div><b class="num" id="pclose">—</b></div><div class="meta" id="ptime"></div></div>
+      <div class="meta" id="pins" style="color:var(--warn)"></div>
+      <div class="near"><div>نزدیک‌ترین گره بالا<b class="num" id="nup">—</b></div><div>نزدیک‌ترین گره پایین<b class="num" id="ndn">—</b></div></div>
+    </div>
+    <div class="card">
+      <div class="chips" id="ranges"><button class="chip" data-r="96">۱ روز</button><button class="chip" data-r="192">۲ روز</button><button class="chip on" data-r="0">۳ روز</button>
+        <span style="flex:1"></span><button class="chip" id="allNodes">همه گره‌ها</button></div>
+      <div id="chart"></div>
+      <div class="legend"><span><i style="background:var(--acc)"></i>گره (قوی‌تر = پررنگ‌تر)</span><span><i style="background:#f0b429"></i>POC</span><span><i style="background:#a371f7"></i>VAH / VAL</span><span>▲▼ هشدارها</span></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-nodes">
+    <div class="card"><h2>ناحیه ارزش (۲۸۸ کندل ۱۵ دقیقه)</h2><div class="poc" id="poc"></div></div>
+    <div id="nodeList"><div class="skel"></div><div class="skel"></div></div>
+    <div class="meta" style="padding:6px 4px">گره: ناحیه‌ای که قیمت بارها در آن مکث کرده یا حجم بالایی داشته. قدرت از ۱۰۰؛ فقط قدرت ۴۰ به بالا. روی هر گره بزن تا روی نمودار پررنگ شود.</div>
+  </section>
+
+  <section class="view" id="v-alerts">
+    <div class="chips" id="alFilter"><button class="chip on" data-f="cur">همین دارایی</button><button class="chip" data-f="all">همه</button></div>
+    <div id="alerts"><div class="skel"></div></div>
+  </section>
+
+  <section class="view" id="v-settings">
+    <div class="card" id="settings"><div class="skel"></div><div class="skel"></div></div>
+  </section>
+
+  <section class="view" id="v-more">
+    <div class="card"><h2>ژورنال شخصی</h2><div id="journal"><div class="skel"></div></div><div class="meta" style="margin-top:6px">ثبت معامله فقط در ربات با /trade؛ اینجا فقط خلاصه بعد از کارمزد.</div></div>
+    <details class="card fold"><summary>🔒 حریم خصوصی</summary><div class="card" id="privacy"><h2>🔒 حریم خصوصی ربات هشدار گره/ناحیه (نسخه privacy-fa-v2-2026-12-11)</h2><h3>چه چیزی ذخیره می‌شود</h3><ul><li>شناسه عددی حساب تلگرام تو و شناسه چت خصوصی تو با ربات (برای فرستادن هشدار و جدا نگه داشتن داده‌هایت).</li><li>تنظیمات هشدارت (روشن/خاموش‌ها و ساعت سکوت) و زمان پذیرش این متن و نسخه آن.</li><li>معامله‌هایی که خودت در ژورنال وارد می‌کنی.</li><li>گزارش ارسال: زمان، نتیجه و کد خطای هر ارسال — بدون متن پیام.</li></ul><h3>چه چیزی ذخیره نمی‌شود</h3><ul><li>شماره تلفن، مخاطبین، نام و نام کاربری تو.</li><li>متن پیام کسانی که کاربر ربات نیستند (فقط زمان و دلیل رد، بدون شناسه).</li><li>هیچ اطلاعات پرداخت یا حساب صرافی.</li></ul><h3>محل پردازش و نگهداری</h3><ul><li>داده‌های تو (شناسه تلگرام و چت، تنظیمات، زمان پذیرش، ژورنال، صف و گزارش ارسال) فقط در Cloudflare نگهداری می‌شود: یک Cloudflare Worker و پایگاه‌داده Cloudflare D1. محل فیزیکی سرورها را Cloudflare تعیین می‌کند.</li><li>محاسبه رویدادهای بازار (گره‌ها، POC/VAH/VAL، رسیدن، شکست، ریتست) روی GitHub Actions در سرورهای GitHub در آمریکا انجام می‌شود. این بخش فقط داده عمومی بازار را می‌بیند و هیچ داده‌ای از تو (شناسه، چت، تنظیمات یا ژورنال) به آن داده نمی‌شود.</li><li>قیمت‌ها فقط از داده عمومی Binance و Nobitex خوانده می‌شوند؛ هیچ داده‌ای از تو برای آن‌ها فرستاده نمی‌شود.</li><li>پیام‌ها از طریق تلگرام جابه‌جا می‌شوند و تابع سیاست خود تلگرام هم هستند.</li></ul><h3>نگهداری و حذف</h3><ul><li>داده‌ها تا وقتی کاربر هستی می‌مانند؛ گزارش ارسال بعد از ۹۰ روز پاک می‌شود.</li><li>/stop فقط ارسال هشدار را قطع می‌کند و داده‌هایت می‌ماند (با /start دوباره روشن می‌شود).</li><li>/delete بعد از تأیید، همه داده‌های تو را فوراً و کامل پاک می‌کند: تنظیمات، ژورنال، صف و گزارش ارسال و ثبت‌نام.</li></ul><h3>اشتراک‌گذاری</h3><ul><li>داده‌ها فروخته نمی‌شوند و با هیچ کس به اشتراک گذاشته نمی‌شوند.</li><li>مدیر ربات فقط آمار کلی (مثل تعداد ارسال‌ها) را می‌بیند، نه ژورنال یا تنظیمات تو.</li></ul><h3>تغییر این متن</h3><ul><li>با هر تغییر این متن نسخه آن عوض می‌شود و ربات دوباره پذیرش تو را می‌خواهد؛ تا پذیرش دوباره، هشداری برایت فرستاده نمی‌شود.</li></ul><h3>تماس</h3><ul><li>از طریق همین ربات: /contact و بعد پیامت. پیام فقط برای مدیر ربات فرستاده می‌شود و پس از ارسال، متن آن نگه داشته نمی‌شود.</li></ul></div></details>
+    <div class="card"><h2>درباره</h2><div class="meta">این صفحه فقط وضعیت بازار را نشان می‌دهد و هیچ معامله‌ای پیشنهاد نمی‌کند. زمان‌ها به وقت تهران. نمودار: TradingView Lightweight Charts.</div></div>
+  </section>
+  <div class="disc" id="disc">هشدار اطلاعاتی است، توصیه معامله نیست</div>
+</main>
+
+<nav id="nav">
+  <button data-v="chart" class="on"><span>📈</span>نمودار</button>
+  <button data-v="nodes"><span>📍</span>گره‌ها</button>
+  <button data-v="alerts"><span>🔔</span>هشدارها</button>
+  <button data-v="settings"><span>⚙️</span>تنظیمات</button>
+  <button data-v="more"><span>☰</span>بیشتر</button>
+</nav>
+<div class="toast" id="toast"></div>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="lw.js"></script>
 <script>
-// A43: served by the Worker at /app; market data comes from /api/market with Telegram-signed initData (same beta gate as the bot).
+// A43/A44: served by the Worker at /app/; data from the API with Telegram-signed initData (same beta gate as the bot). No data in the page.
 const $ = (id) => document.getElementById(id), BASE = location.origin;
 const TG = window.Telegram && window.Telegram.WebApp, INIT = TG && TG.initData;
-if (TG) { try { TG.ready(); TG.expand(); } catch (e) {} }
 const DISC = 'هشدار اطلاعاتی است، توصیه معامله نیست';
-let D = null;
 const NAME = { BTCUSDT: 'بیت‌کوین', PAXGUSDT: 'طلا (PAXG)' }, DEC = { BTCUSDT: 0, PAXGUSDT: 1 };
 const TYPE = { node_reach: 'رسیدن به گره قوی', node_breakout: 'شکست گره', retest: 'برگشت به ناحیه', va_poc_cross: 'عبور POC', va_exit: 'خروج از ناحیه ارزش', va_return: 'بازگشت به ناحیه ارزش', node_reach_live: 'گره قوی (لحظه‌ای)' };
 const fa = (x, d = 0) => x == null || !isFinite(x) ? '—' : new Intl.NumberFormat('fa-IR', { maximumFractionDigits: d, minimumFractionDigits: d }).format(x);
 const teh = (ms) => new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
-const trend = (t) => t > 0 ? 'صعودی' : t < 0 ? 'نزولی' : 'خنثی';
-function head() {
-  $('gen').textContent = 'به‌روزرسانی: ' + teh(D.generatedAt) + ' تهران';
-  $('disc1').textContent = D.disclaimer + ' — این صفحه فقط وضعیت بازار را نشان می‌دهد.';
-  $('disc2').textContent = D.disclaimer;
+const tehHm = (ms) => new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
+const tehAxis = (sec, type) => { const d = new Date(sec * 1000);
+  return type <= 2 ? new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', day: 'numeric', month: 'short' }).format(d)
+    : new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d); };
+const rng = (lo, hi, dec) => '<span dir="ltr" class="num">' + fa(lo, dec) + ' – ' + fa(hi, dec) + '</span>';
+const esc = (t) => String(t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
+const haptic = () => { try { TG && TG.HapticFeedback && TG.HapticFeedback.selectionChanged(); } catch (e) {} };
+const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 1800); };
+const css = (v, d) => (getComputedStyle(document.documentElement).getPropertyValue(v) || '').trim() || d;
+if (TG) { try { TG.ready(); TG.expand(); TG.setHeaderColor && TG.setHeaderColor('bg_color'); } catch (e) {} }
+
+let D = null, asset = 'BTCUSDT', view = 'chart', range = 0, showAll = false, focus = null, alFilter = 'cur';
+let chart = null, series = null, lines = [];
+
+// ── navigation ────────────────────────────────────────────────────
+function go(v) {
+  view = v; haptic();
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('.view').forEach((s) => s.classList.toggle('on', s.id === 'v-' + v));
+  window.scrollTo(0, 0);
+  if (v === 'chart' && chart) requestAnimationFrame(() => { chart.timeScale().fitContent(); applyRange(); });
 }
-$('disc1').textContent = DISC; $('disc2').textContent = DISC;
-const chart = LightweightCharts.createChart($('chart'), { layout: { background: { color: '#171e26' }, textColor: '#c9d1d9' },
-  grid: { vertLines: { color: '#1f2933' }, horzLines: { color: '#1f2933' } }, timeScale: { timeVisible: true, secondsVisible: false },
-  localization: { timeFormatter: (t) => teh(t * 1000) }, rightPriceScale: { borderColor: '#26313d' } });
-let series = null;
-function show(asset) {
-  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.a === asset));
-  const A = D.assets.find((x) => x.asset === asset), dec = DEC[asset] ?? 2;
-  if (series) chart.removeSeries(series);
-  series = chart.addCandlestickSeries({ upColor: '#26a69a', downColor: '#ef5350', wickUpColor: '#26a69a', wickDownColor: '#ef5350', borderVisible: false,
-    priceFormat: { type: 'price', precision: dec, minMove: dec ? 0.1 : 1 } });
-  series.setData(A.candles.map((k) => ({ time: k[0], open: k[1], high: k[2], low: k[3], close: k[4] })));
-  for (const z of A.nodes) {
-    const s = z.strength, col = s >= 75 ? 'rgba(74,163,255,0.95)' : s >= 60 ? 'rgba(74,163,255,0.6)' : 'rgba(139,152,165,0.45)';
-    series.createPriceLine({ price: z.high, color: col, lineWidth: s >= 60 ? 2 : 1, lineStyle: 0, axisLabelVisible: false, title: 'گره ' + fa(s) });
-    series.createPriceLine({ price: z.low, color: col, lineWidth: s >= 60 ? 2 : 1, lineStyle: 0, axisLabelVisible: false, title: '' });
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => go(b.dataset.v));
+document.querySelectorAll('#assets button').forEach((b) => b.onclick = () => { if (asset === b.dataset.a) return; asset = b.dataset.a; focus = null; showAll = false; $('allNodes').classList.remove('on'); haptic();
+  document.querySelectorAll('#assets button').forEach((x) => x.classList.toggle('on', x === b)); render(); });
+document.querySelectorAll('#ranges [data-r]').forEach((b) => b.onclick = () => { range = Number(b.dataset.r); haptic();
+  document.querySelectorAll('#ranges [data-r]').forEach((x) => x.classList.toggle('on', x === b)); applyRange(); });
+$('allNodes').onclick = () => { showAll = !showAll; haptic(); $('allNodes').classList.toggle('on', showAll); drawLines(); };
+document.querySelectorAll('#alFilter .chip').forEach((b) => b.onclick = () => { alFilter = b.dataset.f; haptic();
+  document.querySelectorAll('#alFilter .chip').forEach((x) => x.classList.toggle('on', x === b)); renderAlerts(); });
+$('refresh').onclick = () => loadMarket(true);
+
+// ── chart ─────────────────────────────────────────────────────────
+function ensureChart() {
+  if (chart) return;
+  const tx = css('--tg-theme-text-color', '#e6edf3'), mut = css('--tg-theme-hint-color', '#8b98a5'), bg = css('--tg-theme-secondary-bg-color', '#171e26');
+  chart = LightweightCharts.createChart($('chart'), { autoSize: true,
+    layout: { background: { color: bg }, textColor: mut, fontSize: 11 },
+    grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(139,152,165,0.12)' } },
+    rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.08 } },
+    timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 4, tickMarkFormatter: tehAxis },
+    localization: { timeFormatter: (t) => teh(t * 1000), priceFormatter: (p) => p.toFixed(DEC[asset] ?? 2) },
+    crosshair: { mode: 0 }, handleScale: { axisPressedMouseMove: { time: true, price: false } } });
+  series = chart.addCandlestickSeries({ upColor: '#26a69a', downColor: '#ef5350', wickUpColor: '#26a69a', wickDownColor: '#ef5350', borderVisible: false, lastValueVisible: true, priceLineVisible: true });
+}
+function cur() { return D && D.assets.find((x) => x.asset === asset); }
+function nearest(A) {
+  const c = A.close, ns = A.nodes || [];
+  const up = ns.filter((z) => z.low > c).sort((a, b) => a.low - b.low), dn = ns.filter((z) => z.high < c).sort((a, b) => b.high - a.high), ins = ns.filter((z) => z.low <= c && z.high >= c);
+  return { up, dn, ins };
+}
+function drawLines() {
+  const A = cur(); if (!A || !series) return;
+  for (const l of lines) series.removePriceLine(l); lines = [];
+  const { up, dn, ins } = nearest(A);
+  const pick = showAll ? A.nodes : [...ins, ...up.slice(0, 3), ...dn.slice(0, 3)];
+  for (const z of pick) {
+    const s = z.strength, on = focus && focus.low === z.low && focus.high === z.high;
+    const col = on ? '#e3a008' : s >= 75 ? 'rgba(74,163,255,0.95)' : s >= 60 ? 'rgba(74,163,255,0.65)' : 'rgba(139,152,165,0.55)';
+    const w = on ? 3 : s >= 60 ? 2 : 1, mid = (z.low + z.high) / 2;
+    lines.push(series.createPriceLine({ price: z.high, color: col, lineWidth: w, lineStyle: 0, axisLabelVisible: false, title: '' }));
+    lines.push(series.createPriceLine({ price: z.low, color: col, lineWidth: w, lineStyle: 0, axisLabelVisible: false, title: '' }));
+    if (on) lines.push(series.createPriceLine({ price: mid, color: col, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'گره ' + fa(s) }));
   }
   if (A.profile) for (const [n, p, c] of [['POC', A.profile.poc, '#f0b429'], ['VAH', A.profile.vah, '#a371f7'], ['VAL', A.profile.val, '#a371f7']])
-    series.createPriceLine({ price: p, color: c, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: n });
-  const t0 = A.candles.length ? A.candles[0][0] : 0;
-  series.setMarkers(D.alerts.filter((x) => x.asset === asset && x.asOf / 1000 - 900 >= t0).map((x) => ({ time: x.asOf / 1000 - 900, position: x.dir < 0 ? 'aboveBar' : 'belowBar',
-    color: x.type === 'node_breakout' ? '#f0b429' : '#4aa3ff', shape: x.dir < 0 ? 'arrowDown' : x.dir > 0 ? 'arrowUp' : 'circle', text: TYPE[x.type] || x.type })).sort((a, b) => a.time - b.time));
-  chart.timeScale().fitContent();
-  $('chartTitle').textContent = 'نمودار ۱۵ دقیقه — ' + NAME[asset] + (A.close != null ? ' | آخرین بسته‌شدن: ' + fa(A.close, dec) + ' $' : '');
-  $('ctx').textContent = A.ctx ? 'زمینه: روند 1h ' + trend(A.ctx.trend1h) + '، 4h ' + trend(A.ctx.trend4h) + ' | ADX 1h: ' + fa(A.ctx.adx1h) + ' | نوسان: ' + fa(A.ctx.atrRatio, 2) + '× میانگین' + (A.asOf ? ' | ' + teh(A.asOf) : '') : '';
-  const rows = [...A.nodes].sort((a, b) => b.high - a.high).map((z) => {
-    const dist = A.close == null ? '' : A.close > z.high ? '−' + fa((A.close - z.high), dec) : A.close < z.low ? '+' + fa((z.low - A.close), dec) : 'داخل';
-    return '<tr><td>' + fa(z.low, dec) + ' – ' + fa(z.high, dec) + '</td><td><span class="bar" style="width:' + Math.round(z.strength * 0.8) + 'px"></span> ' + fa(z.strength) +
-      '</td><td>' + fa(z.parts.volume) + ' / ' + fa(z.parts.touches) + ' / ' + fa(z.parts.origin_1h) + ' / ' + fa(z.parts.fresh) + '</td><td>' + dist + '</td></tr>'; });
-  $('nodes').innerHTML = '<tr><th>ناحیه ($)</th><th>قدرت</th><th>حجم/لمس/1h/تازگی</th><th>فاصله از قیمت</th></tr>' + (rows.join('') || '<tr><td colspan="4" class="empty">گره‌ای نیست</td></tr>');
-  const al = D.alerts.filter((x) => x.asset === asset).slice(0, 30);
-  $('alerts').innerHTML = al.length ? al.map((x) => '<div class="alert">' + x.message.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]) + '</div>').join('') : '<div class="empty">هشداری در ۷ روز اخیر نیست.</div>';
+    lines.push(series.createPriceLine({ price: p, color: c, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: n }));
 }
-function initMarket() {
-  head();
-  $('tabs').innerHTML = D.assets.map((a) => '<button data-a="' + a.asset + '">' + (NAME[a.asset] || a.asset) + '</button>').join('');
-  document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => show(b.dataset.a));
-  const first = D.assets.find((a) => a.candles.length) || D.assets[0];
-  if (first) show(first.asset);
+function applyRange() {
+  const A = cur(); if (!chart || !A || !A.candles.length) return;
+  const n = A.candles.length;
+  if (!range || range >= n) chart.timeScale().fitContent();
+  else chart.timeScale().setVisibleLogicalRange({ from: n - range, to: n + 3 });
 }
-const marketMsg = (t) => { $('nodes').innerHTML = '<tr><td class="empty">' + t + '</td></tr>'; $('alerts').innerHTML = '<div class="empty">' + t + '</div>'; };
-if (!INIT) marketMsg('این صفحه فقط داخل تلگرام و از دکمه منوی ربات باز می‌شود.');
-else fetch(BASE + '/api/market', { headers: { Authorization: 'tma ' + INIT } }).then((r) => r.json().then((j) => ({ s: r.status, j })))
-  .then(({ s, j }) => { if (s === 200) { D = j; initMarket(); } else marketMsg(j && j.message ? j.message : 'خطا (' + s + ')'); })
-  .catch((e) => marketMsg('بارگیری داده ممکن نشد (' + e + ').'));
-// Journal (A13): never in the static data file — loaded ONLY from the API with Telegram-signed initData; the server scopes rows to that user.
+function drawChart() {
+  const A = cur(); ensureChart();
+  if (!A || !A.candles.length) { series.setData([]); return; }
+  const dec = DEC[asset] ?? 2;
+  chart.applyOptions({ localization: { timeFormatter: (t) => teh(t * 1000), priceFormatter: (p) => p.toFixed(dec) } });
+  series.applyOptions({ priceFormat: { type: 'price', precision: dec, minMove: dec ? 0.1 : 1 } });
+  series.setData(A.candles.map((k) => ({ time: k[0], open: k[1], high: k[2], low: k[3], close: k[4] })));
+  const t0 = A.candles[0][0], tN = A.candles[A.candles.length - 1][0];
+  series.setMarkers(D.alerts.filter((x) => x.asset === asset && x.asOf / 1000 - 900 >= t0 && x.asOf / 1000 - 900 <= tN).map((x) => ({ time: x.asOf / 1000 - 900,
+    position: x.dir < 0 ? 'aboveBar' : 'belowBar', color: x.type === 'node_breakout' ? '#f0b429' : '#4aa3ff', shape: x.dir < 0 ? 'arrowDown' : x.dir > 0 ? 'arrowUp' : 'circle' })).sort((a, b) => a.time - b.time));
+  drawLines(); applyRange();
+}
+
+// ── panels ────────────────────────────────────────────────────────
+function distTxt(A, z, above) { const d = above ? z.low - A.close : A.close - z.high; return fa(d / A.close * 100, 2) + '٪ (' + fa(d, DEC[asset]) + ' $)'; }
+function renderSummary() {
+  const A = cur(), dec = DEC[asset] ?? 2;
+  $('pname').textContent = NAME[asset] + ' — آخرین بسته‌شدن ۱۵ دقیقه';
+  if (!A || A.close == null) { $('pclose').textContent = '—'; $('ptime').textContent = ''; $('nup').textContent = $('ndn').textContent = '—'; return; }
+  $('pclose').textContent = fa(A.close, dec) + ' $';
+  $('ptime').textContent = A.asOf ? 'کندل ' + tehHm(A.asOf - 900000) + '–' + tehHm(A.asOf) : '';
+  const { up, dn, ins } = nearest(A);
+  $('nup').innerHTML = up[0] ? rng(up[0].low, up[0].high, dec) + '<br><small>+' + distTxt(A, up[0], true) + '</small>' : '—';
+  $('ndn').innerHTML = dn[0] ? rng(dn[0].low, dn[0].high, dec) + '<br><small>−' + distTxt(A, dn[0], false) + '</small>' : '—';
+  $('pins').textContent = ins.length ? '📍 قیمت داخل گره ' + fa(ins[0].low, dec) + ' تا ' + fa(ins[0].high, dec) + ' (قدرت ' + fa(ins[0].strength) + ')' : '';
+}
+function nodeBtn(A, z, kind) {
+  const dec = DEC[asset] ?? 2, s = Math.round(z.strength);
+  const sub = kind === 'in' ? 'قیمت داخل این گره است' : (kind === 'up' ? 'بالاتر ' : 'پایین‌تر ') + distTxt(A, z, kind === 'up');
+  const p = z.parts || {};
+  return '<button class="node' + (kind === 'in' ? ' inside' : '') + '" data-lo="' + z.low + '" data-hi="' + z.high + '"><div class="rng"><b>' + rng(z.low, z.high, dec) + ' $</b><span>' + sub +
+    ' · حجم ' + fa(p.volume) + ' · لمس ' + fa(p.touches) + ' · 1h ' + fa(p.origin_1h) + ' · تازگی ' + fa(p.fresh) + '</span></div><div class="meter">قدرت ' + fa(s) + '<div class="bar"><i style="width:' + s + '%"></i></div></div></button>';
+}
+function renderNodes() {
+  const A = cur(), dec = DEC[asset] ?? 2;
+  $('poc').innerHTML = A && A.profile ? [['VAH', A.profile.vah], ['POC', A.profile.poc], ['VAL', A.profile.val]].map(([k, v]) => '<div>' + k + '<b class="num">' + fa(v, dec) + '</b></div>').join('') : '<div>—</div><div>—</div><div>—</div>';
+  if (!A || !A.nodes.length) { $('nodeList').innerHTML = '<div class="empty">هنوز گره‌ای محاسبه نشده.</div>'; return; }
+  const { up, dn, ins } = nearest(A);
+  $('nodeList').innerHTML = (ins.length ? '<div class="sec-t">قیمت داخل گره</div>' + ins.map((z) => nodeBtn(A, z, 'in')).join('') : '') +
+    '<div class="sec-t">بالای قیمت (' + fa(up.length) + ')</div>' + (up.map((z) => nodeBtn(A, z, 'up')).join('') || '<div class="empty">گره‌ای نیست</div>') +
+    '<div class="sec-t">پایین قیمت (' + fa(dn.length) + ')</div>' + (dn.map((z) => nodeBtn(A, z, 'dn')).join('') || '<div class="empty">گره‌ای نیست</div>');
+  $('nodeList').querySelectorAll('.node').forEach((b) => b.onclick = () => { const z = A.nodes.find((x) => String(x.low) === b.dataset.lo && String(x.high) === b.dataset.hi);
+    focus = z || null; const nr = nearest(A);
+    if (z && ![...nr.ins, ...nr.up.slice(0, 3), ...nr.dn.slice(0, 3)].includes(z)) showAll = true; $('allNodes').classList.toggle('on', showAll);
+    go('chart'); drawLines(); toast('گره روی نمودار پررنگ شد'); });
+}
+function renderAlerts() {
+  if (!D) return;
+  const al = D.alerts.filter((x) => alFilter === 'all' || x.asset === asset).slice(0, 40);
+  $('alerts').innerHTML = al.length ? al.map((x) => { const lines = String(x.message || '').split('\n'), head = lines.slice(0, 3).join('\n'), rest = lines.slice(3).join('\n');
+    return '<div class="al"><div class="top"><span class="badge">' + esc(TYPE[x.type] || x.type) + '</span><span>' + esc(NAME[x.asset] || x.asset) + ' · ' + teh(x.asOf) + '</span></div><pre>' + esc(head) + '</pre>' +
+      (rest ? '<details><summary>متن کامل</summary><pre>' + esc(rest) + '</pre></details>' : '') + '</div>'; }).join('')
+    : '<div class="empty">🔕 هشداری در ۷ روز اخیر ثبت نشده.<br><span class="meta">هشدار وقتی ساخته می‌شود که قیمت به گره قوی برسد، آن را بشکند یا برگردد.</span></div>';
+}
+function render() { renderSummary(); drawChart(); renderNodes(); renderAlerts(); }
+
+// ── data ──────────────────────────────────────────────────────────
+function marketMsg(t) { $('gen').textContent = t; $('nodeList').innerHTML = $('alerts').innerHTML = '<div class="empty">' + esc(t) + '</div>'; }
+function loadMarket(manual) {
+  if (!INIT) { marketMsg('این صفحه فقط داخل تلگرام و از دکمه منوی ربات باز می‌شود.'); return; }
+  $('refresh').classList.add('spin');
+  fetch(BASE + '/api/market', { headers: { Authorization: 'tma ' + INIT } }).then((r) => r.json().then((j) => ({ s: r.status, j })))
+    .then(({ s, j }) => {
+      if (s !== 200) { marketMsg(j && j.message ? j.message : 'خطا (' + s + ')'); return; }
+      D = j; $('disc').textContent = D.disclaimer || DISC;
+      $('gen').textContent = 'به‌روزرسانی ' + tehHm(D.generatedAt) + ' تهران';
+      const A = cur(), age = A && A.asOf ? (Date.now() - A.asOf) / 60000 : null;
+      $('fresh').textContent = age == null ? '' : age > 50 ? 'داده قدیمی (' + fa(Math.round(age)) + ' دقیقه)' : 'آخرین کندل ' + tehHm(A.asOf);
+      $('fresh').className = age != null && age > 50 ? 'stale' : '';
+      render(); if (manual) toast('به‌روز شد');
+    })
+    .catch((e) => marketMsg('اتصال برقرار نشد. دوباره ↻ را بزن.'))
+    .finally(() => $('refresh').classList.remove('spin'));
+}
+loadMarket(false);
+setInterval(() => { if (!document.hidden) loadMarket(false); }, 5 * 60000);
+
+// Journal (A13): never in a static file — loaded ONLY from the API with Telegram-signed initData; the server scopes rows to that user.
 // Stats (A11): per-trade R, expectancy (R and $) with 95% bootstrap CI, cumulative R, max drawdown after costs — nothing else (A11).
 const rf = (x) => x === null || x === undefined ? '—' : (x < 0 ? '−' : '+') + fa(Math.abs(x), 2) + 'R';
 const usd = (x) => x === null || x === undefined ? '—' : (x < 0 ? '−' : '') + fa(Math.abs(x), 2) + ' $';
 const ci = (c, f) => c ? '[' + f(c.lo) + ' تا ' + f(c.hi) + ']' : '[— ، n<۲]';
 function renderJournal(J) {
-  if (!J.n) return '<div class="empty">هنوز معامله‌ای ثبت نشده (در تلگرام: /trade).</div>';
+  if (!J.n) return '<div class="empty">هنوز معامله‌ای ثبت نشده.</div>';
   return '<div class="stats">' + [['تعداد', fa(J.n)], ['امید (R)', rf(J.expectancyR) + '<br><small>۹۵٪ ' + ci(J.ciR, rf) + ' n=' + fa(J.nWithR) + '</small>'],
     ['امید ($)', usd(J.expectancyUsd) + '<br><small>۹۵٪ ' + ci(J.ciUsd, usd) + ' n=' + fa(J.n) + '</small>'], ['R تجمعی', rf(J.cumR)],
     ['بیشترین افت بعد از هزینه', usd(-J.maxDdUsd) + ' / ' + fa(J.maxDdR, 2) + 'R'], ['جمع خالص', usd(J.totalNet)]].map(([k, v]) => '<div class="stat">' + k + '<b>' + v + '</b></div>').join('') + '</div>' +
-    '<div class="meta">R هر معامله: ' + J.perTrade.slice(-30).map((t) => rf(t[3])).join('، ') + '</div>' +
-    (J.n < 30 ? '<div class="meta">⚠️ کمتر از ۳۰ معامله (n=' + fa(J.n) + '): بازه‌ها پهن‌اند و عددها هنوز قابل اتکا نیستند.</div>' : '');
+    (J.n < 30 ? '<div class="meta" style="margin-top:8px">⚠️ کمتر از ۳۰ معامله (n=' + fa(J.n) + '): بازه‌ها پهن‌اند و عددها هنوز قابل اتکا نیستند.</div>' : '');
 }
-if (!INIT) $('journal').innerHTML = '<div class="empty">ژورنال فقط داخل تلگرام و از طریق سرور با احراز هویت (initData) نمایش داده می‌شود.</div>';
+if (!INIT) $('journal').innerHTML = '<div class="empty">فقط داخل تلگرام.</div>';
 else fetch(BASE + '/api/journal', { headers: { Authorization: 'tma ' + INIT } })
   .then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((J) => { $('journal').innerHTML = renderJournal(J); })
-  .catch((e) => { $('journal').innerHTML = '<div class="empty">بارگیری ژورنال ممکن نشد (' + e + ').</div>'; });
+  .catch((e) => { $('journal').innerHTML = '<div class="empty">' + (e === 403 ? 'اول در «تنظیمات» شرایط را بپذیر.' : 'بارگیری ممکن نشد.') + '</div>'; });
+
 // A22/A24: per-user settings (on/off only — thresholds are locked) and explicit acceptance, via the API with initData.
+const GROUPS = [['دارایی‌ها', ['BTCUSDT', 'PAXGUSDT']], ['نوع هشدار', ['node_reach', 'node_breakout', 'retest']], ['دیگر', ['toman']]];
 const LBL = { BTCUSDT: 'بیت‌کوین (BTC)', PAXGUSDT: 'طلا (PAXG)', node_reach: 'رسیدن به گره قوی', node_breakout: 'شکست گره', retest: 'برگشت به ناحیه شکسته', toman: 'خط تومانی نوبیتکس' };
 const API = (p, o) => fetch(BASE + p, Object.assign({ headers: { Authorization: 'tma ' + INIT, 'content-type': 'application/json' } }, o || {})).then((r) => r.json().then((j) => ({ s: r.status, j })));
 function renderSettings(me) {
   const el = $('settings');
   if (!me.accepted) {
-    el.innerHTML = '<div class="meta">⚠️ هشدار اطلاعاتی است، توصیه معامله نیست — این پیام‌ها مشاوره سرمایه‌گذاری نیستند و هیچ معامله‌ای پیشنهاد نمی‌کنند. متن حریم خصوصی پایین صفحه است.</div><button id="acc">✅ می‌پذیرم — شروع هشدارها</button>';
-    $('acc').onclick = () => API('/api/accept', { method: 'POST', body: JSON.stringify({ accept: true, policyVersion: me.policyVersion }) }).then(loadMe); return;
+    el.innerHTML = '<h2>شروع هشدارها</h2><div class="meta">⚠️ هشدار اطلاعاتی است، توصیه معامله نیست — این پیام‌ها مشاوره سرمایه‌گذاری نیستند و هیچ معامله‌ای پیشنهاد نمی‌کنند. متن حریم خصوصی در بخش «بیشتر» است.</div><button class="btn" id="acc">✅ می‌پذیرم — شروع هشدارها</button>';
+    $('acc').onclick = () => API('/api/accept', { method: 'POST', body: JSON.stringify({ accept: true, policyVersion: me.policyVersion }) }).then(() => { toast('پذیرفته شد'); loadMe(); }); return;
   }
   const st = me.settings, val = (k) => k in st.symbols ? st.symbols[k] : k in st.events ? st.events[k] : st.toman;
-  el.innerHTML = Object.keys(LBL).map((k) => '<label class="meta"><input type="checkbox" data-k="' + k + '"' + (val(k) ? ' checked' : '') + '> ' + LBL[k] + '</label>').join('<br>') +
-    '<div class="meta">ساعت سکوت (تهران): ' + (st.quiet ? st.quiet.start + ' تا ' + st.quiet.end : 'ندارد') + ' — تغییر در تلگرام: /quiet</div>';
-  el.querySelectorAll('input').forEach((i) => i.onchange = () => API('/api/settings', { method: 'POST', body: JSON.stringify({ switch: i.dataset.k, on: i.checked }) }).then(loadMe));
+  el.innerHTML = GROUPS.map(([g, ks]) => '<div class="sec-t">' + g + '</div>' + ks.map((k) => '<label class="row"><span>' + LBL[k] + '</span><span class="sw"><input type="checkbox" data-k="' + k + '"' + (val(k) ? ' checked' : '') + '><span></span></span></label>').join('')).join('') +
+    '<div class="sec-t">ساعت سکوت (تهران)</div><div class="row"><span>' + (st.quiet ? st.quiet.start + ' تا ' + st.quiet.end : 'خاموش') + '</span><span class="meta">تغییر در ربات: /quiet</span></div>' +
+    '<div class="meta" style="margin-top:8px">آستانه‌ها ثابت‌اند؛ فقط روشن/خاموش.</div>';
+  el.querySelectorAll('input').forEach((i) => i.onchange = () => { haptic(); API('/api/settings', { method: 'POST', body: JSON.stringify({ switch: i.dataset.k, on: i.checked }) })
+    .then(({ s }) => { if (s === 200) toast(i.checked ? 'روشن شد' : 'خاموش شد'); else { i.checked = !i.checked; toast('ذخیره نشد'); } }); });
 }
 function loadMe() {
   if (!INIT) { $('settings').innerHTML = '<div class="empty">تنظیمات فقط داخل تلگرام.</div>'; return; }
-  API('/api/me').then(({ s, j }) => { if (s === 403 && j.error === 'beta_closed') $('settings').innerHTML = '<div class="empty">' + j.message + '</div>'; else if (s === 200) renderSettings(j); else $('settings').innerHTML = '<div class="empty">خطا (' + s + ')</div>'; })
-    .catch((e) => { $('settings').innerHTML = '<div class="empty">بارگیری تنظیمات ممکن نشد (' + e + ').</div>'; });
+  API('/api/me').then(({ s, j }) => { if (s === 403 && j.error === 'beta_closed') $('settings').innerHTML = '<div class="empty">' + esc(j.message) + '</div>'; else if (s === 200) renderSettings(j); else $('settings').innerHTML = '<div class="empty">خطا (' + s + ')</div>'; })
+    .catch(() => { $('settings').innerHTML = '<div class="empty">بارگیری تنظیمات ممکن نشد.</div>'; });
 }
 loadMe();
 </script>
-<!-- A24: privacy text = src/alert/privacy.ts PRIVACY_FA = docs/privacy-fa.md (tested) -->
-<div class="card" id="privacy"><h2>🔒 حریم خصوصی ربات هشدار گره/ناحیه (نسخه privacy-fa-v2-2026-12-11)</h2><h3>چه چیزی ذخیره می‌شود</h3><ul><li>شناسه عددی حساب تلگرام تو و شناسه چت خصوصی تو با ربات (برای فرستادن هشدار و جدا نگه داشتن داده‌هایت).</li><li>تنظیمات هشدارت (روشن/خاموش‌ها و ساعت سکوت) و زمان پذیرش این متن و نسخه آن.</li><li>معامله‌هایی که خودت در ژورنال وارد می‌کنی.</li><li>گزارش ارسال: زمان، نتیجه و کد خطای هر ارسال — بدون متن پیام.</li></ul><h3>چه چیزی ذخیره نمی‌شود</h3><ul><li>شماره تلفن، مخاطبین، نام و نام کاربری تو.</li><li>متن پیام کسانی که کاربر ربات نیستند (فقط زمان و دلیل رد، بدون شناسه).</li><li>هیچ اطلاعات پرداخت یا حساب صرافی.</li></ul><h3>محل پردازش و نگهداری</h3><ul><li>داده‌های تو (شناسه تلگرام و چت، تنظیمات، زمان پذیرش، ژورنال، صف و گزارش ارسال) فقط در Cloudflare نگهداری می‌شود: یک Cloudflare Worker و پایگاه‌داده Cloudflare D1. محل فیزیکی سرورها را Cloudflare تعیین می‌کند.</li><li>محاسبه رویدادهای بازار (گره‌ها، POC/VAH/VAL، رسیدن، شکست، ریتست) روی GitHub Actions در سرورهای GitHub در آمریکا انجام می‌شود. این بخش فقط داده عمومی بازار را می‌بیند و هیچ داده‌ای از تو (شناسه، چت، تنظیمات یا ژورنال) به آن داده نمی‌شود.</li><li>قیمت‌ها فقط از داده عمومی Binance و Nobitex خوانده می‌شوند؛ هیچ داده‌ای از تو برای آن‌ها فرستاده نمی‌شود.</li><li>پیام‌ها از طریق تلگرام جابه‌جا می‌شوند و تابع سیاست خود تلگرام هم هستند.</li></ul><h3>نگهداری و حذف</h3><ul><li>داده‌ها تا وقتی کاربر هستی می‌مانند؛ گزارش ارسال بعد از ۹۰ روز پاک می‌شود.</li><li>/stop فقط ارسال هشدار را قطع می‌کند و داده‌هایت می‌ماند (با /start دوباره روشن می‌شود).</li><li>/delete بعد از تأیید، همه داده‌های تو را فوراً و کامل پاک می‌کند: تنظیمات، ژورنال، صف و گزارش ارسال و ثبت‌نام.</li></ul><h3>اشتراک‌گذاری</h3><ul><li>داده‌ها فروخته نمی‌شوند و با هیچ کس به اشتراک گذاشته نمی‌شوند.</li><li>مدیر ربات فقط آمار کلی (مثل تعداد ارسال‌ها) را می‌بیند، نه ژورنال یا تنظیمات تو.</li></ul><h3>تغییر این متن</h3><ul><li>با هر تغییر این متن نسخه آن عوض می‌شود و ربات دوباره پذیرش تو را می‌خواهد؛ تا پذیرش دوباره، هشداری برایت فرستاده نمی‌شود.</li></ul><h3>تماس</h3><ul><li>از طریق همین ربات: /contact و بعد پیامت. پیام فقط برای مدیر ربات فرستاده می‌شود و پس از ارسال، متن آن نگه داشته نمی‌شود.</li></ul></div>
 </body>
 </html>
