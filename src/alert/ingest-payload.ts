@@ -17,7 +17,10 @@ export interface IngestRun {
   events: number; errors: number; warnings: number; nobitex: string;
 }
 export interface IngestEvent { key: string; asOf: number; status: string; message: string | null; ev: AlertEvent }
-export interface IngestPayload { v: 1; run: IngestRun; events: IngestEvent[]; nodes?: Record<string, NodesSnapshot | null> }
+/** A43: last ≤ CANDLES_MAX closed 15m candles per asset for the mini-app chart: [openTsMs, o, h, l, c] (market data only). */
+export type CandleRow = [number, number, number, number, number];
+export const CANDLES_MAX = 288;
+export interface IngestPayload { v: 1; run: IngestRun; events: IngestEvent[]; nodes?: Record<string, NodesSnapshot | null>; candles?: Record<string, CandleRow[]> }
 
 /** Keys that would mean user data leaked into the runner side. */
 const USER_KEY = /^(chat|chat_?id|user|user_?id|uid|users|subscriber|subscribers|settings|token|bot_?token|owner|owner_?chat_?id|from|username|first_name|phone)$/i;
@@ -40,6 +43,10 @@ export function validatePayload(p: any): string | null {
   if (!isNum(r.runId) || !isNum(r.startedAt) || !isNum(r.finishedAt) || !isNum(r.durationMs) || typeof r.status !== 'string' || !r.lastTs || typeof r.lastTs !== 'object') return 'run';
   for (const e of p.events) if (typeof e?.key !== 'string' || !e.key || e.key.length > 200 || !isNum(e.asOf) || !e.ev || e.ev.key !== e.key || (e.message !== null && typeof e.message !== 'string')) return 'event';
   if (p.events.length > 500) return 'too_many_events';
+  if (p.candles !== undefined) {
+    if (!p.candles || typeof p.candles !== 'object' || Array.isArray(p.candles)) return 'candles';
+    for (const rows of Object.values(p.candles)) if (!Array.isArray(rows) || rows.length > CANDLES_MAX || rows.some((k: any) => !Array.isArray(k) || k.length !== 5 || !k.every(isNum))) return 'candles';
+  }
   if (userDataHits(p).length) return 'user_data';
   return null;
 }

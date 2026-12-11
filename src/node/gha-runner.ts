@@ -13,7 +13,7 @@ import { runAlerts, files, readJsonl, type AlertFetchers, type RunSummary } from
 import { CollectSender } from '../alert/sender.js';
 import { FANOUT_STATUSES } from './fanout.js';
 import { nodesSnapshotFromCandles } from './nodes-snapshot.js';
-import { assertNoUserData, billedMinutes, runBilledMs, type IngestPayload, type IngestEvent } from '../alert/ingest-payload.js';
+import { assertNoUserData, billedMinutes, runBilledMs, type IngestPayload, type IngestEvent, type CandleRow, CANDLES_MAX } from '../alert/ingest-payload.js';
 import { signedHeaders } from '../alert/ingest-auth.js';
 import type { FetchLike } from '../alert/nobitex.js';
 
@@ -54,13 +54,18 @@ export async function runGhaTick(o: GhaOpts): Promise<GhaSummary> {
   const state = existsSync(F.state) ? JSON.parse(readFileSync(F.state, 'utf8')) : { assets: {} };
   const lastTs: Record<string, number | null> = {};
   for (const a of o.cfg.alerts.assets as string[]) lastTs[a] = state.assets?.[a]?.lastTs ?? null;
-  let nodes: IngestPayload['nodes'];
+  let nodes: IngestPayload['nodes'], candles: IngestPayload['candles'];
   if (o.nodes !== false) {
-    nodes = {};
-    for (const a of o.cfg.alerts.assets as string[]) { try { const f = F.store(a); nodes[a] = existsSync(f) ? nodesSnapshotFromCandles(a, JSON.parse(readFileSync(f, 'utf8')), o.cfg) : null; } catch { nodes[a] = null; } }
+    nodes = {}; candles = {};
+    for (const a of o.cfg.alerts.assets as string[]) {
+      try { const f = F.store(a); const c = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : [];
+        nodes[a] = c.length ? nodesSnapshotFromCandles(a, c, o.cfg) : null;
+        candles[a] = c.slice(-CANDLES_MAX).map((k: any) => [k.ts, k.o, k.h, k.l, k.c] as CandleRow);           // A43: mini-app chart
+      } catch { nodes[a] = null; }
+    }
   }
   const finishedAt = clock(), jobElapsedMs = o.gh?.jobStartedMs ? finishedAt - o.gh.jobStartedMs : null;
-  const payload: IngestPayload = { v: 1, events, nodes, run: {
+  const payload: IngestPayload = { v: 1, events, nodes, candles, run: {
     runId: run.runId, ghRunId: o.gh?.runId ?? null, ghRunAttempt: o.gh?.runAttempt ? Number(o.gh.runAttempt) : null,
     startedAt: t0, finishedAt, durationMs: finishedAt - t0, jobElapsedMs, status: run.status === 'ok' ? 'ok' : 'skipped_locked',
     newBars: run.newBars, lastBar: run.lastBar, lastTs, events: events.length, errors: run.errors, warnings: run.warnings, nobitex: run.nobitex } };

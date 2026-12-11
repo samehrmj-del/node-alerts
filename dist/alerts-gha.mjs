@@ -8482,6 +8482,7 @@ function nodesSnapshotFromCandles(asset, c15, cfg2) {
 }
 
 // src/alert/ingest-payload.ts
+var CANDLES_MAX = 288;
 var USER_KEY = /^(chat|chat_?id|user|user_?id|uid|users|subscriber|subscribers|settings|token|bot_?token|owner|owner_?chat_?id|from|username|first_name|phone)$/i;
 var BOT_TOKEN = /\d{6,12}:[A-Za-z0-9_-]{30,}/;
 function userDataHits(x, path4 = "$", out = []) {
@@ -8547,20 +8548,23 @@ async function runGhaTick(o) {
   const state = existsSync2(F.state) ? JSON.parse(readFileSync2(F.state, "utf8")) : { assets: {} };
   const lastTs = {};
   for (const a of o.cfg.alerts.assets) lastTs[a] = state.assets?.[a]?.lastTs ?? null;
-  let nodes;
+  let nodes, candles;
   if (o.nodes !== false) {
     nodes = {};
+    candles = {};
     for (const a of o.cfg.alerts.assets) {
       try {
         const f = F.store(a);
-        nodes[a] = existsSync2(f) ? nodesSnapshotFromCandles(a, JSON.parse(readFileSync2(f, "utf8")), o.cfg) : null;
+        const c = existsSync2(f) ? JSON.parse(readFileSync2(f, "utf8")) : [];
+        nodes[a] = c.length ? nodesSnapshotFromCandles(a, c, o.cfg) : null;
+        candles[a] = c.slice(-CANDLES_MAX).map((k) => [k.ts, k.o, k.h, k.l, k.c]);
       } catch {
         nodes[a] = null;
       }
     }
   }
   const finishedAt = clock(), jobElapsedMs = o.gh?.jobStartedMs ? finishedAt - o.gh.jobStartedMs : null;
-  const payload = { v: 1, events, nodes, run: {
+  const payload = { v: 1, events, nodes, candles, run: {
     runId: run.runId,
     ghRunId: o.gh?.runId ?? null,
     ghRunAttempt: o.gh?.runAttempt ? Number(o.gh.runAttempt) : null,

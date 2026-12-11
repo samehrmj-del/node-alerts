@@ -42,18 +42,25 @@
 <div class="card"><h2>ژورنال شخصی (معامله‌های خودت، بعد از کارمزد)</h2><div id="journal"></div></div>
 <footer id="disc2"></footer>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="lightweight-charts.standalone.production.js"></script>
-<script src="data.js"></script>
+<script src="lw.js"></script>
 <script>
-const D = window.APP_DATA, $ = (id) => document.getElementById(id);
+// A43: served by the Worker at /app; market data comes from /api/market with Telegram-signed initData (same beta gate as the bot).
+const $ = (id) => document.getElementById(id), BASE = location.origin;
+const TG = window.Telegram && window.Telegram.WebApp, INIT = TG && TG.initData;
+if (TG) { try { TG.ready(); TG.expand(); } catch (e) {} }
+const DISC = 'هشدار اطلاعاتی است، توصیه معامله نیست';
+let D = null;
 const NAME = { BTCUSDT: 'بیت‌کوین', PAXGUSDT: 'طلا (PAXG)' }, DEC = { BTCUSDT: 0, PAXGUSDT: 1 };
 const TYPE = { node_reach: 'رسیدن به گره قوی', node_breakout: 'شکست گره', retest: 'برگشت به ناحیه', va_poc_cross: 'عبور POC', va_exit: 'خروج از ناحیه ارزش', va_return: 'بازگشت به ناحیه ارزش', node_reach_live: 'گره قوی (لحظه‌ای)' };
 const fa = (x, d = 0) => x == null || !isFinite(x) ? '—' : new Intl.NumberFormat('fa-IR', { maximumFractionDigits: d, minimumFractionDigits: d }).format(x);
 const teh = (ms) => new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
 const trend = (t) => t > 0 ? 'صعودی' : t < 0 ? 'نزولی' : 'خنثی';
-$('gen').textContent = 'به‌روزرسانی: ' + teh(D.generatedAt) + ' تهران';
-$('disc1').textContent = D.disclaimer + ' — این صفحه فقط وضعیت بازار را نشان می‌دهد.';
-$('disc2').textContent = D.disclaimer;
+function head() {
+  $('gen').textContent = 'به‌روزرسانی: ' + teh(D.generatedAt) + ' تهران';
+  $('disc1').textContent = D.disclaimer + ' — این صفحه فقط وضعیت بازار را نشان می‌دهد.';
+  $('disc2').textContent = D.disclaimer;
+}
+$('disc1').textContent = DISC; $('disc2').textContent = DISC;
 const chart = LightweightCharts.createChart($('chart'), { layout: { background: { color: '#171e26' }, textColor: '#c9d1d9' },
   grid: { vertLines: { color: '#1f2933' }, horzLines: { color: '#1f2933' } }, timeScale: { timeVisible: true, secondsVisible: false },
   localization: { timeFormatter: (t) => teh(t * 1000) }, rightPriceScale: { borderColor: '#26313d' } });
@@ -86,12 +93,20 @@ function show(asset) {
   const al = D.alerts.filter((x) => x.asset === asset).slice(0, 30);
   $('alerts').innerHTML = al.length ? al.map((x) => '<div class="alert">' + x.message.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]) + '</div>').join('') : '<div class="empty">هشداری در ۷ روز اخیر نیست.</div>';
 }
-$('tabs').innerHTML = D.assets.map((a) => '<button data-a="' + a.asset + '">' + (NAME[a.asset] || a.asset) + '</button>').join('');
-document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => show(b.dataset.a));
-show(D.assets[0].asset);
+function initMarket() {
+  head();
+  $('tabs').innerHTML = D.assets.map((a) => '<button data-a="' + a.asset + '">' + (NAME[a.asset] || a.asset) + '</button>').join('');
+  document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => show(b.dataset.a));
+  const first = D.assets.find((a) => a.candles.length) || D.assets[0];
+  if (first) show(first.asset);
+}
+const marketMsg = (t) => { $('nodes').innerHTML = '<tr><td class="empty">' + t + '</td></tr>'; $('alerts').innerHTML = '<div class="empty">' + t + '</div>'; };
+if (!INIT) marketMsg('این صفحه فقط داخل تلگرام و از دکمه منوی ربات باز می‌شود.');
+else fetch(BASE + '/api/market', { headers: { Authorization: 'tma ' + INIT } }).then((r) => r.json().then((j) => ({ s: r.status, j })))
+  .then(({ s, j }) => { if (s === 200) { D = j; initMarket(); } else marketMsg(j && j.message ? j.message : 'خطا (' + s + ')'); })
+  .catch((e) => marketMsg('بارگیری داده ممکن نشد (' + e + ').'));
 // Journal (A13): never in the static data file — loaded ONLY from the API with Telegram-signed initData; the server scopes rows to that user.
 // Stats (A11): per-trade R, expectancy (R and $) with 95% bootstrap CI, cumulative R, max drawdown after costs — nothing else (A11).
-const TG = window.Telegram && window.Telegram.WebApp, INIT = TG && TG.initData;
 const rf = (x) => x === null || x === undefined ? '—' : (x < 0 ? '−' : '+') + fa(Math.abs(x), 2) + 'R';
 const usd = (x) => x === null || x === undefined ? '—' : (x < 0 ? '−' : '') + fa(Math.abs(x), 2) + ' $';
 const ci = (c, f) => c ? '[' + f(c.lo) + ' تا ' + f(c.hi) + ']' : '[— ، n<۲]';
@@ -103,13 +118,13 @@ function renderJournal(J) {
     '<div class="meta">R هر معامله: ' + J.perTrade.slice(-30).map((t) => rf(t[3])).join('، ') + '</div>' +
     (J.n < 30 ? '<div class="meta">⚠️ کمتر از ۳۰ معامله (n=' + fa(J.n) + '): بازه‌ها پهن‌اند و عددها هنوز قابل اتکا نیستند.</div>' : '');
 }
-if (!INIT || !D.apiBase) $('journal').innerHTML = '<div class="empty">ژورنال فقط داخل تلگرام و از طریق سرور با احراز هویت (initData) نمایش داده می‌شود.</div>';
-else fetch(D.apiBase.replace(/\/$/, '') + '/api/journal', { headers: { Authorization: 'tma ' + INIT } })
+if (!INIT) $('journal').innerHTML = '<div class="empty">ژورنال فقط داخل تلگرام و از طریق سرور با احراز هویت (initData) نمایش داده می‌شود.</div>';
+else fetch(BASE + '/api/journal', { headers: { Authorization: 'tma ' + INIT } })
   .then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((J) => { $('journal').innerHTML = renderJournal(J); })
   .catch((e) => { $('journal').innerHTML = '<div class="empty">بارگیری ژورنال ممکن نشد (' + e + ').</div>'; });
 // A22/A24: per-user settings (on/off only — thresholds are locked) and explicit acceptance, via the API with initData.
 const LBL = { BTCUSDT: 'بیت‌کوین (BTC)', PAXGUSDT: 'طلا (PAXG)', node_reach: 'رسیدن به گره قوی', node_breakout: 'شکست گره', retest: 'برگشت به ناحیه شکسته', toman: 'خط تومانی نوبیتکس' };
-const API = (p, o) => fetch(D.apiBase.replace(/\/$/, '') + p, Object.assign({ headers: { Authorization: 'tma ' + INIT, 'content-type': 'application/json' } }, o || {})).then((r) => r.json().then((j) => ({ s: r.status, j })));
+const API = (p, o) => fetch(BASE + p, Object.assign({ headers: { Authorization: 'tma ' + INIT, 'content-type': 'application/json' } }, o || {})).then((r) => r.json().then((j) => ({ s: r.status, j })));
 function renderSettings(me) {
   const el = $('settings');
   if (!me.accepted) {
@@ -122,7 +137,7 @@ function renderSettings(me) {
   el.querySelectorAll('input').forEach((i) => i.onchange = () => API('/api/settings', { method: 'POST', body: JSON.stringify({ switch: i.dataset.k, on: i.checked }) }).then(loadMe));
 }
 function loadMe() {
-  if (!INIT || !D.apiBase) { $('settings').innerHTML = '<div class="empty">تنظیمات فقط داخل تلگرام.</div>'; return; }
+  if (!INIT) { $('settings').innerHTML = '<div class="empty">تنظیمات فقط داخل تلگرام.</div>'; return; }
   API('/api/me').then(({ s, j }) => { if (s === 403 && j.error === 'beta_closed') $('settings').innerHTML = '<div class="empty">' + j.message + '</div>'; else if (s === 200) renderSettings(j); else $('settings').innerHTML = '<div class="empty">خطا (' + s + ')</div>'; })
     .catch((e) => { $('settings').innerHTML = '<div class="empty">بارگیری تنظیمات ممکن نشد (' + e + ').</div>'; });
 }

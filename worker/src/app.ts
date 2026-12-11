@@ -27,6 +27,7 @@ import { staleCheck, staleGuard, monitorNotify, drainMonitor, latencyBreaches, S
 import { formatAlert, tehHm, tehDay } from '../../src/alert/format.js';
 import { handleApi } from '../../src/alert/api.js';
 import type { NodesSnapshot } from '../../src/alert/commands.js';
+import { APP_HTML, APP_LW_JS } from './webapp.gen.js';
 
 export interface WorkerEnv {
   DB: D1Database;
@@ -140,6 +141,7 @@ export async function handleIngest(req: Request, env: WorkerEnv, d: Deps): Promi
   const bad = validatePayload(p); if (bad) return { res: json(400, { error: 'bad_payload', reason: bad }) };
   const store = new D1Store(env.DB, d.now), now = d.now();
   const r = await store.ingest(p, now);
+  if (p.candles) for (const [a, c] of Object.entries(p.candles)) if (c.length && (ALERTS_CFG.assets as readonly string[]).includes(a)) await store.setFlag(`candles:${a}`, JSON.stringify(c), now);
   if (p.nodes) for (const [a, n] of Object.entries(p.nodes)) if (n && (ALERTS_CFG.assets as readonly string[]).includes(a)) await store.setFlag(`nodes:${a}`, JSON.stringify(n), now);
   if (r.newRun && p.run.errors > 0) await monitorNotify(store, 'run_failed', `اجرای ${p.run.runId}: ${p.run.errors} خطا (${p.run.nobitex === 'fail' ? 'نوبیتکس در دسترس نبود؛ ' : ''}جزئیات در لاگ Actions).`, now);
   return { res: json(200, { ok: true, newRun: r.newRun, newEvents: r.newEvents }), after: () => deliver(env, store, d) };
@@ -199,12 +201,36 @@ async function handleAdmin(req: Request, url: URL, env: WorkerEnv, d: Deps): Pro
   return json(404, { error: 'not_found' });
 }
 
+/** A43: the mini-app market view — market data only (no user data): 15m candles, nodes, POC/VAH/VAL and the 7-day alert texts. */
+export async function marketView(store: D1Store, now: number) {
+  const assets = [];
+  for (const a of ALERTS_CFG.assets as readonly string[]) {
+    const n = await store.flag(`nodes:${a}`), c = await store.flag(`candles:${a}`);
+    const snap = n ? JSON.parse(n) as NodesSnapshot : null, rows = c ? JSON.parse(c) as number[][] : [];
+    assets.push({ asset: a, candles: rows.map((k) => [Math.floor(k[0] / 1000), k[1], k[2], k[3], k[4]]), nodes: snap?.nodes ?? [], profile: snap?.profile ?? null,
+      asOf: snap?.asOf ?? null, close: snap?.close ?? null, ctx: null });
+  }
+  const alerts = (await store.recentEvents(now - 7 * 86_400_000)).filter((r) => r.ev?.asset && (ALERTS_CFG.assets as readonly string[]).includes(r.ev.asset))
+    .map((r) => ({ asset: r.ev.asset, type: r.ev.type, dir: r.ev.dir ?? 0, asOf: r.ev.asOf, message: r.message ?? formatAlert(r.ev, { disclaimer: ALERTS_CFG.disclaimer }) }))
+    .reverse();
+  return { generatedAt: now, disclaimer: ALERTS_CFG.disclaimer, assets, alerts };
+}
+const APP_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors https://web.telegram.org https://*.telegram.org; base-uri 'none'; form-action 'none'";
+function serveApp(path: string): Response | null {
+  const sec = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
+  if (path === '/app') return new Response(null, { status: 301, headers: { location: '/app/' } });
+  if (path === '/app/') return new Response(APP_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'content-security-policy': APP_CSP, ...sec } });
+  if (path === '/app/lw.js') return new Response(APP_LW_JS, { headers: { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'public, max-age=86400', ...sec } });
+  return null;
+}
+
 export async function handleFetch(req: Request, env: WorkerEnv, d: Deps, waitUntil: (p: Promise<unknown>) => void = () => {}): Promise<Response> {
   const url = new URL(req.url);
   try {
     if (url.pathname === '/ingest' && req.method === 'POST') { const r = await handleIngest(req, env, d); if (r.after) waitUntil(r.after()); return r.res; }
     if (url.pathname === '/telegram' && req.method === 'POST') { const r = await handleTelegram(req, env, d); if (r.after) waitUntil(r.after()); return r.res; }
     if (url.pathname.startsWith('/admin/') && req.method === 'GET') return await handleAdmin(req, url, env, d);
+    if (req.method === 'GET' && (url.pathname === '/app' || url.pathname.startsWith('/app/'))) return serveApp(url.pathname) ?? json(404, { error: 'not_found' });
     if (url.pathname.startsWith('/api/')) {
       if (!env.TELEGRAM_BOT_TOKEN) return json(503, { error: 'not_configured' });
       const store = new D1Store(env.DB, d.now), o = await resolveOwner(env, store);
@@ -212,7 +238,7 @@ export async function handleFetch(req: Request, env: WorkerEnv, d: Deps, waitUnt
       apiBuckets ??= new TokenBuckets(num(env.API_REQ_PER_MIN, 60), 60_000);
       const headers: Record<string, string> = {}; req.headers.forEach((v, k) => { headers[k] = v; });
       const r = await handleApi({ method: req.method, path: url.pathname + url.search, headers, body: req.method === 'GET' ? undefined : await req.text() },
-        { botToken: env.TELEGRAM_BOT_TOKEN, journal: store.journal, now: d.now, allowOrigin: env.ALERTS_APP_ORIGIN, rateLimit: apiBuckets, app: Object.assign(store, { access: withOwner(accessFromEnv(env as any, { ownerOptional: true }), o.chatId, o.userId) }) });
+        { botToken: env.TELEGRAM_BOT_TOKEN, journal: store.journal, now: d.now, market: () => marketView(store, d.now()), allowOrigin: env.ALERTS_APP_ORIGIN, rateLimit: apiBuckets, app: Object.assign(store, { access: withOwner(accessFromEnv(env as any, { ownerOptional: true }), o.chatId, o.userId) }) });
       return new Response(r.body === null ? null : JSON.stringify(r.body), { status: r.status, headers: r.headers });
     }
     if (url.pathname === '/health' && req.method === 'GET') return json(200, { ok: true });

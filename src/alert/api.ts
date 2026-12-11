@@ -33,7 +33,9 @@ export interface AppApi {
 }
 export interface ApiDeps { botToken: string; journal: JournalStore; now: () => number; maxAgeSec?: number; allowOrigin?: string; app?: AppApi;
   /** A28: per-user token bucket (e.g. 60 requests / minute) → 429 + retry-after */
-  rateLimit?: TokenBuckets }
+  rateLimit?: TokenBuckets;
+  /** A43: mini-app market view (candles, nodes, POC/VAH/VAL, 7-day alert texts) — market data only, same beta gate as every route */
+  market?: () => Promise<unknown> }
 
 const json = (status: number, body: unknown, d: ApiDeps): ApiRes => ({ status, body, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store',
   ...(d.allowOrigin ? { 'access-control-allow-origin': d.allowOrigin, 'access-control-allow-headers': 'authorization, x-telegram-init-data, content-type', 'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS', vary: 'origin' } : {}) } });
@@ -76,6 +78,7 @@ async function appRoutes(req: ApiReq, path: string, uid: string, app: AppApi, d:
   if (req.method === 'POST') { try { body = req.body ? JSON.parse(req.body) : {}; } catch { return json(400, { error: 'bad_json' }, d); } }
   const sub = async () => app.subscriber(uid);
   const accepted = async () => { const s = await sub(); return !!s?.acceptedAt && s.policyVersion === POLICY_VERSION; };
+  if (path === '/api/market' && req.method === 'GET') return d.market ? json(200, await d.market(), d) : json(404, { error: 'not_found' }, d);
   if (path === '/api/privacy' && req.method === 'GET') return json(200, { version: POLICY_VERSION, text: PRIVACY_FA }, d);
   if (path === '/api/me' && req.method === 'GET') {
     const s = await sub();

@@ -263,7 +263,8 @@ describe('A34 bundled runner, run duration, Actions minutes', () => {
     const s1 = await tick(now0);
     expect(s1.posted).toBe(1); expect(s1.pendingOutbox).toBe(0); expect(s1.billedMinutes).toBe(1);
     for (const b of bodies) expect(() => assertNoUserData(JSON.parse(b))).not.toThrow();
-    expect(bodies.join('')).not.toContain(A);
+    // A43: candle prices may contain the digits 111 — check for the user id as a standalone value only
+    expect(bodies.join('')).not.toMatch(new RegExp(`(^|[^0-9.])${A}([^0-9.]|$)`));
     const p1 = JSON.parse(bodies[0]); expect(p1.nodes.BTCUSDT.nodes.length).toBeGreaterThan(0); expect(p1.run.jobElapsedMs).toBe(21_500);
     expect((await w.store.flag('nodes:BTCUSDT'))).toBeTruthy();
     // walk forward with the Worker down: payloads accumulate in the outbox, then all are delivered in order
