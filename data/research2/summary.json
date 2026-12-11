@@ -1,0 +1,545 @@
+{
+ "lock": "research-prereg-2",
+ "generatedAt": "2026-12-11T14:32:57.582Z",
+ "holm_m": 4,
+ "rows": {
+  "H2-1": {
+   "status": "TESTED",
+   "metrics": {
+    "signals": 19,
+    "filled": 5,
+    "tp1Rate": 0.6,
+    "winRate": 0.6,
+    "pf": 1.6943695028568386,
+    "expectancyR": 0.19982832138509893,
+    "ci95": [
+     -0.6267949744072563,
+     1.0722458356679088
+    ],
+    "pfCi95": [
+     0.03585153137052821,
+     null
+    ],
+    "maxDDR": 1.1982068820978053,
+    "thirdsPF": [
+     0,
+     0,
+     10.128525464521514
+    ],
+    "totalR": 0.9991416069254946,
+    "exits": {
+     "CANCELLED": 14,
+     "SL": 1,
+     "TP3": 2,
+     "TIME_STOP": 1,
+     "TP1_STOP": 1
+    },
+    "fallback15": 0,
+    "slFirstTies": 0
+   },
+   "per": {
+    "BTCUSDT": {
+     "signals": 11,
+     "filled": 4,
+     "tp1Rate": 0.75,
+     "winRate": 0.75,
+     "pf": 2.0347578031515243,
+     "expectancyR": 0.30996348026014064,
+     "ci95": [
+      -0.7233156394803033,
+      1.2509395793719427
+     ],
+     "pfCi95": [
+      0.08610776231290278,
+      null
+     ],
+     "maxDDR": 1.1982068820978053,
+     "thirdsPF": [
+      0,
+      0,
+      null
+     ],
+     "totalR": 1.2398539210405626,
+     "exits": {
+      "CANCELLED": 7,
+      "SL": 1,
+      "TP3": 2,
+      "TP1_STOP": 1
+     },
+     "fallback15": 0,
+     "slFirstTies": 0
+    },
+    "PAXGUSDT": {
+     "signals": 8,
+     "filled": 1,
+     "tp1Rate": 0,
+     "winRate": 0,
+     "pf": 0,
+     "expectancyR": -0.240712314115068,
+     "ci95": [
+      null,
+      null
+     ],
+     "pfCi95": [
+      null,
+      null
+     ],
+     "maxDDR": 0.240712314115068,
+     "thirdsPF": [
+      0,
+      0,
+      0
+     ],
+     "totalR": -0.240712314115068,
+     "exits": {
+      "CANCELLED": 7,
+      "TIME_STOP": 1
+     },
+     "fallback15": 0,
+     "slFirstTies": 0
+    }
+   },
+   "p": 0.1028971028971029,
+   "pA": 0.07892107892107893,
+   "pB": 0.1028971028971029,
+   "ctlMeanA": -0.34233553413443696,
+   "ctlMeanB": -0.2715928037724331,
+   "inverted": {
+    "filled": 3,
+    "meanR": -0.5281330173744413
+   },
+   "diag": {
+    "signals": 32,
+    "filled": 11,
+    "tp1Rate": 0.45454545454545453,
+    "winRate": 0.36363636363636365,
+    "pf": 0.33141265621546795,
+    "expectancyR": -0.44881426243450717,
+    "ci95": [
+     -1.0157704148220228,
+     0.167467648612669
+    ],
+    "pfCi95": [
+     0.0038200623551308335,
+     1.5208076881301056
+    ],
+    "maxDDR": 7.134305375802879,
+    "thirdsPF": [
+     0.001537995422974215,
+     0,
+     10.128525464521514
+    ],
+    "totalR": -4.936956886779579,
+    "exits": {
+     "CANCELLED": 21,
+     "BE": 2,
+     "SL": 5,
+     "TP3": 2,
+     "TIME_STOP": 1,
+     "TP1_STOP": 1
+    },
+    "fallback15": 0,
+    "slFirstTies": 0
+   },
+   "period": [
+    1749513600000,
+    1796860799000
+   ],
+   "pHolm": 0.33166833166833165,
+   "criteria": {
+    "c1_signals_ge_300": false,
+    "c2_tp1_ge_60": true,
+    "c3_pf_ge_1_5": true,
+    "c4_exp_ge_0_25_and_ciLow_gt_0": false,
+    "c5_dd_le_10_and_thirds_gt_1_2": false,
+    "c6_holm_p_lt_0_05": false,
+    "c7_holdout": null
+   },
+   "devPass": false
+  },
+  "H2-2": {
+   "status": "TESTED",
+   "metrics": {
+    "signals": 19,
+    "filled": 4,
+    "tp1Rate": 0.5,
+    "winRate": 0.5,
+    "pf": 2.7643856936537565,
+    "expectancyR": 0.4082773047825153,
+    "ci95": [
+     -0.4627982489894704,
+     1.279352858554501
+    ],
+    "pfCi95": [
+     0,
+     null
+    ],
+    "maxDDR": 0.8108849956982886,
+    "thirdsPF": [
+     0,
+     0,
+     22.305572381476576
+    ],
+    "totalR": 1.6331092191300611,
+    "exits": {
+     "CANCELLED": 15,
+     "SL": 1,
+     "TP3": 2,
+     "TIME_STOP": 1
+    },
+    "fallback15": 0,
+    "slFirstTies": 0
+   },
+   "per": {
+    "BTCUSDT": {
+     "signals": 11,
+     "filled": 3,
+     "tp1Rate": 0.6666666666666666,
+     "winRate": 0.6666666666666666,
+     "pf": 3.155448344318652,
+     "expectancyR": 0.5826069071369044,
+     "ci95": [
+      -0.8108849956982885,
+      1.7007423591460922
+     ],
+     "pfCi95": [
+      0,
+      null
+     ],
+     "maxDDR": 0.8108849956982886,
+     "thirdsPF": [
+      0,
+      0,
+      null
+     ],
+     "totalR": 1.7478207214107133,
+     "exits": {
+      "CANCELLED": 8,
+      "SL": 1,
+      "TP3": 2
+     },
+     "fallback15": 0,
+     "slFirstTies": 0
+    },
+    "PAXGUSDT": {
+     "signals": 8,
+     "filled": 1,
+     "tp1Rate": 0,
+     "winRate": 0,
+     "pf": 0,
+     "expectancyR": -0.11471150228065216,
+     "ci95": [
+      null,
+      null
+     ],
+     "pfCi95": [
+      null,
+      null
+     ],
+     "maxDDR": 0.11471150228065216,
+     "thirdsPF": [
+      0,
+      0,
+      0
+     ],
+     "totalR": -0.11471150228065216,
+     "exits": {
+      "CANCELLED": 7,
+      "TIME_STOP": 1
+     },
+     "fallback15": 0,
+     "slFirstTies": 0
+    }
+   },
+   "p": 0.08291708291708291,
+   "pA": 0.055944055944055944,
+   "pB": 0.08291708291708291,
+   "ctlMeanA": -0.21676987889410707,
+   "ctlMeanB": -0.13693624637695492,
+   "inverted": {
+    "filled": 3,
+    "meanR": -0.4718172346695841
+   },
+   "diag": {
+    "signals": 32,
+    "filled": 10,
+    "tp1Rate": 0.4,
+    "winRate": 0.3,
+    "pf": 0.485268129139978,
+    "expectancyR": -0.27350606922570764,
+    "ci95": [
+     -0.80620251727457,
+     0.3255270442271369
+    ],
+    "pfCi95": [
+     0,
+     2.249674824722193
+    ],
+    "maxDDR": 5.19203295736859,
+    "thirdsPF": [
+     0.0045117701743575,
+     0,
+     22.305572381476576
+    ],
+    "totalR": -2.7350606922570764,
+    "exits": {
+     "CANCELLED": 22,
+     "BE": 2,
+     "SL": 5,
+     "TP3": 2,
+     "TIME_STOP": 1
+    },
+    "fallback15": 0,
+    "slFirstTies": 0
+   },
+   "period": [
+    1749513600000,
+    1796860799000
+   ],
+   "pHolm": 0.33166833166833165,
+   "criteria": {
+    "c1_signals_ge_300": false,
+    "c2_tp1_ge_60": false,
+    "c3_pf_ge_1_5": true,
+    "c4_exp_ge_0_25_and_ciLow_gt_0": false,
+    "c5_dd_le_10_and_thirds_gt_1_2": false,
+    "c6_holm_p_lt_0_05": false,
+    "c7_holdout": null
+   },
+   "devPass": false
+  },
+  "H2-3": {
+   "status": "TESTED",
+   "metrics": {
+    "signals": 65,
+    "filled": 65,
+    "tp1Rate": 0.35384615384615387,
+    "winRate": 0.3076923076923077,
+    "pf": 0.6296274266721235,
+    "expectancyR": -0.25810233320588166,
+    "ci95": [
+     -0.599978787793869,
+     0.13358315205370883
+    ],
+    "pfCi95": [
+     0.25246303312365714,
+     1.2271458785595408
+    ],
+    "maxDDR": 25.169191730536447,
+    "thirdsPF": [
+     1.743211970504704,
+     0.41344481764318386,
+     0.15298636352811898
+    ],
+    "totalR": -16.77665165838231,
+    "exits": {
+     "SL": 27,
+     "TP3": 23,
+     "TIME_STOP": 15
+    },
+    "fallback15": 0,
+    "slFirstTies": 0
+   },
+   "per": {
+    "BTCUSDT": {
+     "signals": 43,
+     "filled": 43,
+     "tp1Rate": 0.3023255813953488,
+     "winRate": 0.3023255813953488,
+     "pf": 0.76357416642201,
+     "expectancyR": -0.15711227112904233,
+     "ci95": [
+      -0.6237551741300236,
+      0.3917658254826255
+     ],
+     "pfCi95": [
+      0.21650408093093543,
+      1.7395265093830672
+     ],
+     "maxDDR": 15.712981873617867,
+     "thirdsPF": [
+      1.9013441584214859,
+      0.4646015971911367,
+      0.17459165858987857
+     ],
+     "totalR": -6.75582765854882,
+     "exits": {
+      "SL": 17,
+      "TP3": 13,
+      "TIME_STOP": 13
+     },
+     "fallback15": 0,
+     "slFirstTies": 0
+    },
+    "PAXGUSDT": {
+     "signals": 22,
+     "filled": 22,
+     "tp1Rate": 0.45454545454545453,
+     "winRate": 0.3181818181818182,
+     "pf": 0.4007351396956802,
+     "expectancyR": -0.45549199999243156,
+     "ci95": [
+      -0.9361772854750806,
+      0.06789816693669928
+     ],
+     "pfCi95": [
+      0.08621758682003317,
+      1.1579014709538762
+     ],
+     "maxDDR": 10.485974302544749,
+     "thirdsPF": [
+      1.0882537803623353,
+      0.39377696799354195,
+      0.07723156058607891
+     ],
+     "totalR": -10.020823999833494,
+     "exits": {
+      "TP3": 10,
+      "SL": 10,
+      "TIME_STOP": 2
+     },
+     "fallback15": 0,
+     "slFirstTies": 0
+    }
+   },
+   "p": 0.5974025974025974,
+   "pA": 0.32867132867132864,
+   "pB": 0.5974025974025974,
+   "ctlMeanA": -0.3301879925611969,
+   "ctlMeanB": -0.1888861476676427,
+   "inverted": {
+    "filled": 65,
+    "meanR": -0.20123933374666925
+   },
+   "period": [
+    1733788800000,
+    1796860799000
+   ],
+   "pHolm": 1,
+   "criteria": {
+    "c1_signals_ge_300": false,
+    "c2_tp1_ge_60": false,
+    "c3_pf_ge_1_5": false,
+    "c4_exp_ge_0_25_and_ciLow_gt_0": false,
+    "c5_dd_le_10_and_thirds_gt_1_2": false,
+    "c6_holm_p_lt_0_05": false,
+    "c7_holdout": null
+   },
+   "devPass": false
+  },
+  "H2-4": {
+   "status": "TESTED",
+   "metrics": {
+    "signals": 3,
+    "filled": 0,
+    "tp1Rate": null,
+    "winRate": null,
+    "pf": 0,
+    "expectancyR": null,
+    "ci95": [
+     null,
+     null
+    ],
+    "pfCi95": [
+     null,
+     null
+    ],
+    "maxDDR": 0,
+    "thirdsPF": [
+     0,
+     0,
+     0
+    ],
+    "totalR": 0,
+    "exits": {
+     "CANCELLED": 3
+    },
+    "fallback15": 0,
+    "slFirstTies": 0
+   },
+   "per": {
+    "BTCUSDT": {
+     "signals": 3,
+     "filled": 0,
+     "tp1Rate": null,
+     "winRate": null,
+     "pf": 0,
+     "expectancyR": null,
+     "ci95": [
+      null,
+      null
+     ],
+     "pfCi95": [
+      null,
+      null
+     ],
+     "maxDDR": 0,
+     "thirdsPF": [
+      0,
+      0,
+      0
+     ],
+     "totalR": 0,
+     "exits": {
+      "CANCELLED": 3
+     },
+     "fallback15": 0,
+     "slFirstTies": 0
+    }
+   },
+   "p": 1,
+   "pA": 1,
+   "pB": 1,
+   "ctlMeanA": -0.17962628800442565,
+   "ctlMeanB": -0.36278864522445736,
+   "inverted": {
+    "filled": 0,
+    "meanR": null
+   },
+   "diag": {
+    "signals": 5,
+    "filled": 2,
+    "tp1Rate": 0,
+    "winRate": 0,
+    "pf": 0,
+    "expectancyR": -1.462381112756435,
+    "ci95": [
+     -1.477222295951996,
+     -1.4475399295608737
+    ],
+    "pfCi95": [
+     0,
+     0
+    ],
+    "maxDDR": 2.92476222551287,
+    "thirdsPF": [
+     0,
+     0,
+     0
+    ],
+    "totalR": -2.92476222551287,
+    "exits": {
+     "SL": 2,
+     "CANCELLED": 3
+    },
+    "fallback15": 0,
+    "slFirstTies": 0
+   },
+   "period": [
+    1749513600000,
+    1796860799000
+   ],
+   "pHolm": 1,
+   "criteria": {
+    "c1_signals_ge_300": false,
+    "c2_tp1_ge_60": false,
+    "c3_pf_ge_1_5": false,
+    "c4_exp_ge_0_25_and_ciLow_gt_0": false,
+    "c5_dd_le_10_and_thirds_gt_1_2": false,
+    "c6_holm_p_lt_0_05": false,
+    "c7_holdout": null
+   },
+   "devPass": false
+  }
+ }
+}

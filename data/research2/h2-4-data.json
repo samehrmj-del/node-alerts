@@ -1,0 +1,13 @@
+{
+ "rule": "every UTC day of dev must have a metrics file with >= 280 of 288 snapshots and no gap > 1 h; funding has no gap > 8 h 5 min; else H2-4 DROPPED",
+ "complete": true,
+ "missingDays": [],
+ "thinDays": [],
+ "maxGapOiMin": 20,
+ "maxGapFundingH": 8.000004444444444,
+ "fundingRows": 2307,
+ "oiRows": 221469,
+ "fundingCovers": true,
+ "missingDaysCount": 0,
+ "thinDaysCount": 0
+}
