@@ -28,7 +28,8 @@
     "dukascopy": "tsx scripts/dukascopy-backfill.ts 24 XAUUSD",
     "check:alt-1m": "tsx scripts/check-alt-1m.ts",
     "download-holdout": "bash scripts/download-holdout.sh 15m && bash scripts/download-holdout.sh 1m",
-    "gate1": "tsx scripts/gate1.ts"
+    "gate1": "tsx scripts/gate1.ts",
+    "paper": "tsx scripts/paper.ts"
   },
   "keywords": [],
   "author": "",

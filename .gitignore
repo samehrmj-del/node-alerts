@@ -10,3 +10,5 @@ data/hist/
 data/holdout/
 data/gate1/*/
 data/gate1/*-real.json
+data/paper/store/
+data/paper/state-*.json
