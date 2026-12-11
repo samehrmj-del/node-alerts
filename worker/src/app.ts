@@ -16,11 +16,11 @@ import { D1Store } from './d1-store.js';
 import { ALERTS_CFG } from './config.gen.js';
 import { dispatchCfgFromEnv, dispatchWorkflow, type FetchFn } from './github.js';
 import { verifyBody, TS_HEADER, SIG_HEADER } from '../../src/alert/ingest-auth.js';
-import { validatePayload, minutesReport, monthOf, type IngestPayload } from '../../src/alert/ingest-payload.js';
+import { validatePayload, minutesReport, monthOf, type IngestPayload, type IngestContext } from '../../src/alert/ingest-payload.js';
 import { accessFromEnv, withOwner, routeUpdate, BetaReplyLimiter, type TgUpdate } from '../../src/alert/receive.js';
 import { resolveOwner, isClaimUpdate, handleClaim } from './owner-claim.js';
 import { TokenBuckets } from '../../src/alert/ratelimit.js';
-import { handleBotUpdate } from '../../src/node/bot.js';
+import { handleBotUpdate, appButton } from '../../src/node/bot.js';
 import { fanout, type FanoutSummary } from '../../src/node/fanout.js';
 import { drainQueue, TelegramTransport, type Transport, type DrainSummary } from '../../src/node/send-queue.js';
 import { staleCheck, staleGuard, monitorNotify, drainMonitor, latencyBreaches, STALE_MAX_BARS_DEFAULT, MON_LATENCY_MS_DEFAULT } from '../../src/alert/guards-core.js';
@@ -34,7 +34,7 @@ export interface WorkerEnv {
   TELEGRAM_BOT_TOKEN?: string; TELEGRAM_WEBHOOK_SECRET?: string; OWNER_CLAIM_SHA256?: string;
   /** optional override (local runs / tests); in production the owner is registered in D1 by /claim (A40) */
   OWNER_CHAT_ID?: string; OWNER_USER_ID?: string;
-  BETA_OPEN?: string; BETA_CAP?: string; ALERTS_MODE?: string; OWNER_LIVE?: string; BOT_USERNAME?: string;
+  BETA_OPEN?: string; BETA_CAP?: string; ALERTS_MODE?: string; OWNER_LIVE?: string; BOT_USERNAME?: string; /** A45 mini-app URL for web_app buttons */ APP_URL?: string;
   INGEST_HMAC_SECRET?: string;
   GH_DISPATCH_TOKEN?: string; GH_OWNER?: string; GH_REPO?: string; GH_WORKFLOW_FILE?: string; GH_REF?: string;
   STALE_GUARD_BARS?: string; MON_LATENCY_SEC?: string; ALARM_NO_RUN_MIN?: string; BOT_CMD_PER_MIN?: string; API_REQ_PER_MIN?: string; ALERTS_APP_ORIGIN?: string;
@@ -91,7 +91,7 @@ export async function deliver(env: WorkerEnv, store: D1Store, d: Deps, maxRunMs 
   const halted = await store.halted();
   const events = await store.recentEvents(now - ALERTS_CFG.max_alert_age_min * 60_000 - 60 * 60_000);
   const fo = await fanout({ db: store, now, dailyCap: ALERTS_CFG.daily_cap, maxAgeMin: ALERTS_CFG.max_alert_age_min, events, stale: chk.stale,
-    format: (ev) => formatAlert(ev, { disclaimer: ALERTS_CFG.disclaimer }) });
+    format: (ev) => formatAlert(ev, { disclaimer: ALERTS_CFG.disclaimer }), buttons: (() => { const b = appButton(env.APP_URL); return b.length ? b : undefined; })() });
   const dr = await drainQueue({ db: store, transport, clock: d.now, sleep: d.sleep, holdAlerts: halted || chk.stale, maxRunMs });
   const ms = owner ? await drainMonitor(store, transport, owner, d.now, d.sleep) : 0;
   await store.pruneEvents(now - 7 * 86_400_000);
@@ -142,6 +142,7 @@ export async function handleIngest(req: Request, env: WorkerEnv, d: Deps): Promi
   const store = new D1Store(env.DB, d.now), now = d.now();
   const r = await store.ingest(p, now);
   if (p.candles) for (const [a, c] of Object.entries(p.candles)) if (c.length && (ALERTS_CFG.assets as readonly string[]).includes(a)) await store.setFlag(`candles:${a}`, JSON.stringify(c), now);
+  if (p.context) await store.setFlag('market_context', JSON.stringify(p.context), now);                                   // A45 dashboard
   if (p.nodes) for (const [a, n] of Object.entries(p.nodes)) if (n && (ALERTS_CFG.assets as readonly string[]).includes(a)) await store.setFlag(`nodes:${a}`, JSON.stringify(n), now);
   if (r.newRun && p.run.errors > 0) await monitorNotify(store, 'run_failed', `اجرای ${p.run.runId}: ${p.run.errors} خطا (${p.run.nobitex === 'fail' ? 'نوبیتکس در دسترس نبود؛ ' : ''}جزئیات در لاگ Actions).`, now);
   return { res: json(200, { ok: true, newRun: r.newRun, newEvents: r.newEvents }), after: () => deliver(env, store, d) };
@@ -161,7 +162,7 @@ export async function handleTelegram(req: Request, env: WorkerEnv, d: Deps): Pro
   cmdBuckets ??= new TokenBuckets(num(env.BOT_CMD_PER_MIN, 20), 60_000);
   const nodes = async (asset: string) => { const f = await store.flag(`nodes:${asset}`); return f ? JSON.parse(f) as NodesSnapshot : null; };
   await routeUpdate({ access, store, limiter, now: d.now,
-    handle: (role, uid, upd) => handleBotUpdate(role, uid, upd, { db: store, now: d.now, ownerUserId: access.ownerUserId, botUsername: env.BOT_USERNAME, nodes, betaCap: access.betaCap, cmdLimiter: cmdBuckets!,
+    handle: (role, uid, upd) => handleBotUpdate(role, uid, upd, { db: store, now: d.now, ownerUserId: access.ownerUserId, botUsername: env.BOT_USERNAME, appUrl: env.APP_URL, nodes, betaCap: access.betaCap, cmdLimiter: cmdBuckets!,
       sendDirect: async (chat, text) => { await t.send(chat, text); } }),
     replyBetaClosed: async (chat, text) => { await t.send(chat, text); },
     logIgnored: (r) => d.log?.({ ignored: r.reason, update_id: r.update_id }) }, u);
@@ -203,17 +204,17 @@ async function handleAdmin(req: Request, url: URL, env: WorkerEnv, d: Deps): Pro
 
 /** A43: the mini-app market view — market data only (no user data): 15m candles, nodes, POC/VAH/VAL and the 7-day alert texts. */
 export async function marketView(store: D1Store, now: number) {
-  const assets = [];
+  const assets = [], mc = await store.flag('market_context'), context = mc ? JSON.parse(mc) as IngestContext : null;
   for (const a of ALERTS_CFG.assets as readonly string[]) {
     const n = await store.flag(`nodes:${a}`), c = await store.flag(`candles:${a}`);
     const snap = n ? JSON.parse(n) as NodesSnapshot : null, rows = c ? JSON.parse(c) as number[][] : [];
     assets.push({ asset: a, candles: rows.map((k) => [Math.floor(k[0] / 1000), k[1], k[2], k[3], k[4]]), nodes: snap?.nodes ?? [], profile: snap?.profile ?? null,
-      asOf: snap?.asOf ?? null, close: snap?.close ?? null, ctx: null });
+      asOf: snap?.asOf ?? null, close: snap?.close ?? null, atr: snap?.atr ?? null, ctx: context?.assets?.[a] ?? null });
   }
   const alerts = (await store.recentEvents(now - 7 * 86_400_000)).filter((r) => r.ev?.asset && (ALERTS_CFG.assets as readonly string[]).includes(r.ev.asset))
     .map((r) => ({ asset: r.ev.asset, type: r.ev.type, dir: r.ev.dir ?? 0, asOf: r.ev.asOf, message: r.message ?? formatAlert(r.ev, { disclaimer: ALERTS_CFG.disclaimer }) }))
     .reverse();
-  return { generatedAt: now, disclaimer: ALERTS_CFG.disclaimer, assets, alerts };
+  return { generatedAt: now, disclaimer: ALERTS_CFG.disclaimer, assets, alerts, nobitex: context?.nobitex ?? null, news: (context?.news ?? []).filter((n) => n.ts > now) };
 }
 const APP_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors https://web.telegram.org https://*.telegram.org; base-uri 'none'; form-action 'none'";
 function serveApp(path: string): Response | null {

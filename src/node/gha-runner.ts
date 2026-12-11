@@ -12,8 +12,9 @@ import type { NewsEvent } from '../core/veto.js';
 import { runAlerts, files, readJsonl, type AlertFetchers, type RunSummary } from './alerts-runner.js';
 import { CollectSender } from '../alert/sender.js';
 import { FANOUT_STATUSES } from './fanout.js';
-import { nodesSnapshotFromCandles } from './nodes-snapshot.js';
-import { assertNoUserData, billedMinutes, runBilledMs, type IngestPayload, type IngestEvent, type CandleRow, CANDLES_MAX } from '../alert/ingest-payload.js';
+import { nodesSnapshotFromCandles, marketContextFromCandles } from './nodes-snapshot.js';
+import { premiumPct, tomanUnitCheck } from '../alert/nobitex.js';
+import { assertNoUserData, billedMinutes, runBilledMs, type IngestPayload, type IngestEvent, type CandleRow, type IngestContext, CANDLES_MAX } from '../alert/ingest-payload.js';
 import { signedHeaders } from '../alert/ingest-auth.js';
 import type { FetchLike } from '../alert/nobitex.js';
 
@@ -54,18 +55,28 @@ export async function runGhaTick(o: GhaOpts): Promise<GhaSummary> {
   const state = existsSync(F.state) ? JSON.parse(readFileSync(F.state, 'utf8')) : { assets: {} };
   const lastTs: Record<string, number | null> = {};
   for (const a of o.cfg.alerts.assets as string[]) lastTs[a] = state.assets?.[a]?.lastTs ?? null;
-  let nodes: IngestPayload['nodes'], candles: IngestPayload['candles'];
+  let nodes: IngestPayload['nodes'], candles: IngestPayload['candles'], context: IngestContext | undefined;
   if (o.nodes !== false) {
-    nodes = {}; candles = {};
+    nodes = {}; candles = {}; context = { assets: {}, nobitex: null, news: [] };
     for (const a of o.cfg.alerts.assets as string[]) {
       try { const f = F.store(a); const c = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : [];
         nodes[a] = c.length ? nodesSnapshotFromCandles(a, c, o.cfg) : null;
         candles[a] = c.slice(-CANDLES_MAX).map((k: any) => [k.ts, k.o, k.h, k.l, k.c] as CandleRow);           // A43: mini-app chart
+        try { context.assets[a] = c.length ? marketContextFromCandles(a, c, o.cfg) as any : null; } catch { context.assets[a] = null; }   // A45
       } catch { nodes[a] = null; }
     }
+    // A45 dashboard: Nobitex rate + BTC premium (same A36 unit guard as the alert text) and the next high-impact USD news (display only)
+    try {
+      const q = await o.fetchers.nobitex(), btc = nodes.BTCUSDT?.close ?? 0;
+      if (q.ok) { const u = tomanUnitCheck(q.btcIrt, q.usdtIrt, btc);
+        context.nobitex = { usdtIrt: q.usdtIrt, btcIrt: u.ok ? q.btcIrt : null, premiumPct: u.ok ? premiumPct(q.btcIrt, btc, q.usdtIrt) : null, unitOk: u.ok, at: q.at }; }
+    } catch { /* never block the tick on Nobitex */ }
+    const kw: string[] = o.cfg.veto_detail?.news_impact_keywords ?? [];
+    context.news = o.news.filter((n) => n.ts > o.now && n.ts - o.now <= 14 * 86_400_000 && n.impact.toLowerCase() === 'high' && kw.some((k) => n.title.toLowerCase().includes(k.toLowerCase())))
+      .slice(0, 5).map((n) => ({ ts: n.ts, title: n.title.slice(0, 120), confirmed: n.confirmed !== false }));
   }
   const finishedAt = clock(), jobElapsedMs = o.gh?.jobStartedMs ? finishedAt - o.gh.jobStartedMs : null;
-  const payload: IngestPayload = { v: 1, events, nodes, candles, run: {
+  const payload: IngestPayload = { v: 1, events, nodes, candles, ...(context ? { context } : {}), run: {
     runId: run.runId, ghRunId: o.gh?.runId ?? null, ghRunAttempt: o.gh?.runAttempt ? Number(o.gh.runAttempt) : null,
     startedAt: t0, finishedAt, durationMs: finishedAt - t0, jobElapsedMs, status: run.status === 'ok' ? 'ok' : 'skipped_locked',
     newBars: run.newBars, lastBar: run.lastBar, lastTs, events: events.length, errors: run.errors, warnings: run.warnings, nobitex: run.nobitex } };

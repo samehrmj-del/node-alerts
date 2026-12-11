@@ -8480,6 +8480,40 @@ function nodesSnapshotFromCandles(asset, c15, cfg2) {
     nodes: res.all.filter((z) => z.strength >= cfg2.nodes.min_strength).map(zoneInfo)
   };
 }
+var fin = (x) => typeof x === "number" && Number.isFinite(x) ? r2(x) : null;
+var trendOf = (close, e50, e200) => {
+  if (close === null || e50 === null) return null;
+  if (e200 === null) return close > e50 ? "up" : "down";
+  if (e50 > e200 && close > e50) return "up";
+  if (e50 < e200 && close < e50) return "down";
+  return "mixed";
+};
+function marketContextFromCandles(asset, c15, cfg2) {
+  if (!c15.length) return null;
+  const wm = c15[c15.length - 1].ts + Q, c1h = aggregate(c15, "15m", "1h", wm), c4h = aggregate(c1h, "1h", "4h", wm);
+  const w = windowsEndingAt(c15, c15.length - 1, c1h, c4h, cfg2.alerts.windows), i = w.c15.length - 1;
+  const ctx = buildCtx(asset, w.c15, w.c1h, w.c4h, cfg2.indicators, cfg2.veto_detail.atr_regime_len);
+  const h1 = ctx.h1At[i], h4 = ctx.h4At[i];
+  const e50h = h1 >= 0 ? fin(ctx.ind1h.ema[50]?.[h1]) : null, e200h = h1 >= 0 ? fin(ctx.ind1h.ema[200]?.[h1]) : null, e50_4 = h4 >= 0 ? fin(ctx.ind4h.ema[50]?.[h4]) : null;
+  const e200_4 = h4 >= 0 ? fin(ctx.ind4h.ema[200]?.[h4]) : null;
+  const close1h = h1 >= 0 ? ctx.c1h[h1].c : null, close4h = h4 >= 0 ? ctx.c4h[h4].c : null;
+  const a = fin(ctx.atr15[i]), as = fin(ctx.atrSma[i]);
+  const back = c15.length - 1 - 96, prev = back >= 0 ? c15[back].c : null;
+  return {
+    asset,
+    asOf: w.c15[i].ts + Q,
+    trend1h: trendOf(close1h, e50h, e200h),
+    trend4h: trendOf(close4h, e50_4, e200_4),
+    ema50_1h: e50h,
+    ema200_1h: e200h,
+    ema50_4h: e50_4,
+    adx1h: h1 >= 0 ? fin(ctx.ind1h.adx[h1]) : null,
+    rsi15: fin(ctx.ind15.rsi[i]),
+    atr15: a,
+    atrRatio: a !== null && as ? r2(a / as) : null,
+    change24hPct: prev ? r2((c15[c15.length - 1].c / prev - 1) * 100) : null
+  };
+}
 
 // src/alert/ingest-payload.ts
 var CANDLES_MAX = 288;
@@ -8548,23 +8582,39 @@ async function runGhaTick(o) {
   const state = existsSync2(F.state) ? JSON.parse(readFileSync2(F.state, "utf8")) : { assets: {} };
   const lastTs = {};
   for (const a of o.cfg.alerts.assets) lastTs[a] = state.assets?.[a]?.lastTs ?? null;
-  let nodes, candles;
+  let nodes, candles, context;
   if (o.nodes !== false) {
     nodes = {};
     candles = {};
+    context = { assets: {}, nobitex: null, news: [] };
     for (const a of o.cfg.alerts.assets) {
       try {
         const f = F.store(a);
         const c = existsSync2(f) ? JSON.parse(readFileSync2(f, "utf8")) : [];
         nodes[a] = c.length ? nodesSnapshotFromCandles(a, c, o.cfg) : null;
         candles[a] = c.slice(-CANDLES_MAX).map((k) => [k.ts, k.o, k.h, k.l, k.c]);
+        try {
+          context.assets[a] = c.length ? marketContextFromCandles(a, c, o.cfg) : null;
+        } catch {
+          context.assets[a] = null;
+        }
       } catch {
         nodes[a] = null;
       }
     }
+    try {
+      const q = await o.fetchers.nobitex(), btc = nodes.BTCUSDT?.close ?? 0;
+      if (q.ok) {
+        const u = tomanUnitCheck(q.btcIrt, q.usdtIrt, btc);
+        context.nobitex = { usdtIrt: q.usdtIrt, btcIrt: u.ok ? q.btcIrt : null, premiumPct: u.ok ? premiumPct(q.btcIrt, btc, q.usdtIrt) : null, unitOk: u.ok, at: q.at };
+      }
+    } catch {
+    }
+    const kw = o.cfg.veto_detail?.news_impact_keywords ?? [];
+    context.news = o.news.filter((n) => n.ts > o.now && n.ts - o.now <= 14 * 864e5 && n.impact.toLowerCase() === "high" && kw.some((k) => n.title.toLowerCase().includes(k.toLowerCase()))).slice(0, 5).map((n) => ({ ts: n.ts, title: n.title.slice(0, 120), confirmed: n.confirmed !== false }));
   }
   const finishedAt = clock(), jobElapsedMs = o.gh?.jobStartedMs ? finishedAt - o.gh.jobStartedMs : null;
-  const payload = { v: 1, events, nodes, candles, run: {
+  const payload = { v: 1, events, nodes, candles, ...context ? { context } : {}, run: {
     runId: run.runId,
     ghRunId: o.gh?.runId ?? null,
     ghRunAttempt: o.gh?.runAttempt ? Number(o.gh.runAttempt) : null,

@@ -20,7 +20,13 @@ export interface IngestEvent { key: string; asOf: number; status: string; messag
 /** A43: last ≤ CANDLES_MAX closed 15m candles per asset for the mini-app chart: [openTsMs, o, h, l, c] (market data only). */
 export type CandleRow = [number, number, number, number, number];
 export const CANDLES_MAX = 288;
-export interface IngestPayload { v: 1; run: IngestRun; events: IngestEvent[]; nodes?: Record<string, NodesSnapshot | null>; candles?: Record<string, CandleRow[]> }
+/** A45: display-only market context for the mini-app dashboard (trend, ADX, volatility regime, Nobitex rate/premium, upcoming news). */
+export interface IngestContext {
+  assets: Record<string, Record<string, unknown> | null>;
+  nobitex: { usdtIrt: number; btcIrt: number | null; premiumPct: number | null; unitOk: boolean; at: number } | null;
+  news: { ts: number; title: string; confirmed: boolean }[];
+}
+export interface IngestPayload { v: 1; run: IngestRun; events: IngestEvent[]; nodes?: Record<string, NodesSnapshot | null>; candles?: Record<string, CandleRow[]>; context?: IngestContext }
 
 /** Keys that would mean user data leaked into the runner side. */
 const USER_KEY = /^(chat|chat_?id|user|user_?id|uid|users|subscriber|subscribers|settings|token|bot_?token|owner|owner_?chat_?id|from|username|first_name|phone)$/i;
@@ -46,6 +52,13 @@ export function validatePayload(p: any): string | null {
   if (p.candles !== undefined) {
     if (!p.candles || typeof p.candles !== 'object' || Array.isArray(p.candles)) return 'candles';
     for (const rows of Object.values(p.candles)) if (!Array.isArray(rows) || rows.length > CANDLES_MAX || rows.some((k: any) => !Array.isArray(k) || k.length !== 5 || !k.every(isNum))) return 'candles';
+  }
+  if (p.context !== undefined) {
+    const c = p.context;
+    if (!c || typeof c !== 'object' || !c.assets || typeof c.assets !== 'object' || !Array.isArray(c.news) || c.news.length > 10) return 'context';
+    if (c.news.some((n: any) => !isNum(n?.ts) || typeof n?.title !== 'string' || n.title.length > 120)) return 'context';
+    if (c.nobitex !== null && (typeof c.nobitex !== 'object' || !isNum(c.nobitex.usdtIrt))) return 'context';
+    if (JSON.stringify(c).length > 20_000) return 'context';
   }
   if (userDataHits(p).length) return 'user_data';
   return null;

@@ -291,7 +291,7 @@ describe('A34 bundled runner, run duration, Actions minutes', () => {
     const txt = readFileSync(path.join(ROOT, '.github/workflows/alerts.yml'), 'utf8');
     expect(txt).not.toMatch(/schedule:|TELEGRAM|OWNER_CHAT|GH_DISPATCH/); expect(txt).toContain('node dist/alerts-gha.mjs');
     const wr = readFileSync(path.join(ROOT, 'worker/wrangler.toml'), 'utf8');
-    expect(wr).toContain('crons = ["*/30 * * * *"]'); expect(wr).toContain('"<D1_DATABASE_ID>"');
+    expect(wr).toContain('crons = ["*/15 * * * *"]'); expect(wr).toContain('"<D1_DATABASE_ID>"');
     expect(wr).not.toMatch(/token\s*=|secret\s*=|[0-9a-f]{32}/i);
   });
   it('worker bundles for a neutral (non-Node) platform — no node: builtins', async () => {

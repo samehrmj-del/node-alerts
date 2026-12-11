@@ -13,7 +13,9 @@ import { PRIVACY_FA, POLICY_VERSION, ACCEPT_BUTTON, ACCEPT_CALLBACK, startText }
 import { TokenBuckets } from '../alert/ratelimit.js';
 import { parseSwitch, setSwitch, getSwitch, parseQuiet, settingsText, SWITCHES, SETTING_LABEL, type Switch } from '../alert/settings.js';
 
-export type Buttons = { text: string; callback_data: string }[][];
+export type Buttons = ({ text: string; callback_data: string } | { text: string; web_app: { url: string } })[][];
+/** A45: inline «open the mini app» button (web_app buttons work in private chats only, which is all this bot answers) */
+export const appButton = (url?: string): Buttons => /^https:\/\/[^\s]+$/.test(url ?? '') ? [[{ text: '🗺 باز کردن مینی‌اپ', web_app: { url: url! } }]] : [];
 export interface BotDeps {
   db: AppStore; now: () => number; ownerUserId: string; nodes?: NodesProvider;
   /** A42: bot username (without @) for invite links; absent ⇒ a placeholder is shown */
@@ -22,6 +24,8 @@ export interface BotDeps {
   sendDirect: (chatId: string, text: string) => Promise<void> | void;
   /** A28: max accepted non-owner users (env BETA_CAP, default 20) */
   betaCap?: number;
+  /** A45: mini-app URL (https://…/app/) for /app and the menu's web_app button */
+  appUrl?: string;
   /** A28: per-user command rate limit (default 20 per minute); one «slow down» reply per minute, then silent */
   cmdLimiter?: TokenBuckets;
 }
@@ -32,14 +36,16 @@ export const privacyPlain = () => PRIVACY_FA.replace(/^# /m, '🔒 ').replace(/\
 export const ADMIN_HELP = ['فرمان‌های مدیر (آمار کلی؛ بدون دسترسی به ژورنال یا تنظیمات کاربران):',
   '/invite — ساخت کد دعوت یک‌بارمصرف (لینک: t.me/<bot>?start=کد)', '/invite شناسه‌عددی — افزودن کاربر به فهرست مجاز',
   '/revoke کد|شناسه — باطل‌کردن کد یا حذف از فهرست مجاز', '/invites — فهرست دعوت‌ها', '/health — آمار کلی ۲۴ ساعت اخیر',
-  '/halt — توقف سراسری ارسال هشدار به کاربران (محاسبه و لاگ ادامه دارد) | /resume — ادامه'].join('\n');
-const USER_HELP = [HELP, '/settings — تنظیمات هشدار (روشن/خاموش)', '/on نام | /off نام | /quiet 23:00-07:00 | /quiet off',
+  '/halt — توقف سراسری ارسال هشدار به کاربران (محاسبه و لاگ ادامه دارد) | /resume — ادامه',
+  '/broadcast متن (یا /admin broadcast متن) — پیام به همه کاربران فعالِ پذیرفته (در dry_run فقط به خودت)', '/admin pause = /halt'].join('\n');
+const USER_HELP = [HELP, '/app — باز کردن مینی‌اپ (نمودار، گره‌ها، هشدارها)', '/settings — تنظیمات هشدار (روشن/خاموش)', '/on نام | /off نام | /quiet 23:00-07:00 | /quiet off',
   '/privacy — حریم خصوصی', '/stop — توقف هشدارها (داده‌ها می‌ماند)', '/delete — حذف کامل همه داده‌های تو', '/contact پیام — پیام به مدیر ربات'].join('\n');
 /** A42: main menu under /start and /help (each button runs the same command as typing it) */
 export const MENU_BUTTONS: Buttons = [
   [{ text: '⚙️ تنظیمات هشدار', callback_data: 'm:settings' }, { text: '📍 گره‌های نزدیک', callback_data: 'm:nodes' }],
   [{ text: '❓ راهنما', callback_data: 'm:help' }, { text: '🔒 حریم خصوصی', callback_data: 'm:privacy' }]];
 const MENU_CMDS = new Set(['settings', 'nodes', 'help', 'privacy']);
+const menu = (appUrl?: string): Buttons => [...appButton(appUrl), ...MENU_BUTTONS];
 const settingsButtons = (s: Parameters<typeof getSwitch>[0]): Buttons => {
   const rows: Buttons = [], all = SWITCHES as readonly Switch[];
   for (let i = 0; i < all.length; i += 2) rows.push(all.slice(i, i + 2).map((k) => ({ text: `${getSwitch(s, k) ? '✅' : '⬜️'} ${SETTING_LABEL[k]}`, callback_data: `tog:${k}` })));
@@ -83,10 +89,11 @@ export async function handleBotUpdate(role: Role, uid: string, u: TgUpdate, d: B
       if (!(await accepted())) return reply(startText({ accepted: false, active: false }), [[{ text: ACCEPT_BUTTON, callback_data: ACCEPT_CALLBACK }]]);
       const wasActive = s.status === 'active';
       if (!wasActive) await d.db.setStatus(uid, 'active', now);
-      return reply(startText({ accepted: true, active: wasActive }), MENU_BUTTONS);
+      return reply(startText({ accepted: true, active: wasActive }), menu(d.appUrl));
     }
     case '/privacy': return reply(privacyPlain());
-    case '/help': return reply(role === 'admin' ? `${USER_HELP}\n\n${ADMIN_HELP}` : USER_HELP, (await accepted()) ? MENU_BUTTONS : undefined);
+    case '/app': { const b = appButton(d.appUrl); return reply(b.length ? '🗺 مینی‌اپ: نمودار ۱۵ دقیقه، گره‌ها، داشبورد بازار، هشدارها و تنظیمات.' : 'مینی‌اپ هنوز پیکربندی نشده.', b.length ? b : undefined); }
+    case '/help': return reply(role === 'admin' ? `${USER_HELP}\n\n${ADMIN_HELP}` : USER_HELP, (await accepted()) ? menu(d.appUrl) : undefined);
     case '/settings': { const s = await sub(); if (!s || !(await accepted())) return reply('اول /start و دکمه پذیرش.'); return reply(settingsText(s.settings), settingsButtons(s.settings)); }
     case '/on': case '/off': {
       const s = await sub(); if (!s || !(await accepted())) return reply('اول /start و دکمه پذیرش.');
@@ -113,6 +120,17 @@ export async function handleBotUpdate(role: Role, uid: string, u: TgUpdate, d: B
       const msg = rest.join(' ').trim(); if (!msg) return reply('بعد از /contact پیامت را بنویس.');
       if (uid !== d.ownerUserId) await d.db.enqueue({ alertKey: `contact:${uid}:${u.update_id}`, userId: d.ownerUserId, kind: 'contact', text: `📩 پیام کاربر ${uid}:\n${msg.slice(0, 1500)}`, eventAt: now, now });
       return reply('پیامت برای مدیر ربات فرستاده شد.');
+    }
+    case '/admin': case '/broadcast': {
+      if (role !== 'admin') return reply('فرمان ناشناخته. /help را ببین.');
+      const sub0 = cmd === '/admin' ? (rest[0] ?? '').toLowerCase() : 'broadcast', args = cmd === '/admin' ? rest.slice(1) : rest;
+      if (sub0 === 'pause') return reply(await adminCommand('/halt', [], d, now));
+      if (sub0 === 'resume') return reply(await adminCommand('/resume', [], d, now));
+      if (sub0 !== 'broadcast') return reply('/admin broadcast متن | /admin pause | /admin resume');
+      const msg = args.join(' ').trim(); if (!msg) return reply('بعد از /broadcast متن پیام را بنویس.');
+      const subs = (await d.db.activeSubscribers()).filter((x) => x.acceptedAt && x.policyVersion === POLICY_VERSION);
+      let n = 0; for (const x of subs) if (await d.db.enqueue({ alertKey: `broadcast:${u.update_id}:${x.userId}`, userId: x.userId, kind: 'notice', text: `📢 ${msg.slice(0, 3500)}`, eventAt: now, now })) n++;
+      return reply(`📢 پیام برای ${n} کاربر فعال در صف ارسال قرار گرفت.`);
     }
     case '/invite': case '/revoke': case '/invites': case '/health': case '/halt': case '/resume':
       if (role !== 'admin') return reply('فرمان ناشناخته. /help را ببین.');

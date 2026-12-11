@@ -49,6 +49,11 @@
   .meter .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 3px; }
   .meter .bar i { display: block; height: 100%; background: var(--acc); }
   .inside { outline: 2px solid var(--warn); }
+  .dash { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .dash div { background: var(--bg); border-radius: 10px; padding: 7px 6px; font-size: 11.5px; color: var(--mut); text-align: center; }
+  .dash b { display: block; color: var(--tx); font-size: 13px; margin-top: 2px; }
+  .up { color: var(--up) !important; } .dn { color: var(--down) !important; } .mx { color: var(--warn) !important; }
+  .nw { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; } .nw:last-child { border-bottom: 0; }
   .poc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
   .poc div { background: var(--bg); border-radius: 10px; padding: 8px 4px; font-size: 12px; color: var(--mut); } .poc b { display: block; color: var(--tx); font-size: 13.5px; }
   .al { background: var(--bg2); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
@@ -88,6 +93,7 @@
 <header>
   <div class="hrow">
     <div class="seg" id="assets"><button data-a="BTCUSDT" class="on">بیت‌کوین</button><button data-a="PAXGUSDT">طلا (PAXG)</button></div>
+    <button class="icon-btn" id="unit" aria-label="واحد" style="width:auto;padding:0 10px;font-size:13px">$</button>
     <button class="icon-btn" id="refresh" aria-label="به‌روزرسانی">↻</button>
   </div>
   <div class="sub"><span id="gen">در حال بارگیری…</span><span id="fresh"></span></div>
@@ -106,6 +112,8 @@
       <div id="chart"></div>
       <div class="legend"><span><i style="background:var(--acc)"></i>گره (قوی‌تر = پررنگ‌تر)</span><span><i style="background:#f0b429"></i>POC</span><span><i style="background:#a371f7"></i>VAH / VAL</span><span>▲▼ هشدارها</span></div>
     </div>
+    <div class="card" id="dash"><h2>وضعیت بازار</h2><div class="dash" id="dashGrid"><div class="skel"></div></div><div class="meta" id="dashNote" style="margin-top:6px"></div></div>
+    <div class="card" id="newsCard" style="display:none"><h2>📅 خبرهای پراثر پیش رو</h2><div id="news"></div></div>
   </section>
 
   <section class="view" id="v-nodes">
@@ -162,7 +170,7 @@ const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.a
 const css = (v, d) => (getComputedStyle(document.documentElement).getPropertyValue(v) || '').trim() || d;
 if (TG) { try { TG.ready(); TG.expand(); TG.setHeaderColor && TG.setHeaderColor('bg_color'); } catch (e) {} }
 
-let D = null, asset = 'BTCUSDT', view = 'chart', range = 0, showAll = false, focus = null, alFilter = 'cur';
+let unit = 'usd', D = null, asset = 'BTCUSDT', view = 'chart', range = 0, showAll = false, focus = null, alFilter = 'cur';
 let chart = null, series = null, lines = [];
 
 // ── navigation ────────────────────────────────────────────────────
@@ -182,6 +190,12 @@ $('allNodes').onclick = () => { showAll = !showAll; haptic(); $('allNodes').clas
 document.querySelectorAll('#alFilter .chip').forEach((b) => b.onclick = () => { alFilter = b.dataset.f; haptic();
   document.querySelectorAll('#alFilter .chip').forEach((x) => x.classList.toggle('on', x === b)); renderAlerts(); });
 $('refresh').onclick = () => loadMarket(true);
+const RATE = () => (D && D.nobitex && D.nobitex.usdtIrt > 0 ? D.nobitex.usdtIrt : null);
+const FX = () => (unit === 'irt' && RATE() ? RATE() : 1);
+const UNIT = () => (unit === 'irt' && RATE() ? 'تومان' : '$');
+const dec = () => (unit === 'irt' && RATE() ? 0 : DEC[asset] ?? 2);
+$('unit').onclick = () => { if (!RATE()) { toast('نرخ تتر نوبیتکس فعلاً در دسترس نیست'); return; } unit = unit === 'usd' ? 'irt' : 'usd'; haptic();
+  $('unit').textContent = unit === 'usd' ? '$' : 'تومان'; render(); toast(unit === 'usd' ? 'نمایش دلاری' : 'نمایش تومانی (× نرخ تتر نوبیتکس)'); };
 
 // ── chart ─────────────────────────────────────────────────────────
 function ensureChart() {
@@ -211,12 +225,13 @@ function drawLines() {
     const s = z.strength, on = focus && focus.low === z.low && focus.high === z.high;
     const col = on ? '#e3a008' : s >= 75 ? 'rgba(74,163,255,0.95)' : s >= 60 ? 'rgba(74,163,255,0.65)' : 'rgba(139,152,165,0.55)';
     const w = on ? 3 : s >= 60 ? 2 : 1, mid = (z.low + z.high) / 2;
-    lines.push(series.createPriceLine({ price: z.high, color: col, lineWidth: w, lineStyle: 0, axisLabelVisible: false, title: '' }));
-    lines.push(series.createPriceLine({ price: z.low, color: col, lineWidth: w, lineStyle: 0, axisLabelVisible: false, title: '' }));
-    if (on) lines.push(series.createPriceLine({ price: mid, color: col, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'گره ' + fa(s) }));
+    const f = FX();
+    lines.push(series.createPriceLine({ price: z.high * f, color: col, lineWidth: w, lineStyle: 0, axisLabelVisible: false, title: '' }));
+    lines.push(series.createPriceLine({ price: z.low * f, color: col, lineWidth: w, lineStyle: 0, axisLabelVisible: false, title: '' }));
+    if (on) lines.push(series.createPriceLine({ price: mid * f, color: col, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'گره ' + fa(s) }));
   }
   if (A.profile) for (const [n, p, c] of [['POC', A.profile.poc, '#f0b429'], ['VAH', A.profile.vah, '#a371f7'], ['VAL', A.profile.val, '#a371f7']])
-    lines.push(series.createPriceLine({ price: p, color: c, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: n }));
+    lines.push(series.createPriceLine({ price: p * FX(), color: c, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: n }));
 }
 function applyRange() {
   const A = cur(); if (!chart || !A || !A.candles.length) return;
@@ -227,10 +242,10 @@ function applyRange() {
 function drawChart() {
   const A = cur(); ensureChart();
   if (!A || !A.candles.length) { series.setData([]); return; }
-  const dec = DEC[asset] ?? 2;
-  chart.applyOptions({ localization: { timeFormatter: (t) => teh(t * 1000), priceFormatter: (p) => p.toFixed(dec) } });
-  series.applyOptions({ priceFormat: { type: 'price', precision: dec, minMove: dec ? 0.1 : 1 } });
-  series.setData(A.candles.map((k) => ({ time: k[0], open: k[1], high: k[2], low: k[3], close: k[4] })));
+  const dc = dec(), f = FX();
+  chart.applyOptions({ localization: { timeFormatter: (t) => teh(t * 1000), priceFormatter: (p) => dc ? p.toFixed(dc) : Math.round(p).toLocaleString('en-US') } });
+  series.applyOptions({ priceFormat: { type: 'price', precision: dc, minMove: dc ? 0.1 : 1 } });
+  series.setData(A.candles.map((k) => ({ time: k[0], open: k[1] * f, high: k[2] * f, low: k[3] * f, close: k[4] * f })));
   const t0 = A.candles[0][0], tN = A.candles[A.candles.length - 1][0];
   series.setMarkers(D.alerts.filter((x) => x.asset === asset && x.asOf / 1000 - 900 >= t0 && x.asOf / 1000 - 900 <= tN).map((x) => ({ time: x.asOf / 1000 - 900,
     position: x.dir < 0 ? 'aboveBar' : 'belowBar', color: x.type === 'node_breakout' ? '#f0b429' : '#4aa3ff', shape: x.dir < 0 ? 'arrowDown' : x.dir > 0 ? 'arrowUp' : 'circle' })).sort((a, b) => a.time - b.time));
@@ -238,28 +253,28 @@ function drawChart() {
 }
 
 // ── panels ────────────────────────────────────────────────────────
-function distTxt(A, z, above) { const d = above ? z.low - A.close : A.close - z.high; return fa(d / A.close * 100, 2) + '٪ (' + fa(d, DEC[asset]) + ' $)'; }
+function distTxt(A, z, above) { const d = above ? z.low - A.close : A.close - z.high; return fa(d / A.close * 100, 2) + '٪ (' + fa(d * FX(), dec()) + ' ' + UNIT() + ')'; }
 function renderSummary() {
-  const A = cur(), dec = DEC[asset] ?? 2;
+  const A = cur(), dc = dec(), f = FX();
   $('pname').textContent = NAME[asset] + ' — آخرین بسته‌شدن ۱۵ دقیقه';
   if (!A || A.close == null) { $('pclose').textContent = '—'; $('ptime').textContent = ''; $('nup').textContent = $('ndn').textContent = '—'; return; }
-  $('pclose').textContent = fa(A.close, dec) + ' $';
+  $('pclose').textContent = fa(A.close * f, dc) + ' ' + UNIT();
   $('ptime').textContent = A.asOf ? 'کندل ' + tehHm(A.asOf - 900000) + '–' + tehHm(A.asOf) : '';
   const { up, dn, ins } = nearest(A);
-  $('nup').innerHTML = up[0] ? rng(up[0].low, up[0].high, dec) + '<br><small>+' + distTxt(A, up[0], true) + '</small>' : '—';
-  $('ndn').innerHTML = dn[0] ? rng(dn[0].low, dn[0].high, dec) + '<br><small>−' + distTxt(A, dn[0], false) + '</small>' : '—';
-  $('pins').textContent = ins.length ? '📍 قیمت داخل گره ' + fa(ins[0].low, dec) + ' تا ' + fa(ins[0].high, dec) + ' (قدرت ' + fa(ins[0].strength) + ')' : '';
+  $('nup').innerHTML = up[0] ? rng(up[0].low * f, up[0].high * f, dc) + '<br><small>+' + distTxt(A, up[0], true) + '</small>' : '—';
+  $('ndn').innerHTML = dn[0] ? rng(dn[0].low * f, dn[0].high * f, dc) + '<br><small>−' + distTxt(A, dn[0], false) + '</small>' : '—';
+  $('pins').textContent = ins.length ? '📍 قیمت داخل گره ' + fa(ins[0].low * f, dc) + ' تا ' + fa(ins[0].high * f, dc) + ' (قدرت ' + fa(ins[0].strength) + ')' : '';
 }
 function nodeBtn(A, z, kind) {
-  const dec = DEC[asset] ?? 2, s = Math.round(z.strength);
+  const dc = dec(), f = FX(), s = Math.round(z.strength);
   const sub = kind === 'in' ? 'قیمت داخل این گره است' : (kind === 'up' ? 'بالاتر ' : 'پایین‌تر ') + distTxt(A, z, kind === 'up');
   const p = z.parts || {};
-  return '<button class="node' + (kind === 'in' ? ' inside' : '') + '" data-lo="' + z.low + '" data-hi="' + z.high + '"><div class="rng"><b>' + rng(z.low, z.high, dec) + ' $</b><span>' + sub +
+  return '<button class="node' + (kind === 'in' ? ' inside' : '') + '" data-lo="' + z.low + '" data-hi="' + z.high + '"><div class="rng"><b>' + rng(z.low * f, z.high * f, dc) + ' ' + UNIT() + '</b><span>' + sub +
     ' · حجم ' + fa(p.volume) + ' · لمس ' + fa(p.touches) + ' · 1h ' + fa(p.origin_1h) + ' · تازگی ' + fa(p.fresh) + '</span></div><div class="meter">قدرت ' + fa(s) + '<div class="bar"><i style="width:' + s + '%"></i></div></div></button>';
 }
 function renderNodes() {
-  const A = cur(), dec = DEC[asset] ?? 2;
-  $('poc').innerHTML = A && A.profile ? [['VAH', A.profile.vah], ['POC', A.profile.poc], ['VAL', A.profile.val]].map(([k, v]) => '<div>' + k + '<b class="num">' + fa(v, dec) + '</b></div>').join('') : '<div>—</div><div>—</div><div>—</div>';
+  const A = cur(), dc = dec(), f = FX();
+  $('poc').innerHTML = A && A.profile ? [['VAH', A.profile.vah], ['POC', A.profile.poc], ['VAL', A.profile.val]].map(([k, v]) => '<div>' + k + '<b class="num">' + fa(v * f, dc) + '</b></div>').join('') : '<div>—</div><div>—</div><div>—</div>';
   if (!A || !A.nodes.length) { $('nodeList').innerHTML = '<div class="empty">هنوز گره‌ای محاسبه نشده.</div>'; return; }
   const { up, dn, ins } = nearest(A);
   $('nodeList').innerHTML = (ins.length ? '<div class="sec-t">قیمت داخل گره</div>' + ins.map((z) => nodeBtn(A, z, 'in')).join('') : '') +
@@ -278,7 +293,27 @@ function renderAlerts() {
       (rest ? '<details><summary>متن کامل</summary><pre>' + esc(rest) + '</pre></details>' : '') + '</div>'; }).join('')
     : '<div class="empty">🔕 هشداری در ۷ روز اخیر ثبت نشده.<br><span class="meta">هشدار وقتی ساخته می‌شود که قیمت به گره قوی برسد، آن را بشکند یا برگردد.</span></div>';
 }
-function render() { renderSummary(); drawChart(); renderNodes(); renderAlerts(); }
+const TR = { up: ['صعودی', 'up'], down: ['نزولی', 'dn'], mixed: ['نامشخص', 'mx'] };
+function renderDash() {
+  const A = cur(), c = A && A.ctx, nb = D && D.nobitex, cell = (k, v, cls) => '<div>' + k + '<b class="' + (cls || '') + '">' + v + '</b></div>';
+  if (!c) { $('dashGrid').innerHTML = '<div style="grid-column:1/-1">داده وضعیت بازار بعد از اجرای بعدی می‌رسد.</div>'; $('dashNote').textContent = ''; }
+  else {
+    const t1 = TR[c.trend1h] || ['—', ''], t4 = TR[c.trend4h] || ['—', ''];
+    const adx = c.adx1h == null ? '—' : fa(c.adx1h, 0) + (c.adx1h < 18 ? ' رنج' : c.adx1h >= 25 ? ' روندی' : ' ضعیف');
+    const vol = c.atrRatio == null ? '—' : c.atrRatio > 1.5 ? 'پرنوسان' : c.atrRatio < 0.8 ? 'آرام' : 'عادی';
+    const ch = c.change24hPct == null ? '—' : (c.change24hPct > 0 ? '+' : '') + fa(c.change24hPct, 2) + '٪';
+    $('dashGrid').innerHTML = cell('روند ۱ ساعته', t1[0], t1[1]) + cell('روند ۴ ساعته', t4[0], t4[1]) + cell('ADX ۱ ساعته', adx) +
+      cell('نوسان (ATR)', vol + (c.atrRatio == null ? '' : ' ×' + fa(c.atrRatio, 2))) + cell('RSI ۱۵ دقیقه', c.rsi15 == null ? '—' : fa(c.rsi15, 0)) +
+      cell('تغییر ۲۴ ساعت', ch, c.change24hPct > 0 ? 'up' : c.change24hPct < 0 ? 'dn' : '');
+    $('dashNote').textContent = 'روند: EMA50 و EMA200 روی آخرین کندل بسته‌شده. فقط توصیف وضعیت است.';
+  }
+  if (nb && nb.usdtIrt) $('dashNote').textContent += ' · تتر نوبیتکس ' + fa(nb.usdtIrt) + ' تومان' + (asset === 'BTCUSDT' && nb.premiumPct != null ? ' · اختلاف قیمت BTC نوبیتکس با جهانی ' + (nb.premiumPct > 0 ? '+' : '') + fa(nb.premiumPct, 2) + '٪' : '');
+  const ns = (D && D.news) || [];
+  $('newsCard').style.display = ns.length ? '' : 'none';
+  $('news').innerHTML = ns.map((n) => { const h = (n.ts - Date.now()) / 3600000, left = h < 1 ? fa(Math.max(0, Math.round(h * 60))) + ' دقیقه دیگر' : h < 48 ? fa(Math.round(h)) + ' ساعت دیگر' : fa(Math.round(h / 24)) + ' روز دیگر';
+    return '<div class="nw"><span>' + esc(n.title) + (n.confirmed ? '' : ' (تأییدنشده)') + '</span><span class="meta">' + teh(n.ts) + ' · ' + left + '</span></div>'; }).join('');
+}
+function render() { renderSummary(); renderDash(); drawChart(); renderNodes(); renderAlerts(); }
 
 // ── data ──────────────────────────────────────────────────────────
 function marketMsg(t) { $('gen').textContent = t; $('nodeList').innerHTML = $('alerts').innerHTML = '<div class="empty">' + esc(t) + '</div>'; }

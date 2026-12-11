@@ -4,7 +4,7 @@
 مالک خودش انجام می‌دهد. توکن‌ها و رازها فقط در Cloudflare secrets و GitHub Actions secrets — هرگز در مخزن، چت یا فایل.
 
 ```
-Cloudflare cron (*/30, :00/:30 UTC) ──POST workflow_dispatch──▶ GitHub Actions (مخزن خصوصی، آمریکا)
+Cloudflare cron (*/15 از A45؛ قبلاً */30) ──POST workflow_dispatch──▶ GitHub Actions (مخزن خصوصی، آمریکا)
         │                                                          │ Binance (data-api.binance.vision) + Nobitex: داده عمومی
         │                                                          │ موتور گره/ناحیه → فقط رویداد بازار (بدون هیچ داده کاربر)
         │◀──────── POST /ingest (HMAC-SHA256 بدنه+زمان، ±۵ دقیقه، idempotent) ─┘

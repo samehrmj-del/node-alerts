@@ -18,6 +18,8 @@ export interface FanoutOpts {
   /** message for an event without a stored message (e.g. owner-cap suppressed) — must not fetch anything (no Toman line) */
   format: (ev: AlertEvent) => string;
   excludeUserIds?: string[];
+  /** A45: inline keyboard under every alert (the mini-app web_app button) */
+  buttons?: unknown;
   /** A27: stale-data guard tripped ⇒ nothing is fanned out (events stay un-done; they age out after max_alert_age_min) */
   stale?: boolean;
 }
@@ -53,7 +55,7 @@ export async function fanout(o: FanoutOpts): Promise<FanoutSummary> {
         if ((await o.db.alertsQueuedSince(s.userId, dayStart)) >= o.dailyCap) { S.filtered.daily_cap++; continue; }
         const text = s.settings.toman ? full : plain;
         if (bannedHits(text).length || !text.endsWith(DISCLAIMER)) { S.filtered.banned_text++; continue; }
-        if (await o.db.enqueue({ alertKey: ev.key, userId: s.userId, text, eventAt: ev.asOf, now: o.now })) { n++; S.queued++; }
+        if (await o.db.enqueue({ alertKey: ev.key, userId: s.userId, text, eventAt: ev.asOf, now: o.now, ...(o.buttons ? { buttons: o.buttons } : {}) })) { n++; S.queued++; }
       }
       await o.db.markFanout(ev.key, o.now, n);
     }
