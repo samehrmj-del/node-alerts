@@ -2,6 +2,12 @@
  *  A14: `buildMetrics` / `buildRangeReport` — test-run metrics for any period (the 2-day temporary run, or a day). */
 import { existsSync, readFileSync } from 'node:fs';
 import { files, readJsonl } from './alerts-runner.js';
+import { v02Split, type ReleaseMark } from './release-marks.js';
+/** A18: latency median/worst are reported only from this many delivered alerts; below it «نمونه کافی نیست» (n). */
+export const MIN_LATENCY_N = 30;
+const latencyText = (lat: number[], full = false) => lat.length < MIN_LATENCY_N ? `نمونه کافی نیست (n=${lat.length}، حداقل ${MIN_LATENCY_N})`
+  : full ? `n=${lat.length}: کمینه ${sec(Math.min(...lat))}، میانه ${sec(median(lat)!)}، p95 ${sec(pct(lat, 0.95))}، بدترین ${sec(Math.max(...lat))}`
+  : `n=${lat.length}: میانه ${sec(median(lat)!)}، بدترین ${sec(Math.max(...lat))}`;
 const TEH = 3.5 * 3_600_000;
 export const tehranDayRange = (day: string) => { const [y, m, d] = day.split('-').map(Number); const s = Date.UTC(y, m - 1, d) - TEH; return [s, s + 86_400_000] as const; };
 export const tehranDay = (ts: number) => { const d = new Date(ts + TEH), p = (n: number) => String(n).padStart(2, '0'); return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`; };
@@ -10,7 +16,7 @@ const pct = (a: number[], q: number) => { if (!a.length) return NaN; const s = [
 const sec = (ms: number) => !Number.isFinite(ms) ? '—' : Math.abs(ms) < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(1) + ' s';
 const mx = (a: number[]) => a.length ? Math.max(...a) : NaN;
 
-export function buildReport(dir: string, day: string, expectedEveryMin = 15): string {
+export function buildReport(dir: string, day: string, expectedEveryMin = 15, opt: { split?: ReleaseMark; intrabarEnv?: string } = {}): string {
   const F = files(dir), [s, e] = tehranDayRange(day), inDay = (t: number) => t >= s && t < e;
   const ev = readJsonl(F.alerts).filter((r) => (r.kind === 'event' || r.kind === 'event_retry') && inDay(r.sentAt ?? r.asOf));
   const allRuns = readJsonl(F.runs), errs = readJsonl(F.errors).filter((r) => inDay(r.at)), runs = allRuns.filter((r) => inDay(r.at));
@@ -31,13 +37,13 @@ export function buildReport(dir: string, day: string, expectedEveryMin = 15): st
     L.push(`| ${t} | ${a} | ${c('sent') + c('dry_run')} | ${c('suppressed_stale')} | ${c('suppressed_cap')} | ${c('suppressed_by_intrabar')} | ${c('send_failed') + c('blocked_banned_text')} |`); }
   if (!keys.length) L.push('| — | — | ۰ | ۰ | ۰ | ۰ | ۰ |');
   const lat = delivered.map((r) => r.latencyMs).filter((x) => Number.isFinite(x));
-  L.push('', `**تأخیر از بسته‌شدن کندل تا ارسال/نوشتن** (${lat.length} هشدار): کمینه ${sec(lat.length ? Math.min(...lat) : NaN)}، میانه ${sec(pct(lat, 0.5))}، p95 ${sec(pct(lat, 0.95))}، بیشینه ${sec(lat.length ? Math.max(...lat) : NaN)}.`, '');
+  L.push('', `**تأخیر از بسته‌شدن کندل تا ارسال/نوشتن**: ${latencyText(lat, true)}.`, '');
   L.push('## خطاها و قطعی منبع', '| نوع | منبع | تعداد | نمونه |', '|---|---|---|---|');
   const ek = [...new Set(errs.map((r) => `${r.kind}|${r.source ?? ''}`))];
   for (const k of ek) { const [kd, src] = k.split('|'), x = errs.filter((r) => r.kind === kd && (r.source ?? '') === src);
     L.push(`| ${kd} | ${src || '—'} | ${x.length} | ${String(x[0].error ?? x[0].asset ?? '').slice(0, 80).replace(/\|/g, '/')} |`); }
   if (!ek.length) L.push('| — | — | ۰ | — |');
-  L.push('', ...metricsMd(buildMetrics(dir, s, e)));
+  L.push('', ...metricsMd(buildMetrics(dir, s, e, { split: opt.split }), opt.intrabarEnv));
   L.push('', '## پیام‌های ارسالی', ...delivered.slice(-20).map((r) => `- ${tehHm(r.sentAt)} | ${r.asset} | ${r.type} | تأخیر ${sec(r.latencyMs)}`), '',
     'هشدار اطلاعاتی است، توصیه معامله نیست');
   return L.join('\n') + '\n';
@@ -54,11 +60,16 @@ export interface RunMetrics {
   duplicates: { emittedKeysGt1: number; extraEmissions: number; deliveredKeysGt1: number };
   failedSends: number; retriesDelivered: number;
   outages: { total: number; bySource: Record<string, number>; nobitexUnavailable: number; sourceGapErrors: number };
+  /** A17: before/after the exact alert-v0.2 tag instant, attributed by run start (runId; asOf for records without one). */
+  split: { mark: ReleaseMark; pre: SplitSide; post: SplitSide };
+  /** A18: intrabar mode logged on run_start (true/false; 'unlogged' for runs before the field existed). */
+  intrabarRuns: { on: number; off: number; unlogged: number };
 }
+export interface SplitSide { runs: number; events: number; delivered: number; latencyMs: number[] }
 const median = (a: number[]) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 /** Metrics over [from, to) (UTC ms). Runs/events/errors are attributed by run time (runId); candle coverage covers every 15m bar
  *  that opened at/after `from` and closed by min(to, last finished run). `now` marks a run without finish < lockStaleMin old as in progress. */
-export function buildMetrics(dir: string, from: number, to: number, opt: { assets?: string[]; now?: number; lockStaleMin?: number } = {}): RunMetrics {
+export function buildMetrics(dir: string, from: number, to: number, opt: { assets?: string[]; now?: number; lockStaleMin?: number; split?: ReleaseMark } = {}): RunMetrics {
   const F = files(dir), now = opt.now ?? Date.now(), stale = (opt.lockStaleMin ?? 10) * 60_000, inR = (t: number) => t >= from && t < to;
   const runs = readJsonl(F.runs), starts = runs.filter((r) => r.kind === 'run_start' && inR(r.at)), fins = runs.filter((r) => r.kind === 'run_finish');
   const finById = new Map(fins.map((r) => [r.runId, r]));
@@ -89,7 +100,13 @@ export function buildMetrics(dir: string, from: number, to: number, opt: { asset
   const em = cnt(ev.filter((r) => r.kind === 'event')), dl = cnt(delivered);
   const outs = errs.filter((r) => r.kind === 'source_outage'), bySource: Record<string, number> = {};
   for (const r of outs) { const k = `${r.source ?? '?'}${r.asset ? ':' + r.asset : ''}`; bySource[k] = (bySource[k] ?? 0) + 1; }
-  return { from, to,
+  const mark = opt.split ?? v02Split(), at = (r: any) => r.runId ?? r.asOf, side = (pre: boolean): SplitSide => {
+    const f = (r: any) => (at(r) < mark.utcMs) === pre, d = delivered.filter(f);
+    return { runs: starts.filter((r) => (r.at < mark.utcMs) === pre).length, events: ev.filter((r) => r.kind === 'event').filter(f).length,
+      delivered: d.length, latencyMs: d.map((r) => r.latencyMs).filter((x) => Number.isFinite(x)) };
+  };
+  const ib = { on: starts.filter((r) => r.intrabar === true).length, off: starts.filter((r) => r.intrabar === false).length, unlogged: starts.filter((r) => typeof r.intrabar !== 'boolean').length };
+  return { from, to, split: { mark, pre: side(true), post: side(false) }, intrabarRuns: ib,
     runs: { total: starts.length, finished: finIn.length, failed, inProgress, withErrors: finIn.filter((r) => r.errors > 0).length,
       skippedLocked: runs.filter((r) => r.kind === 'run_skipped_locked' && inR(r.at)).length },
     coverage,
@@ -100,23 +117,29 @@ export function buildMetrics(dir: string, from: number, to: number, opt: { asset
     outages: { total: outs.length, bySource, nobitexUnavailable: errs.filter((r) => r.kind === 'nobitex_unavailable').length, sourceGapErrors: errs.filter((r) => r.kind === 'source_gap').length } };
 }
 const fmtTeh = (ts: number) => `${tehranDay(ts)} ${tehHm(ts)}`;
-export function metricsMd(m: RunMetrics): string[] {
+const isoS = (ms: number) => new Date(ms).toISOString().replace('.000Z', 'Z');
+export function metricsMd(m: RunMetrics, intrabarEnv?: string): string[] {
   const L = ['## معیارهای اجرای آزمایشی', `بازه: ${fmtTeh(m.from)} تا ${fmtTeh(m.to)} تهران.`, '',
     '| معیار | مقدار |', '|---|---|',
     `| اجراها (کل / پایان موفق / ناموفق / در حال اجرا) | ${m.runs.total} / ${m.runs.finished} / ${m.runs.failed} / ${m.runs.inProgress} |`,
     `| اجراهای دارای خطا (ثبت‌شده در errors) / ردشده به‌خاطر قفل | ${m.runs.withErrors} / ${m.runs.skippedLocked} |`];
   for (const c of m.coverage) L.push(`| کندل ۱۵ دقیقه پردازش‌شده بدون شکاف — ${c.asset} | ${c.pct === null ? '—' : (c.pct * 100).toFixed(2) + '٪'} (${c.processed}/${c.expected})${c.missing.length ? '؛ جاافتاده: ' + c.missing.slice(0, 5).map((x) => `${fmtTeh(x.fromOpen)}${x.bars > 1 ? '→' + tehHm(x.toOpen) : ''} (${x.bars})`).join('، ') : ''}${c.sourceGaps ? `؛ شکاف منبع: ${c.sourceGaps}` : ''} |`);
-  L.push(`| تأخیر بسته‌شدن کندل → ارسال/نوشتن dry-run (n=${m.latency.n}) | میانه ${sec(m.latency.medianMs ?? NaN)}، بدترین ${sec(m.latency.worstMs ?? NaN)} |`,
+  L.push(`| تأخیر بسته‌شدن کندل → ارسال/نوشتن dry-run | ${m.latency.n < MIN_LATENCY_N ? `نمونه کافی نیست (n=${m.latency.n}، حداقل ${MIN_LATENCY_N})` : `n=${m.latency.n}: میانه ${sec(m.latency.medianMs ?? NaN)}، بدترین ${sec(m.latency.worstMs ?? NaN)}`} |`,
     `| هشدار تکراری (کلید رویداد بیش از یک بار) | ثبت: ${m.duplicates.emittedKeysGt1} کلید (${m.duplicates.extraEmissions} اضافه) / ارسال: ${m.duplicates.deliveredKeysGt1} |`,
     `| ارسال ناموفق | ${m.failedSends}${m.retriesDelivered ? ` (بعداً با تلاش دوباره رسید: ${m.retriesDelivered})` : ''} |`,
     `| قطعی منبع (source_outage) | ${m.outages.total}${m.outages.total ? ' — ' + Object.entries(m.outages.bySource).map(([k, v]) => `${k}: ${v}`).join('، ') : ''} |`,
-    `| نوبیتکس در دسترس نبود (فقط نمایش، هشدار را متوقف نمی‌کند) | ${m.outages.nobitexUnavailable} |`);
+    `| نوبیتکس در دسترس نبود (فقط نمایش، هشدار را متوقف نمی‌کند) | ${m.outages.nobitexUnavailable} |`,
+    `| حالت درون‌کندلی (ALERTS_INTRABAR) در اجراها | خاموش: ${m.intrabarRuns.off} / روشن: ${m.intrabarRuns.on} / ثبت‌نشده (پیش از v0.3؛ پیکربندی آن زمان: خاموش): ${m.intrabarRuns.unlogged}${intrabarEnv !== undefined ? ` — محیط گزارش: ALERTS_INTRABAR=${intrabarEnv}` : ''} |`);
+  const sp = m.split, row = (lbl: string, x: SplitSide) => `| ${lbl} | ${x.runs} | ${x.events} | ${x.delivered} | ${latencyText(x.latencyMs)} |`;
+  L.push('', `### تفکیک قبل/بعد از ${sp.mark.tag}`,
+    `مرز دقیق: ${isoS(sp.mark.utcMs)} (UTC) = ${fmtTeh(sp.mark.utcMs)} تهران — ${sp.mark.source === 'tagger_date' ? 'تاریخ tagger برچسب annotated' : 'تاریخ commit برچسب سبک'}؛ commit ${sp.mark.commit.slice(0, 7)}. انتساب با زمان شروع اجرا (runId).`, '',
+    '| بخش | اجراها | رویداد ثبت‌شده | ارسال/dry-run | تأخیر |', '|---|---|---|---|---|', row(`قبل از ${sp.mark.tag}`, sp.pre), row(`بعد از ${sp.mark.tag}`, sp.post));
   return L;
 }
 /** Period report (A14): `npm run alerts:report -- --range <from> <to>` or `--all`. from/to: YYYY-MM-DD (Tehran day start) or ISO time. */
-export function buildRangeReport(dir: string, from: number, to: number, opt: { now?: number } = {}): string {
+export function buildRangeReport(dir: string, from: number, to: number, opt: { now?: number; split?: ReleaseMark; intrabarEnv?: string } = {}): string {
   return [`# گزارش دوره ابزار هشدار — ${fmtTeh(from)} تا ${fmtTeh(to)} تهران`, '', `(UTC: ${new Date(from).toISOString()} تا ${new Date(to).toISOString()})`, '',
-    ...metricsMd(buildMetrics(dir, from, to, opt)), '', 'هشدار اطلاعاتی است، توصیه معامله نیست'].join('\n') + '\n';
+    ...metricsMd(buildMetrics(dir, from, to, opt), opt.intrabarEnv), '', 'هشدار اطلاعاتی است، توصیه معامله نیست'].join('\n') + '\n';
 }
 export function firstRunAt(dir: string): number | null { const r = readJsonl(files(dir).runs).find((x) => x.kind === 'run_start'); return r ? r.at : null; }
 export const parseWhen = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) ? tehranDayRange(s)[0] : Date.parse(s);

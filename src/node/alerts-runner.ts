@@ -62,6 +62,14 @@ function acquireLock(f: string, staleMin: number, now: number): boolean {
   }
 }
 
+/** A18: intrabar mode from env/argv — ALERTS_INTRABAR unset ⇒ '0' (off). '0' wins; on only with ALERTS_INTRABAR=1 or --intrabar. */
+export function intrabarFromEnv(env: Record<string, string | undefined>, argv: string[] = []): boolean {
+  const v = (env.ALERTS_INTRABAR ?? '0').trim();
+  if (v === '0') return false;
+  return v === '1' || argv.includes('--intrabar');
+}
+export const intrabarModeEnv = (env: Record<string, string | undefined>) => env.ALERTS_INTRABAR === undefined ? '0 (پیش‌فرض، تنظیم نشده)' : env.ALERTS_INTRABAR;
+
 export async function runAlerts(o: RunOpts): Promise<RunSummary> {
   const A = o.cfg.alerts, F = files(o.dir), clock = o.clock ?? Date.now, runId = clock(), t0 = runId;
   mkdirSync(o.dir, { recursive: true });
@@ -74,7 +82,7 @@ export async function runAlerts(o: RunOpts): Promise<RunSummary> {
     return { ...sum, status: 'skipped_locked' };
   }
   try {
-    appendFileSync(F.runs, JSON.stringify({ kind: 'run_start', runId, at: t0, now: o.now, lastClosedBarOpen: iso(lastClosed), startLagMs: t0 - (lastClosed + Q), tick: !!o.tick, mode: o.sender.mode }) + '\n');
+    appendFileSync(F.runs, JSON.stringify({ kind: 'run_start', runId, at: t0, now: o.now, lastClosedBarOpen: iso(lastClosed), startLagMs: t0 - (lastClosed + Q), tick: !!o.tick, mode: o.sender.mode, intrabar: !!A.intrabar?.enabled }) + '\n');
     const prior = readJsonl(F.alerts), keys = new Set(prior.filter((r) => r.kind === 'event').map((r) => r.key));
     const S: AlertsState = rd(F.state, { v: 1, assets: {}, liveSent: [], retry: [] } as AlertsState);
     const pending: { ev: AlertEvent; retry?: boolean }[] = [];

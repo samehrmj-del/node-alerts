@@ -3715,6 +3715,12 @@
    "time_et": "14:00",
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
+   "meeting": "January 26-27",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting January 26-27 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative until confirmed at the preceding meeting (Fed calendar note)",
    "utc": "2027-01-27T19:00Z"
   },
   {
@@ -3728,6 +3734,12 @@
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
    "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
+   "meeting": "January 26-27",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting January 26-27 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative + 14:30 ET press-conference time by practice since 2019, not on the official calendar page",
    "utc": "2027-01-27T19:30Z"
   },
   {
@@ -3812,6 +3824,12 @@
    "time_et": "14:00",
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
+   "meeting": "March 16-17",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting March 16-17 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative until confirmed at the preceding meeting (Fed calendar note)",
    "utc": "2027-03-17T18:00Z"
   },
   {
@@ -3825,6 +3843,12 @@
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
    "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
+   "meeting": "March 16-17",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting March 16-17 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative + 14:30 ET press-conference time by practice since 2019, not on the official calendar page",
    "utc": "2027-03-17T18:30Z"
   },
   {
@@ -3873,6 +3897,12 @@
    "time_et": "14:00",
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
+   "meeting": "April 27-28",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting April 27-28 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative until confirmed at the preceding meeting (Fed calendar note)",
    "utc": "2027-04-28T18:00Z"
   },
   {
@@ -3886,6 +3916,12 @@
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
    "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
+   "meeting": "April 27-28",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting April 27-28 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative + 14:30 ET press-conference time by practice since 2019, not on the official calendar page",
    "utc": "2027-04-28T18:30Z"
   },
   {
@@ -3946,6 +3982,12 @@
    "time_et": "14:00",
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
+   "meeting": "June 8-9",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting June 8-9 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative until confirmed at the preceding meeting (Fed calendar note)",
    "utc": "2027-06-09T18:00Z"
   },
   {
@@ -3959,6 +4001,12 @@
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
    "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
+   "meeting": "June 8-9",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting June 8-9 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative + 14:30 ET press-conference time by practice since 2019, not on the official calendar page",
    "utc": "2027-06-09T18:30Z"
   },
   {
@@ -4031,6 +4079,12 @@
    "time_et": "14:00",
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
+   "meeting": "July 27-28",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting July 27-28 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative until confirmed at the preceding meeting (Fed calendar note)",
    "utc": "2027-07-28T18:00Z"
   },
   {
@@ -4044,6 +4098,12 @@
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
    "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
+   "meeting": "July 27-28",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting July 27-28 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative + 14:30 ET press-conference time by practice since 2019, not on the official calendar page",
    "utc": "2027-07-28T18:30Z"
   },
   {
@@ -4128,6 +4188,12 @@
    "time_et": "14:00",
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
+   "meeting": "September 14-15",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting September 14-15 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative until confirmed at the preceding meeting (Fed calendar note)",
    "utc": "2027-09-15T18:00Z"
   },
   {
@@ -4141,6 +4207,12 @@
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
    "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
+   "meeting": "September 14-15",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting September 14-15 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative + 14:30 ET press-conference time by practice since 2019, not on the official calendar page",
    "utc": "2027-09-15T18:30Z"
   },
   {
@@ -4189,6 +4261,12 @@
    "time_et": "14:00",
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
+   "meeting": "October 26-27",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting October 26-27 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative until confirmed at the preceding meeting (Fed calendar note)",
    "utc": "2027-10-27T18:00Z"
   },
   {
@@ -4202,6 +4280,12 @@
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
    "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
+   "meeting": "October 26-27",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting October 26-27 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative + 14:30 ET press-conference time by practice since 2019, not on the official calendar page",
    "utc": "2027-10-27T18:30Z"
   },
   {
@@ -4250,6 +4334,12 @@
    "time_et": "14:00",
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
+   "meeting": "November 16-17",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting November 16-17 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative until confirmed at the preceding meeting (Fed calendar note)",
    "utc": "2027-11-17T19:00Z"
   },
   {
@@ -4263,6 +4353,12 @@
    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "retrieved_at": "2026-12-11T01:11:19Z",
    "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
+   "meeting": "November 16-17",
+   "decision_day": 2,
+   "note": "date_et = decision announcement day = day 2 of the two-day meeting November 16-17 2027 (verified against the official range; statement 14:00 ET)",
+   "confirmed": false,
+   "status": "تأییدنشده",
+   "unconfirmed_reason": "meeting date tentative + 14:30 ET press-conference time by practice since 2019, not on the official calendar page",
    "utc": "2027-11-17T19:30Z"
   },
   {

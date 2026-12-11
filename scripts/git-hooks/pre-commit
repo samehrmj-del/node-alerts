@@ -1,0 +1,6 @@
+#!/bin/sh
+# A20 pre-commit secret scan (regex, offline; gitleaks not installed). Enable once per clone:  npm run hooks:install
+# Blocks the commit if a staged file has a Telegram/GitHub/Cloudflare token, private key, generic secret, email address,
+# Iranian phone number (+98/0098/09…), or is an .env / log / database / journal export / alert log. Values are masked in output.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+npx --no-install tsx scripts/secrets-scan.ts --staged || { echo "pre-commit: secret scan failed — fix the findings above (or mark a documented non-secret example line with secrets-scan:allow)"; exit 1; }

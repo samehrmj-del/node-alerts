@@ -22,3 +22,20 @@ data/journal.sqlite*
 data/alerts/
 web/alerts-app/data.js
 web/alerts-app/data.json
+# A20 (2026-12-11): secrets / personal data never committed
+.env
+.env.*
+!.env.example
+!*.env.example
+logs/
+log/
+*.log
+data/alerts/*.jsonl
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+data/journal*
+**/journal-export*
+**/journal_export*

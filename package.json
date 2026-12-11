@@ -36,7 +36,9 @@
     "check:connectivity": "tsx scripts/check-connectivity.ts",
     "journal": "tsx scripts/journal-cli.ts",
     "alerts:api": "tsx scripts/alerts-api.ts",
-    "news:official": "python3 scripts/fetch-news-official.py 2027"
+    "news:official": "python3 scripts/fetch-news-official.py 2027",
+    "secrets:scan": "tsx scripts/secrets-scan.ts",
+    "hooks:install": "git config core.hooksPath scripts/git-hooks"
   },
   "keywords": [],
   "author": "",

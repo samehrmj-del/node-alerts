@@ -80,6 +80,35 @@ if official:
             elif e['time_et'] != f'{hh:02d}:{mm:02d}': raise SystemExit(f'time mismatch {kind} {o["date_et"]}: {e["time_et"]} vs official {hh:02d}:{mm:02d}')
             e['source_url'] = o['source_url']; e['retrieved_at'] = o['retrieved_at']
             if kind == 'FED_CHAIR': e['time_note'] = '14:30 ET by practice since 2019 (not stated on the official calendar page)'
+# A16: FOMC date = decision announcement day = day 2 of the two-day meeting (verified against the official meeting range);
+# a scheduled FOMC date or the 14:30 ET press-conference time that the official source does not confirm is marked
+# confirmed=False / status «تأییدنشده» (the Fed: "Each meeting date is tentative until confirmed at the meeting immediately
+# preceding it"; the press-conference time is not on the calendar page). Past events (date_et before the build day) are history.
+import re as _re
+MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+def meeting_days(y, meeting):
+    m = _re.fullmatch(r'([A-Za-z]+) (\d{1,2})-(?:([A-Za-z]+) )?(\d{1,2})', meeting)
+    if not m: raise SystemExit(f'unparsable FOMC meeting range {meeting!r}')
+    m1 = MONTHS.index(m.group(1)) + 1; m2 = MONTHS.index(m.group(3)) + 1 if m.group(3) else m1
+    return dt.date(y, m1, int(m.group(2))), dt.date(y, m2, int(m.group(4)))
+TODAY = dt.datetime.now(dt.timezone.utc).date().isoformat()
+UNCONF = 'تأییدنشده'
+if official:
+    for o in official['events']:
+        if o['kind'] != 'FOMC' or 'meeting' not in o: continue
+        d1, d2 = meeting_days(int(o['date_et'][:4]), o['meeting'])
+        if (d2 - d1).days != 1 or d2.isoformat() != o['date_et']:
+            raise SystemExit(f"FOMC {o['meeting']}: recorded date {o['date_et']} is not day 2 of a two-day meeting ({d1}..{d2})")
+        for kind in ('FOMC', 'FED_CHAIR'):
+            e = idx[(kind, o['date_et'])]
+            e['meeting'] = o['meeting']; e['decision_day'] = 2
+            e['note'] = (f"date_et = decision announcement day = day 2 of the two-day meeting {o['meeting']} {o['date_et'][:4]} "
+                         f"(verified against the official range; statement 14:00 ET)")
+for e in ev:
+    if e['kind'] in ('FOMC', 'FED_CHAIR') and e['date_et'] >= TODAY:
+        e['confirmed'] = False; e['status'] = UNCONF
+        e['unconfirmed_reason'] = ('meeting date tentative until confirmed at the preceding meeting (Fed calendar note)' if e['kind'] == 'FOMC'
+                                   else 'meeting date tentative + 14:30 ET press-conference time by practice since 2019, not on the official calendar page')
 ev.sort(key=lambda e: e['ts'])
 for e in ev: e['utc'] = dt.datetime.fromtimestamp(e['ts']/1000, dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
 last = lambda k: max(e['date_et'] for e in ev if e['kind'] == k)
@@ -93,6 +122,6 @@ out = dict(version=2 if official else 1, built=dt.datetime.now(dt.timezone.utc).
   events=ev)
 import os, sys
 p = os.path.join(os.path.dirname(__file__), '..', 'data', 'news', 'usd-high-impact.json')
-json.dump(out, open(p, 'w'), indent=1)
+json.dump(out, open(p, 'w'), indent=1, ensure_ascii=False)
 from collections import Counter
 print(len(ev), Counter(e['kind'] for e in ev), ev[0]['utc'], ev[-1]['utc'])

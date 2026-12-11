@@ -8,7 +8,7 @@ import type { Levels } from './signal-build.js';
 import { MS } from './time.js';
 
 export type VetoId = 'counter_trend_4h' | 'adx_1h' | 'news' | 'gold_hours' | 'atr_regime' | 'rr_tp2' | 'risk_atr' | 'dedup' | 'circuit_breaker';
-export interface NewsEvent { ts: number; currency: string; impact: string; title: string }
+export interface NewsEvent { ts: number; currency: string; impact: string; title: string; /** A16: false = date/time not confirmed by the official source */ confirmed?: boolean }
 export interface RiskState { consecutiveLosses: number; dayLossR: number; dayKey: number /* UTC day start ms */ }
 export interface VetoInput { ctx: MarketCtx; cand: Candidate; lv: Levels; asOf: number; lastSignalTs: number | null; news: NewsEvent[]; risk: RiskState;
   /** step 4 (trade simulator / signal manager present): a PENDING or ACTIVE trade exists on this asset. undefined = detection-only mode */

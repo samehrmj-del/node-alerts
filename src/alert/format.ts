@@ -5,6 +5,7 @@
  */
 import type { AlertEvent, ZoneInfo } from './engine.js';
 import type { NewsEvent } from '../core/veto.js';
+import { TEHRAN_OFFSET_MS, UNCONFIRMED_FA } from '../core/news-time.js';
 
 export const DISCLAIMER = 'هشدار اطلاعاتی است، توصیه معامله نیست';
 /** Words that must never appear in an alert (A0). Word-boundaries for Latin; plain substrings for Persian. */
@@ -20,11 +21,15 @@ export const faNum = (x: number, d = 0) => nf(d).format(x);
 export const faPrice = (asset: string, x: number) => faNum(x, DECIMALS[asset] ?? 2);
 const faInt = (s: string | number) => String(s).replace(/\d/g, (c) => '۰۱۲۳۴۵۶۷۸۹'[+c]);
 
-const TZ = 'Asia/Tehran';
-const hm = new Intl.DateTimeFormat('fa-IR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const day = new Intl.DateTimeFormat('fa-IR', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
-export const tehHm = (ts: number) => hm.format(new Date(ts));
-export const tehDay = (ts: number) => day.format(new Date(ts));
+// A15: Tehran display = FIXED UTC+03:30 (Asia/Tehran has had no DST since 2022) — shift the instant and format it as UTC,
+// so the display never depends on the host's tzdata.
+const hm = new Intl.DateTimeFormat('fa-IR', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const day = new Intl.DateTimeFormat('fa-IR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+export const tehHm = (ts: number) => hm.format(new Date(ts + TEHRAN_OFFSET_MS));
+export const tehDay = (ts: number) => day.format(new Date(ts + TEHRAN_OFFSET_MS));
+/** News line text; an event whose date/time the official source does not confirm (A16: tentative FOMC date, 14:30 ET press
+ *  conference by practice) carries «(تأییدنشده)». */
+export const newsLabel = (n: NewsEvent) => `${n.title}، ${tehDay(n.ts)} ${tehHm(n.ts)}${n.confirmed === false ? ` (${UNCONFIRMED_FA})` : ''}`;
 
 const TITLE: Record<AlertEvent['type'], (e: AlertEvent) => string> = {
   node_reach: (e) => `رسیدن قیمت به گره قوی ${e.dir > 0 ? '(از پایین ↗)' : '(از بالا ↘)'}`,
@@ -71,7 +76,7 @@ export function formatAlert(e: AlertEvent, x: FormatExtra = {}): string {
   const adj = adjacentLine(e);
   if (adj) L.push(adj);
   const when = e.type === 'node_reach_live' ? `${tehHm(e.asOf)} تهران` : `کندل ${tehHm(e.barTs)}–${tehHm(e.asOf)} تهران`;
-  const news = x.nextNews ? ` | خبر پراثر بعدی: ${x.nextNews.title}، ${tehDay(x.nextNews.ts)} ${tehHm(x.nextNews.ts)}` : '';
+  const news = x.nextNews ? ` | خبر پراثر بعدی: ${newsLabel(x.nextNews)}` : '';
   L.push(`⏰ ${when} (${tehDay(e.asOf)})${news}`);
   const t = x.toman;
   if (t && t.usdtIrt > 0) {
