@@ -1,0 +1,5 @@
+2026-12-11T00:10:15.117Z real BTCUSDT@binance n=540 filled=286 parityMismatch=0
+2026-12-11T00:10:35.892Z real BTCUSDT@okx n=660 filled=330 parityMismatch=0
+2026-12-11T00:10:48.316Z real PAXGUSDT@binance n=352 filled=213 parityMismatch=0
+2026-12-11T00:10:58.006Z real PAXGUSDT@kucoin n=334 filled=187 parityMismatch=0
+2026-12-11T00:12:59.724Z report verdict=FAIL_BOTH

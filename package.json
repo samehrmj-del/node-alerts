@@ -26,7 +26,9 @@
     "download-okx-1m": "python3 scripts/download-okx-static-1m.py BTC-USDT BTCUSDT 2021-11 2026-09",
     "download-kucoin-1m": "tsx scripts/download-alt-1m.ts kucoin PAXGUSDT 2021-11",
     "dukascopy": "tsx scripts/dukascopy-backfill.ts 24 XAUUSD",
-    "check:alt-1m": "tsx scripts/check-alt-1m.ts"
+    "check:alt-1m": "tsx scripts/check-alt-1m.ts",
+    "download-holdout": "bash scripts/download-holdout.sh 15m && bash scripts/download-holdout.sh 1m",
+    "gate1": "tsx scripts/gate1.ts"
   },
   "keywords": [],
   "author": "",

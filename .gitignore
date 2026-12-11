@@ -8,3 +8,5 @@ data/step4/
 data/hist/
 *.log
 data/holdout/
+data/gate1/*/
+data/gate1/*-real.json
