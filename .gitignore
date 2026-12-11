@@ -12,3 +12,13 @@ data/gate1/*/
 data/gate1/*-real.json
 data/paper/store/
 data/paper/state-*.json
+data/alerts/store/
+data/alerts/state.json
+data/alerts/lock
+data/alerts/outbox/
+data/journal.sqlite*
+*.env
+!deploy/hark-alerts.env.example
+data/alerts/
+web/alerts-app/data.js
+web/alerts-app/data.json

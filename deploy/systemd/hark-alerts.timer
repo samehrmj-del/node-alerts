@@ -1,0 +1,12 @@
+# Every minute at second 20 (Binance usually has the closed 15m candle within a few seconds).
+# At :00/:15/:30/:45 the tick processes the new closed 15m bar; other minutes do the intra-candle check (ALERTS_INTRABAR=1).
+[Unit]
+Description=Hark alert tick every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:20
+AccuracySec=1s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -259,3 +259,4 @@ alerts:
   http: { timeout_ms: 15000, max_retries: 2, backoff_base_ms: 1000, backoff_max_ms: 4000, min_interval_ms: 200 }
   disclaimer: هشدار اطلاعاتی است، توصیه معامله نیست
   lock_stale_min: 10
+  store_max_bars: 7000                 # 15m bars kept per asset (~73 d)

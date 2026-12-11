@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نقشه گره‌ها — هشدار اطلاعاتی</title>
+<style>
+  :root { --bg:#0f141a; --card:#171e26; --line:#26313d; --tx:#e6edf3; --mut:#8b98a5; --acc:#4aa3ff; --warn:#f0b429; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font-family: Vazirmatn, "Noto Sans Arabic", Tahoma, sans-serif; font-size:14px; line-height:1.7; }
+  header { padding:14px 16px 6px; }
+  h1 { font-size:18px; margin:0; }
+  .disc { margin:8px 16px; padding:8px 12px; border:1px solid var(--warn); border-radius:8px; color:var(--warn); font-size:13px; }
+  .tabs { display:flex; gap:8px; padding:8px 16px; }
+  .tabs button { background:var(--card); color:var(--tx); border:1px solid var(--line); border-radius:999px; padding:6px 14px; font:inherit; cursor:pointer; }
+  .tabs button.on { border-color:var(--acc); color:var(--acc); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; margin:10px 16px; padding:12px; }
+  .card h2 { font-size:15px; margin:0 0 8px; }
+  #chart { height:360px; direction:ltr; }
+  .meta { color:var(--mut); font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { padding:5px 6px; border-bottom:1px solid var(--line); text-align:right; }
+  th { color:var(--mut); font-weight:normal; }
+  .bar { display:inline-block; height:8px; border-radius:4px; background:var(--acc); vertical-align:middle; }
+  .alert { border-bottom:1px solid var(--line); padding:8px 0; white-space:pre-wrap; font-size:12.5px; }
+  .alert:last-child { border-bottom:0; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; }
+  .stat { background:#111820; border-radius:8px; padding:8px; }
+  .stat b { display:block; font-size:16px; }
+  .empty { color:var(--mut); }
+  footer { color:var(--mut); font-size:12px; padding:8px 16px 24px; }
+</style>
+</head>
+<body>
+<header><h1>نقشه گره‌ها و تاریخچه هشدار</h1><div class="meta" id="gen"></div></header>
+<div class="disc" id="disc1"></div>
+<div class="tabs" id="tabs"></div>
+<div class="card"><h2 id="chartTitle">نمودار ۱۵ دقیقه</h2><div id="chart"></div><div class="meta" id="ctx"></div></div>
+<div class="card"><h2>گره‌های فعال</h2><table id="nodes"></table></div>
+<div class="card"><h2>هشدارهای ۷ روز اخیر</h2><div id="alerts"></div></div>
+<div class="card"><h2>ژورنال شخصی (معامله‌های خودت، بعد از کارمزد)</h2><div id="journal"></div></div>
+<footer id="disc2"></footer>
+<script src="lightweight-charts.standalone.production.js"></script>
+<script src="data.js"></script>
+<script>
+const D = window.APP_DATA, $ = (id) => document.getElementById(id);
+const NAME = { BTCUSDT: 'بیت‌کوین', PAXGUSDT: 'طلا (PAXG)' }, DEC = { BTCUSDT: 0, PAXGUSDT: 1 };
+const TYPE = { node_reach: 'رسیدن به گره قوی', node_breakout: 'شکست گره', retest: 'برگشت به ناحیه', va_poc_cross: 'عبور POC', va_exit: 'خروج از ناحیه ارزش', va_return: 'بازگشت به ناحیه ارزش', node_reach_live: 'گره قوی (لحظه‌ای)' };
+const fa = (x, d = 0) => x == null || !isFinite(x) ? '—' : new Intl.NumberFormat('fa-IR', { maximumFractionDigits: d, minimumFractionDigits: d }).format(x);
+const teh = (ms) => new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
+const trend = (t) => t > 0 ? 'صعودی' : t < 0 ? 'نزولی' : 'خنثی';
+$('gen').textContent = 'به‌روزرسانی: ' + teh(D.generatedAt) + ' تهران';
+$('disc1').textContent = D.disclaimer + ' — این صفحه فقط وضعیت بازار را نشان می‌دهد.';
+$('disc2').textContent = D.disclaimer;
+const chart = LightweightCharts.createChart($('chart'), { layout: { background: { color: '#171e26' }, textColor: '#c9d1d9' },
+  grid: { vertLines: { color: '#1f2933' }, horzLines: { color: '#1f2933' } }, timeScale: { timeVisible: true, secondsVisible: false },
+  localization: { timeFormatter: (t) => teh(t * 1000) }, rightPriceScale: { borderColor: '#26313d' } });
+let series = null;
+function show(asset) {
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.a === asset));
+  const A = D.assets.find((x) => x.asset === asset), dec = DEC[asset] ?? 2;
+  if (series) chart.removeSeries(series);
+  series = chart.addCandlestickSeries({ upColor: '#26a69a', downColor: '#ef5350', wickUpColor: '#26a69a', wickDownColor: '#ef5350', borderVisible: false,
+    priceFormat: { type: 'price', precision: dec, minMove: dec ? 0.1 : 1 } });
+  series.setData(A.candles.map((k) => ({ time: k[0], open: k[1], high: k[2], low: k[3], close: k[4] })));
+  for (const z of A.nodes) {
+    const s = z.strength, col = s >= 75 ? 'rgba(74,163,255,0.95)' : s >= 60 ? 'rgba(74,163,255,0.6)' : 'rgba(139,152,165,0.45)';
+    series.createPriceLine({ price: z.high, color: col, lineWidth: s >= 60 ? 2 : 1, lineStyle: 0, axisLabelVisible: false, title: 'گره ' + fa(s) });
+    series.createPriceLine({ price: z.low, color: col, lineWidth: s >= 60 ? 2 : 1, lineStyle: 0, axisLabelVisible: false, title: '' });
+  }
+  if (A.profile) for (const [n, p, c] of [['POC', A.profile.poc, '#f0b429'], ['VAH', A.profile.vah, '#a371f7'], ['VAL', A.profile.val, '#a371f7']])
+    series.createPriceLine({ price: p, color: c, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: n });
+  const t0 = A.candles.length ? A.candles[0][0] : 0;
+  series.setMarkers(D.alerts.filter((x) => x.asset === asset && x.asOf / 1000 - 900 >= t0).map((x) => ({ time: x.asOf / 1000 - 900, position: x.dir < 0 ? 'aboveBar' : 'belowBar',
+    color: x.type === 'node_breakout' ? '#f0b429' : '#4aa3ff', shape: x.dir < 0 ? 'arrowDown' : x.dir > 0 ? 'arrowUp' : 'circle', text: TYPE[x.type] || x.type })).sort((a, b) => a.time - b.time));
+  chart.timeScale().fitContent();
+  $('chartTitle').textContent = 'نمودار ۱۵ دقیقه — ' + NAME[asset] + (A.close != null ? ' | آخرین بسته‌شدن: ' + fa(A.close, dec) + ' $' : '');
+  $('ctx').textContent = A.ctx ? 'زمینه: روند 1h ' + trend(A.ctx.trend1h) + '، 4h ' + trend(A.ctx.trend4h) + ' | ADX 1h: ' + fa(A.ctx.adx1h) + ' | نوسان: ' + fa(A.ctx.atrRatio, 2) + '× میانگین' + (A.asOf ? ' | ' + teh(A.asOf) : '') : '';
+  const rows = [...A.nodes].sort((a, b) => b.high - a.high).map((z) => {
+    const dist = A.close == null ? '' : A.close > z.high ? '−' + fa((A.close - z.high), dec) : A.close < z.low ? '+' + fa((z.low - A.close), dec) : 'داخل';
+    return '<tr><td>' + fa(z.low, dec) + ' – ' + fa(z.high, dec) + '</td><td><span class="bar" style="width:' + Math.round(z.strength * 0.8) + 'px"></span> ' + fa(z.strength) +
+      '</td><td>' + fa(z.parts.volume) + ' / ' + fa(z.parts.touches) + ' / ' + fa(z.parts.origin_1h) + ' / ' + fa(z.parts.fresh) + '</td><td>' + dist + '</td></tr>'; });
+  $('nodes').innerHTML = '<tr><th>ناحیه ($)</th><th>قدرت</th><th>حجم/لمس/1h/تازگی</th><th>فاصله از قیمت</th></tr>' + (rows.join('') || '<tr><td colspan="4" class="empty">گره‌ای نیست</td></tr>');
+  const al = D.alerts.filter((x) => x.asset === asset).slice(0, 30);
+  $('alerts').innerHTML = al.length ? al.map((x) => '<div class="alert">' + x.message.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]) + '</div>').join('') : '<div class="empty">هشداری در ۷ روز اخیر نیست.</div>';
+}
+$('tabs').innerHTML = D.assets.map((a) => '<button data-a="' + a.asset + '">' + (NAME[a.asset] || a.asset) + '</button>').join('');
+document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => show(b.dataset.a));
+show(D.assets[0].asset);
+const J = D.journal;
+$('journal').innerHTML = !J || !J.n ? '<div class="empty">هنوز معامله‌ای ثبت نشده (در تلگرام: /trade).</div>' :
+  '<div class="stats">' + [['تعداد', fa(J.n)], ['امید هر معامله', fa(J.expectancyUsd, 2) + ' $'], ['امید (R)', fa(J.expectancyR, 2) + 'R'], ['جمع خالص', fa(J.totalNet, 2) + ' $'],
+    ['جمع کارمزد', fa(J.totalFees, 2) + ' $'], ['بیشترین افت', fa(J.maxDdUsd, 2) + ' $ / ' + fa(J.maxDdR, 2) + 'R']].map(([k, v]) => '<div class="stat">' + k + '<b>' + v + '</b></div>').join('') + '</div>' +
+  (J.n < 30 ? '<div class="meta">کمتر از ۳۰ معامله: عددها هنوز قابل اتکا نیستند.</div>' : '');
+</script>
+</body>
+</html>

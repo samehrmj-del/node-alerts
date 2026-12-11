@@ -1,0 +1,9 @@
+[Unit]
+Description=Hark alert daily report at 23:55 Tehran
+
+[Timer]
+OnCalendar=*-*-* 23:55:00 Asia/Tehran
+Persistent=true
+
+[Install]
+WantedBy=timers.target

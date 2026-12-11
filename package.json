@@ -29,7 +29,12 @@
     "check:alt-1m": "tsx scripts/check-alt-1m.ts",
     "download-holdout": "bash scripts/download-holdout.sh 15m && bash scripts/download-holdout.sh 1m",
     "gate1": "tsx scripts/gate1.ts",
-    "paper": "tsx scripts/paper.ts"
+    "paper": "tsx scripts/paper.ts",
+    "alerts": "tsx scripts/alerts.ts",
+    "alerts:report": "tsx scripts/alerts-report.ts",
+    "alerts:app": "tsx scripts/alerts-app.ts",
+    "check:connectivity": "tsx scripts/check-connectivity.ts",
+    "journal": "tsx scripts/journal-cli.ts"
   },
   "keywords": [],
   "author": "",

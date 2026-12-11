@@ -1,0 +1,10 @@
+[Unit]
+Description=Hark alert daily report
+
+[Service]
+Type=oneshot
+User=hark
+WorkingDirectory=/opt/hark-alerts/code
+EnvironmentFile=/etc/hark-alerts.env
+Environment=ALERTS_EVERY_MIN=1
+ExecStart=/usr/bin/npm run -s alerts:report

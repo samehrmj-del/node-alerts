@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "include": ["src", "scripts/alerts.ts", "scripts/alerts-report.ts", "scripts/alerts-app.ts", "scripts/check-connectivity.ts", "scripts/journal-cli.ts", "scripts/alerts-samples.ts"] }

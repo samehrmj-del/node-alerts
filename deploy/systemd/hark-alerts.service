@@ -1,0 +1,17 @@
+# One alert tick (idempotent). Triggered every minute by hark-alerts.timer.
+[Unit]
+Description=Hark node/zone alert tick (information only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=hark
+WorkingDirectory=/opt/hark-alerts/code
+# TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, ALERTS_MODE, ALERTS_INTRABAR live ONLY in this root-owned file (chmod 600) — never in git.
+EnvironmentFile=/etc/hark-alerts.env
+ExecStart=/usr/bin/npm run -s alerts -- --tick
+TimeoutStartSec=90
+Nice=5
+StandardOutput=append:/var/log/hark-alerts/run.log
+StandardError=append:/var/log/hark-alerts/run.log
