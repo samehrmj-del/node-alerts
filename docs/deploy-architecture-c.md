@@ -20,14 +20,14 @@ Worker + D1: کاربران، تنظیمات، پذیرش، ژورنال، صف 
 | Cloudflare Worker secret | `TELEGRAM_WEBHOOK_SECRET` | رشته تصادفی (۱–۲۵۶ نویسه `A-Za-z0-9_-`) که در `setWebhook` با `secret_token` هم داده می‌شود |
 | Cloudflare Worker secret | `INGEST_HMAC_SECRET` | راز مشترک ≥ ۳۲ نویسه (مثلاً `openssl rand -hex 32`) — همان مقدار در GitHub |
 | Cloudflare Worker secret | `GH_DISPATCH_TOKEN` | توکن **fine-grained** گیت‌هاب (پایین) — فقط در Worker |
-| Cloudflare Worker secret | `OWNER_CHAT_ID` | شناسه عددی چت خصوصی مالک (پایش و هشدار «بدون اجرا») |
-| Cloudflare Worker secret (اختیاری) | `OWNER_USER_ID` | اگر با `OWNER_CHAT_ID` فرق دارد |
+| Cloudflare Worker secret | `OWNER_CLAIM_SHA256` | SHA-256 هگز کد یک‌بارمصرف ثبت مالک (A40، پایین) — خود کد هیچ‌جا ذخیره نمی‌شود |
+| (دیگر لازم نیست) | ~~`OWNER_CHAT_ID`~~، ~~`OWNER_USER_ID`~~ | از v0.5.1 مالک با `/claim` در D1 ثبت می‌شود. اگر در Worker تنظیم شوند هنوز **بر D1 مقدم‌اند** (فقط برای اجرای محلی/تست؛ در تولید نگذارید). مسیر long-polling محلی (`alerts:bot`) همچنان `OWNER_CHAT_ID` می‌خواهد |
 | GitHub Actions secret (مخزن خصوصی) | `INGEST_URL` | `https://<worker>.<account>.workers.dev/ingest` |
 | GitHub Actions secret (مخزن خصوصی) | `INGEST_HMAC_SECRET` | همان مقدار Worker |
 | محلی (اختیاری، برای گزارش‌ها) | `ALERTS_WORKER_URL`، `INGEST_HMAC_SECRET` | `npm run alerts:minutes` و بخش v3 در `alerts:report` از D1 |
 
 رانر Actions **هیچ** متغیر تلگرام/کاربر/dispatch را نمی‌پذیرد: اگر `TELEGRAM_BOT_TOKEN`، `TELEGRAM_CHAT_ID`، `OWNER_CHAT_ID`، `OWNER_USER_ID`،
-`TELEGRAM_WEBHOOK_SECRET` یا `GH_DISPATCH_TOKEN` در محیطش باشد، شروع نمی‌شود (`runnerEnvGuard`).
+`TELEGRAM_WEBHOOK_SECRET`، `GH_DISPATCH_TOKEN` یا `OWNER_CLAIM_SHA256` در محیطش باشد، شروع نمی‌شود (`runnerEnvGuard`).
 
 متغیرهای غیرمحرمانه در `worker/wrangler.toml` (الگو با جای‌نگهدار): `GH_OWNER`، `GH_REPO`، `GH_WORKFLOW_FILE` (`alerts.yml`)، `GH_REF` (`main`)،
 `ALERTS_MODE` (`dry_run` تا بازبینی مالک، سپس `telegram`)، `BETA_OPEN` (`0`)، `BETA_CAP` (`20`)، `STALE_GUARD_BARS` (`3`)، `MON_LATENCY_SEC` (`600`)، `ALARM_NO_RUN_MIN` (`45`).
@@ -47,9 +47,40 @@ GitHub → Settings → Developer settings → Personal access tokens → **Fine
 2. Actions secrets: `INGEST_URL`، `INGEST_HMAC_SECRET`.
 3. `wrangler d1 create <name>` → `database_id` را در نسخه محلی `worker/wrangler.toml` بگذارید (commit نکنید)؛
    `wrangler d1 execute <name> --remote --file worker/schema.sql`.
-4. `wrangler secret put` برای هر راز Worker بالا؛ `wrangler deploy` از پوشه `worker/`.
+4. `wrangler secret put` برای هر راز Worker بالا (`OWNER_CLAIM_SHA256` طبق بخش پایین)؛ `wrangler deploy` از پوشه `worker/`.
 5. webhook: `setWebhook` با `url=https://<worker>/telegram`، `secret_token=<TELEGRAM_WEBHOOK_SECRET>`، `allowed_updates=["message","callback_query"]`.
 6. ابتدا `ALERTS_MODE=dry_run` و `BETA_OPEN=0`؛ پس از بازبینی، `ALERTS_MODE=telegram`.
+7. ثبت مالک با `/claim` (بخش پایین) — تا آن لحظه ربات به **هیچ‌کس** پاسخ نمی‌دهد.
+
+## ثبت مالک با کد یک‌بارمصرف (A40، v0.5.1)
+
+**ساخت کد** (روی رایانه مالک، در پوشه مخزن؛ هش مستقیم به secret می‌رود و روی صفحه نمی‌آید، کد فقط در فایلی با مجوز 0600 **بیرون از مخزن**):
+```
+node scripts/make-claim-code.mjs ~/hark-claim-code.txt | npx wrangler secret put OWNER_CLAIM_SHA256
+```
+(از پوشه `worker/` اجرا شود یا `--config worker/wrangler.toml` بدهید. از `npm run` استفاده نکنید: سرخط npm وارد stdout می‌شود.) اسکریپت فقط هش هگز
+(۶۴ نویسه) را در stdout می‌نویسد؛ فایل موجود یا مسیر داخل مخزن را رد می‌کند.
+
+**ثبت:** در چت **خصوصی** با ربات بفرستید: `/claim <کد داخل فایل>`. با کد درست شناسه چت و کاربر شما در جدول D1 `owner_claim` ذخیره، کد برای همیشه
+مصرف‌شده و **یک** پیام تأیید فرستاده می‌شود؛ سپس فایل کد را پاک کنید (`rm ~/hark-claim-code.txt`). با `ALERTS_MODE=dry_run` ثبت انجام می‌شود ولی
+پیام تأیید فقط در لاگ است؛ وضعیت را با `ALERTS_WORKER_URL=… INGEST_HMAC_SECRET=… npm run owner:status` (GET امضاشده `/admin/owner`؛ بدون شناسه) ببینید.
+
+**قواعد:**
+- پیش از ثبت مالک: هیچ پاسخی به هیچ به‌روزرسانی (حتی `/start`، `/claim` نادرست، گروه‌ها) — فقط 200 بی‌صدا به تلگرام؛ fan-out و ارسال صف انجام
+  نمی‌شود؛ `/api/*` = 503؛ هشدار «بدون اجرا» فرستاده نمی‌شود (پایش از اولین تیک پس از ثبت شروع می‌شود)؛ یادداشت‌های خط پایش (مثلاً شکست dispatch)
+  در D1 می‌مانند و پس از ثبت فرستاده می‌شوند.
+- کد نادرست (هر `/claim` در چت خصوصی، حتی بدون کد): بی‌صدا، شمارش می‌شود؛ پس از **۵** تلاش نادرست در مجموع، ثبت برای همیشه قفل می‌شود.
+- پس از مصرف، هر `/claim` (حتی با کد درست، از هر کسی) بی‌صدا نادیده گرفته می‌شود. `/claim` هرگز به handler ربات نمی‌رسد (در صف/پیام تماس/لاگ نمی‌آید).
+- `/claim` در گروه هرگز پذیرفته نمی‌شود؛ اگر کد درست در گروه دیده شود، کد لو رفته فرض و ثبت قفل می‌شود.
+- کد، هش و متن پیام `/claim` هرگز لاگ نمی‌شوند (فقط نتیجه، `update_id` و شمار تلاش‌ها). مقایسه: SHA-256 کد با هگز secret به‌صورت زمان‌ثابت.
+
+**بازنشانی مدیریتی** (قفل شد، کد لو رفت، یا مالک باید عوض شود) — هر دو لازم است:
+```
+node scripts/make-claim-code.mjs ~/hark-claim-code-2.txt | npx wrangler secret put OWNER_CLAIM_SHA256
+npx wrangler d1 execute <name> --remote --command "DELETE FROM owner_claim"
+```
+پس از `DELETE` تا `/claim` تازه، ربات دوباره برای همه بی‌صداست. فقط secret تازه بدون `DELETE` کافی نیست (ردیف مصرف‌شده/قفل‌شده می‌ماند)؛ فقط `DELETE` بدون
+secret تازه کد قبلی را دوباره معتبر می‌کند — نکنید.
 
 ## سرعت و هزینه (A34)
 - workflow: `workflow_dispatch` فقط (بدون `schedule`)، `concurrency: alerts-runner`، `timeout-minutes: 2`، checkout کم‌عمق و sparse، **بدون `npm ci`**

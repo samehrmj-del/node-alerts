@@ -18,7 +18,7 @@ import { signedHeaders } from '../alert/ingest-auth.js';
 import type { FetchLike } from '../alert/nobitex.js';
 
 /** Env names that must never exist on the runner side (user data / bot credentials live only in the Worker). */
-export const FORBIDDEN_RUNNER_ENV = ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'OWNER_CHAT_ID', 'OWNER_USER_ID', 'TELEGRAM_WEBHOOK_SECRET', 'GH_DISPATCH_TOKEN'];
+export const FORBIDDEN_RUNNER_ENV = ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'OWNER_CHAT_ID', 'OWNER_USER_ID', 'TELEGRAM_WEBHOOK_SECRET', 'GH_DISPATCH_TOKEN', 'OWNER_CLAIM_SHA256'];
 export function runnerEnvGuard(env: Record<string, string | undefined>): { url: string; secret: string } {
   const bad = FORBIDDEN_RUNNER_ENV.filter((k) => env[k] !== undefined && env[k] !== '');
   if (bad.length) throw new Error(`runner refuses to start: user-side variables present in the runner env (${bad.join(', ')}) — they belong only in the Worker`);

@@ -47,7 +47,8 @@
     "alerts:minutes": "tsx scripts/alerts-minutes.ts",
     "build:runner": "node scripts/build-runner.mjs",
     "build:d1-schema": "node scripts/build-d1-schema.mjs",
-    "build:worker-config": "node scripts/build-worker-config.mjs"
+    "build:worker-config": "node scripts/build-worker-config.mjs",
+    "owner:status": "tsx scripts/owner-status.ts"
   },
   "keywords": [],
   "author": "",

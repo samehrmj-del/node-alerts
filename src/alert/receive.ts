@@ -4,7 +4,9 @@
  *    invited (allowlisted id / redeemed code) and BETA_OPEN=1 → 'user'
  *    anyone else (or everyone but the owner while BETA_OPEN=0, the default — private one-week test) → polite «beta closed» reply,
  *      rate-limited (1 per user per 24 h, ≤ 30 per hour overall); nothing of the message is logged (time, update_id, reason only).
- *  Group/channel chats are ignored silently. OWNER_CHAT_ID unset/invalid ⇒ the handler refuses to start (throws). */
+ *  Group/channel chats are ignored silently. OWNER_CHAT_ID unset/invalid ⇒ the long-polling handler refuses to start (throws).
+ *  A40 (Worker): the owner may instead be registered in D1 by a one-time `/claim <code>` (worker/src/owner-claim.ts); the Worker builds its
+ *  access config with `{ ownerOptional: true }` and, until an owner exists, `routeUpdate` answers NOBODY (reason 'no_owner'). */
 import type { FetchLike } from './nobitex.js';
 import { BETA_CLOSED_FA } from './privacy.js';
 
@@ -13,7 +15,7 @@ export interface TgMessage { chat?: { id?: number | string; type?: string }; fro
 export interface TgUpdate { update_id: number; message?: TgMessage; edited_message?: TgMessage;
   callback_query?: { id?: string; message?: TgMessage; from?: TgUser; data?: string }; [k: string]: unknown }
 export type Role = 'admin' | 'user';
-export type IgnoreReason = 'beta_closed' | 'no_user' | 'not_private' | 'beta_closed_rate_limited';
+export type IgnoreReason = 'beta_closed' | 'no_user' | 'not_private' | 'beta_closed_rate_limited' | 'no_owner';
 export interface IgnoredLog { at: number; update_id: number | null; reason: IgnoreReason }
 export interface AccessStore { isAllowlisted(uid: string): boolean | Promise<boolean>; redeemCode(code: string, uid: string, now: number, cap?: number): boolean | Promise<boolean> }
 /** betaCap (A28, env BETA_CAP, default 20): max invited users (redeemed codes) and max accepted non-owner users. */
@@ -30,13 +32,20 @@ export function updateUserId(u: TgUpdate): string | null {
   const id = u?.callback_query?.from?.id ?? u?.message?.from?.id ?? u?.edited_message?.from?.id;
   return id === undefined || id === null || !ID.test(String(id)) ? null : String(id);
 }
-const isPrivate = (u: TgUpdate) => { const m = u.message ?? u.edited_message ?? u.callback_query?.message, uid = updateUserId(u);
+export const isPrivate = (u: TgUpdate) => { const m = u.message ?? u.edited_message ?? u.callback_query?.message, uid = updateUserId(u);
   return !!m?.chat && (m.chat.type === 'private' || (m.chat.type === undefined && String(m.chat.id) === uid)); };
 export const updateText = (u: TgUpdate) => (u.message?.text ?? u.edited_message?.text ?? '').trim();
 
-/** Throws when OWNER_CHAT_ID is missing / not numeric → the receive handler cannot start. BETA_OPEN: only '1' opens the closed beta. */
-export function accessFromEnv(env: Record<string, string | undefined>): AccessCfg {
+/** Throws when OWNER_CHAT_ID is missing / not numeric → the receive handler cannot start. BETA_OPEN: only '1' opens the closed beta.
+ *  `ownerOptional` (A40, Worker only): a MISSING OWNER_CHAT_ID gives an owner-less config (ownerChatId = ownerUserId = '') instead of
+ *  throwing; the owner then comes from D1 (`withOwner`). A present but invalid value still throws. */
+export function accessFromEnv(env: Record<string, string | undefined>, opts: { ownerOptional?: boolean } = {}): AccessCfg {
   const raw = (env.OWNER_CHAT_ID ?? '').trim();
+  if (!raw && opts.ownerOptional) {
+    const cap0 = (env.BETA_CAP ?? '20').trim();
+    if (!/^\d{1,6}$/.test(cap0)) throw new Error('BETA_CAP must be a non-negative integer');
+    return { ownerChatId: '', ownerUserId: '', betaOpen: (env.BETA_OPEN ?? '0').trim() === '1', betaCap: Number(cap0) };
+  }
   if (!ID.test(raw)) throw new Error('OWNER_CHAT_ID is not set (or not a numeric chat id) — Telegram receive handler refuses to start');
   const ou = (env.OWNER_USER_ID ?? '').trim();
   if (ou && !ID.test(ou)) throw new Error('OWNER_USER_ID must be a numeric Telegram user id');
@@ -44,7 +53,11 @@ export function accessFromEnv(env: Record<string, string | undefined>): AccessCf
   if (!/^\d{1,6}$/.test(cap)) throw new Error('BETA_CAP must be a non-negative integer');
   return { ownerChatId: raw, ownerUserId: ou || raw, betaOpen: (env.BETA_OPEN ?? '0').trim() === '1', betaCap: Number(cap) };
 }
-export const isOwner = (a: AccessCfg, uid: string | null) => uid !== null && uid === a.ownerUserId;
+export const isOwner = (a: AccessCfg, uid: string | null) => uid !== null && a.ownerUserId !== '' && uid === a.ownerUserId;
+/** True when the config has an owner (env or D1). */
+export const hasOwner = (a: AccessCfg) => ID.test(a.ownerChatId) && ID.test(a.ownerUserId);
+/** Same config with the owner set (A40: owner registered in D1). */
+export const withOwner = (a: AccessCfg, chatId: string, userId: string): AccessCfg => ({ ...a, ownerChatId: chatId, ownerUserId: userId || chatId });
 
 /** Role for an update, or why it is not served. A valid `/start <code>` redeems a single-use invite (only while BETA_OPEN=1). */
 export async function classify(a: AccessCfg, store: AccessStore, u: TgUpdate, now: number): Promise<{ role: Role; uid: string } | { role: null; reason: 'beta_closed' | 'no_user' | 'not_private'; uid: string | null }> {
@@ -83,7 +96,9 @@ export interface RouteDeps {
 }
 /** The single routing point for every received update. */
 export async function routeUpdate(d: RouteDeps, u: TgUpdate): Promise<Role | 'ignored' | 'beta_closed'> {
-  const now = (d.now ?? Date.now)(), c = await classify(d.access, d.store, u, now), upd = typeof u?.update_id === 'number' ? u.update_id : null;
+  const now = (d.now ?? Date.now)(), upd = typeof u?.update_id === 'number' ? u.update_id : null;
+  if (!hasOwner(d.access)) { d.logIgnored({ at: now, update_id: upd, reason: 'no_owner' }); return 'ignored'; }   // A40: silent to everyone
+  const c = await classify(d.access, d.store, u, now);
   if (c.role) { await d.handle(c.role, c.uid, u); return c.role; }
   if (c.reason !== 'beta_closed') { d.logIgnored({ at: now, update_id: upd, reason: c.reason }); return 'ignored'; }
   const chat = updateChatId(u);

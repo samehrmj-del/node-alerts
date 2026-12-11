@@ -21,6 +21,7 @@ const row2sub = (r: any): Subscriber => ({ userId: r.user_id, status: r.status, 
 const hexRand = (bytes: number) => [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const changes = (r: { meta: { changes?: number } }) => Number(r.meta?.changes ?? 0);
 const BIG = 1e9;
+export interface OwnerClaimRow { ownerChatId: string | null; ownerUserId: string | null; claimedAt: number | null; wrongAttempts: number; lockedAt: number | null; lockedReason: string | null }
 
 export class D1Journal implements JournalStore {
   constructor(private db: D1Database, private clock: () => number = Date.now) {}
@@ -116,6 +117,33 @@ export class D1Store implements AppStore {
   async sentAlertLatenciesOver(from: number, thr: number) { return (await this.many<any>(`SELECT latency_ms l FROM send_log WHERE outcome='sent' AND kind='alert' AND at>=? AND latency_ms>?`, from, thr)).map((r) => Number(r.l)); }
   async fanoutDone(key: string) { return !!(await this.one('SELECT 1 x FROM fanout_done WHERE alert_key=?', key)); }
   async markFanout(key: string, at: number, n: number) { await this.exec('INSERT OR IGNORE INTO fanout_done(alert_key,at,recipients) VALUES (?,?,?)', key, at, n); }
+  // ── A40 owner registration (one row; never holds the claim code or its hash) ──
+  async ownerClaim(): Promise<OwnerClaimRow | null> {
+    const r: any = await this.one('SELECT * FROM owner_claim WHERE id=1');
+    return r ? { ownerChatId: r.owner_chat_id ?? null, ownerUserId: r.owner_user_id ?? null, claimedAt: r.claimed_at ?? null, wrongAttempts: Number(r.wrong_attempts),
+      lockedAt: r.locked_at ?? null, lockedReason: r.locked_reason ?? null } : null;
+  }
+  /** Registers the owner iff not yet claimed and not locked (one atomic statement ⇒ a race cannot register twice). */
+  async claimOwner(chatId: string, userId: string, now: number): Promise<boolean> {
+    return (await this.exec(`INSERT INTO owner_claim(id,owner_chat_id,owner_user_id,claimed_at,wrong_attempts,updated_at) VALUES (1,?,?,?,0,?)
+      ON CONFLICT(id) DO UPDATE SET owner_chat_id=excluded.owner_chat_id, owner_user_id=excluded.owner_user_id, claimed_at=excluded.claimed_at, updated_at=excluded.updated_at
+      WHERE owner_claim.owner_chat_id IS NULL AND owner_claim.locked_at IS NULL`, chatId, userId, now, now)) === 1;
+  }
+  /** One wrong attempt (only while unclaimed and unlocked); locks at `max` total. Returns the row after the update. */
+  async claimWrong(now: number, max: number): Promise<OwnerClaimRow> {
+    await this.exec(`INSERT INTO owner_claim(id,wrong_attempts,locked_at,locked_reason,updated_at) VALUES (1,1,CASE WHEN 1>=? THEN ? END,CASE WHEN 1>=? THEN 'too_many_wrong' END,?)
+      ON CONFLICT(id) DO UPDATE SET wrong_attempts=owner_claim.wrong_attempts+1,
+        locked_at=CASE WHEN owner_claim.wrong_attempts+1>=? THEN ? ELSE owner_claim.locked_at END,
+        locked_reason=CASE WHEN owner_claim.wrong_attempts+1>=? THEN 'too_many_wrong' ELSE owner_claim.locked_reason END, updated_at=?
+      WHERE owner_claim.owner_chat_id IS NULL AND owner_claim.locked_at IS NULL`, max, now, max, now, max, now, max, now);
+    return (await this.ownerClaim())!;
+  }
+  /** Close claiming for good (unclaimed only), e.g. the correct code was posted in a group. */
+  async claimLock(now: number, reason: string): Promise<boolean> {
+    return (await this.exec(`INSERT INTO owner_claim(id,locked_at,locked_reason,updated_at) VALUES (1,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET locked_at=excluded.locked_at, locked_reason=excluded.locked_reason, updated_at=excluded.updated_at
+      WHERE owner_claim.owner_chat_id IS NULL AND owner_claim.locked_at IS NULL`, now, reason, now)) === 1;
+  }
   // ── flags ──────────────────────────────────────────────────────
   async flag(key: string) { const r: any = await this.one('SELECT value FROM flags WHERE key=?', key); return r ? (r.value as string) : null; }
   async setFlag(key: string, value: string | null, now: number) {

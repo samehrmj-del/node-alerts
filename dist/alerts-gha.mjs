@@ -8519,7 +8519,7 @@ async function signedHeaders(secret, body, now) {
 }
 
 // src/node/gha-runner.ts
-var FORBIDDEN_RUNNER_ENV = ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "OWNER_CHAT_ID", "OWNER_USER_ID", "TELEGRAM_WEBHOOK_SECRET", "GH_DISPATCH_TOKEN"];
+var FORBIDDEN_RUNNER_ENV = ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "OWNER_CHAT_ID", "OWNER_USER_ID", "TELEGRAM_WEBHOOK_SECRET", "GH_DISPATCH_TOKEN", "OWNER_CLAIM_SHA256"];
 function runnerEnvGuard(env2) {
   const bad = FORBIDDEN_RUNNER_ENV.filter((k) => env2[k] !== void 0 && env2[k] !== "");
   if (bad.length) throw new Error(`runner refuses to start: user-side variables present in the runner env (${bad.join(", ")}) \u2014 they belong only in the Worker`);

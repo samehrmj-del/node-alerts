@@ -3,8 +3,10 @@
  * clock/sleep) so the same code is tested in Node against an in-memory SQLite fake of D1.
  *   cron (every 30 min)  → dispatch the GitHub Actions workflow (workflow_dispatch) → owner «no run for 45 min» alarm → delivery
  *   POST /ingest         → HMAC-SHA256 (body + timestamp, ±5 min window) → idempotent store of the run + market events → delivery
- *   POST /telegram       → secret-token header → the SAME routeUpdate/classify + bot handler as v0.4 → replies via the queue
+ *   POST /telegram       → secret-token header → `/claim` (A40, owner registration) | no owner yet ⇒ silent | the SAME routeUpdate/classify
+ *                          + bot handler as v0.4 → replies via the queue
  *   /api/*               → the mini-app API (Telegram initData) on the D1 store
+ *   GET /admin/owner     → HMAC-signed claim status (claimed/locked/attempts; no ids)
  *   GET /admin/runs, /admin/beta-v3 → HMAC-signed (same secret) aggregate run log / beta-v3 inputs for `alerts:minutes` / `alerts:report`
  * Delivery = stale-data guard → owner monitoring → fan-out (per-user on/off, quiet hours, locked daily cap) → 429-respecting send queue.
  * User data lives ONLY here (D1); the runner never sees it.
@@ -15,7 +17,8 @@ import { ALERTS_CFG } from './config.gen.js';
 import { dispatchCfgFromEnv, dispatchWorkflow, type FetchFn } from './github.js';
 import { verifyBody, TS_HEADER, SIG_HEADER } from '../../src/alert/ingest-auth.js';
 import { validatePayload, minutesReport, monthOf, type IngestPayload } from '../../src/alert/ingest-payload.js';
-import { accessFromEnv, routeUpdate, BetaReplyLimiter, type TgUpdate } from '../../src/alert/receive.js';
+import { accessFromEnv, withOwner, routeUpdate, BetaReplyLimiter, type TgUpdate } from '../../src/alert/receive.js';
+import { resolveOwner, isClaimUpdate, handleClaim } from './owner-claim.js';
 import { TokenBuckets } from '../../src/alert/ratelimit.js';
 import { handleBotUpdate } from '../../src/node/bot.js';
 import { fanout, type FanoutSummary } from '../../src/node/fanout.js';
@@ -27,7 +30,9 @@ import type { NodesSnapshot } from '../../src/alert/commands.js';
 
 export interface WorkerEnv {
   DB: D1Database;
-  TELEGRAM_BOT_TOKEN?: string; TELEGRAM_WEBHOOK_SECRET?: string; OWNER_CHAT_ID?: string; OWNER_USER_ID?: string;
+  TELEGRAM_BOT_TOKEN?: string; TELEGRAM_WEBHOOK_SECRET?: string; OWNER_CLAIM_SHA256?: string;
+  /** optional override (local runs / tests); in production the owner is registered in D1 by /claim (A40) */
+  OWNER_CHAT_ID?: string; OWNER_USER_ID?: string;
   BETA_OPEN?: string; BETA_CAP?: string; ALERTS_MODE?: string;
   INGEST_HMAC_SECRET?: string;
   GH_DISPATCH_TOKEN?: string; GH_OWNER?: string; GH_REPO?: string; GH_WORKFLOW_FILE?: string; GH_REF?: string;
@@ -52,10 +57,15 @@ export function transportFor(env: WorkerEnv, d: Deps): Transport {
 }
 const ctEq = (a: string, b: string) => { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
 
-export interface DeliverSummary { stale: boolean; guard: string | null; halted: boolean; fanout: FanoutSummary; drain: DrainSummary; monitorSent: number }
-/** One delivery pass: stale guard → owner monitoring → fan-out of recent ingested events → queue drain (bounded) → owner lane. */
+export interface DeliverSummary { stale: boolean; guard: string | null; halted: boolean; fanout: FanoutSummary; drain: DrainSummary; monitorSent: number; noOwner?: boolean }
+const EMPTY_FANOUT: FanoutSummary = { events: 0, skippedDone: 0, skippedStale: 0, queued: 0, filtered: {} as FanoutSummary['filtered'] };
+const EMPTY_DRAIN: DrainSummary = { sent: 0, dropped_stale: 0, failed: 0, blocked: 0, retries429: 0, retriesError: 0, unsubscribed: 0 };
+/** One delivery pass: stale guard → owner monitoring → fan-out of recent ingested events → queue drain (bounded) → owner lane.
+ *  A40: no owner registered yet ⇒ nothing is fanned out or sent (owner-lane notes stay queued in D1 and go out after /claim). */
 export async function deliver(env: WorkerEnv, store: D1Store, d: Deps, maxRunMs = 20_000): Promise<DeliverSummary> {
-  const now = d.now(), transport = transportFor(env, d), owner = String(env.OWNER_CHAT_ID ?? '');
+  const now = d.now(), o = await resolveOwner(env, store);
+  if (!o) { await store.pruneEvents(now - 7 * 86_400_000); return { stale: false, guard: null, halted: await store.halted(), fanout: EMPTY_FANOUT, drain: EMPTY_DRAIN, monitorSent: 0, noOwner: true }; }
+  const transport = transportFor(env, d), owner = o.chatId;
   const last = await store.lastCompletedRun();
   const assets = [...ALERTS_CFG.assets] as string[];
   const chk = staleCheck(last ? { assets: Object.fromEntries(assets.map((a) => [a, { lastTs: last.lastTs[a] ?? null }])) } : null, assets, now, num(env.STALE_GUARD_BARS, STALE_MAX_BARS_DEFAULT));
@@ -79,8 +89,9 @@ export async function deliver(env: WorkerEnv, store: D1Store, d: Deps, maxRunMs 
 
 /** A35 owner alarm: no completed run ingested for ALARM_NO_RUN_MIN (45) minutes ⇒ ONE message per outage; ONE recovery message. */
 export async function checkRunAlarm(env: WorkerEnv, store: D1Store, d: Deps): Promise<'alarm' | 'recovery' | 'none'> {
-  const now = d.now(), lim = num(env.ALARM_NO_RUN_MIN, ALARM_NO_RUN_MIN_DEFAULT) * 60_000, owner = String(env.OWNER_CHAT_ID ?? '');
-  if (!owner) return 'none';
+  const now = d.now(), lim = num(env.ALARM_NO_RUN_MIN, ALARM_NO_RUN_MIN_DEFAULT) * 60_000, o = await resolveOwner(env, store);
+  if (!o) return 'none';                                                       // A40: no owner yet ⇒ no alarm sent (watch starts after /claim)
+  const owner = o.chatId;
   let watch = Number(await store.flag('watch_since'));
   if (!watch) { watch = now; await store.setFlag('watch_since', String(now), now); }
   const last = await store.lastCompletedRun(), ref = last ? Math.max(last.ingestedAt, watch) : watch;
@@ -128,7 +139,13 @@ export async function handleTelegram(req: Request, env: WorkerEnv, d: Deps): Pro
   const sec = req.headers.get('x-telegram-bot-api-secret-token') ?? '';
   if (!env.TELEGRAM_WEBHOOK_SECRET || !ctEq(sec, env.TELEGRAM_WEBHOOK_SECRET)) return { res: json(401, { error: 'unauthorized' }) };
   let u: TgUpdate; try { u = JSON.parse(await req.text()); } catch { return { res: json(200, { ok: true }) }; }   // never make Telegram retry garbage
-  const access = accessFromEnv(env as any), store = new D1Store(env.DB, d.now), t = transportFor(env, d);
+  if (!u || typeof u !== 'object') return { res: json(200, { ok: true }) };
+  const store = new D1Store(env.DB, d.now), t = transportFor(env, d);
+  // A40: /claim never reaches the bot handler (its text is never queued, forwarded or logged)
+  if (isClaimUpdate(u)) { await handleClaim(u, { store, hashHex: env.OWNER_CLAIM_SHA256, now: d.now(), send: (chat, text) => t.send(chat, text), log: d.log }); return { res: json(200, { ok: true }) }; }
+  const o = await resolveOwner(env, store);
+  if (!o) { d.log?.({ ignored: 'no_owner', update_id: typeof u.update_id === 'number' ? u.update_id : null }); return { res: json(200, { ok: true }) }; }   // silent to everyone
+  const access = withOwner(accessFromEnv(env as any, { ownerOptional: true }), o.chatId, o.userId);
   cmdBuckets ??= new TokenBuckets(num(env.BOT_CMD_PER_MIN, 20), 60_000);
   const nodes = async (asset: string) => { const f = await store.flag(`nodes:${asset}`); return f ? JSON.parse(f) as NodesSnapshot : null; };
   await routeUpdate({ access, store, limiter, now: d.now,
@@ -147,6 +164,11 @@ async function handleAdmin(req: Request, url: URL, env: WorkerEnv, d: Deps): Pro
   const v = await verifyBody(env.INGEST_HMAC_SECRET, req.headers.get(TS_HEADER), req.headers.get(SIG_HEADER), `${req.method} ${url.pathname}${url.search}`, d.now());
   if (!v.ok) return json(401, { error: 'unauthorized', reason: v.reason });
   const store = new D1Store(env.DB, d.now), now = d.now();
+  if (url.pathname === '/admin/owner') {
+    const r = await store.ownerClaim(), o = await resolveOwner(env, store);
+    return json(200, { owner: o ? o.source : null, claimed: !!r?.ownerChatId, claimedAt: r?.claimedAt ?? null, wrongAttempts: r?.wrongAttempts ?? 0, locked: !!r?.lockedAt,
+      lockedReason: r?.lockedReason ?? null, claimConfigured: /^[0-9a-fA-F]{64}$/.test(String(env.OWNER_CLAIM_SHA256 ?? '').trim()) });
+  }
   if (url.pathname === '/admin/runs') {
     const month = url.searchParams.get('month') ?? monthOf(now);
     if (!/^\d{4}-\d{2}$/.test(month)) return json(400, { error: 'bad_month' });
@@ -174,11 +196,12 @@ export async function handleFetch(req: Request, env: WorkerEnv, d: Deps, waitUnt
     if (url.pathname.startsWith('/admin/') && req.method === 'GET') return await handleAdmin(req, url, env, d);
     if (url.pathname.startsWith('/api/')) {
       if (!env.TELEGRAM_BOT_TOKEN) return json(503, { error: 'not_configured' });
-      const store = new D1Store(env.DB, d.now);
+      const store = new D1Store(env.DB, d.now), o = await resolveOwner(env, store);
+      if (!o) return json(503, { error: 'not_configured' });                                    // A40: no owner registered yet
       apiBuckets ??= new TokenBuckets(num(env.API_REQ_PER_MIN, 60), 60_000);
       const headers: Record<string, string> = {}; req.headers.forEach((v, k) => { headers[k] = v; });
       const r = await handleApi({ method: req.method, path: url.pathname + url.search, headers, body: req.method === 'GET' ? undefined : await req.text() },
-        { botToken: env.TELEGRAM_BOT_TOKEN, journal: store.journal, now: d.now, allowOrigin: env.ALERTS_APP_ORIGIN, rateLimit: apiBuckets, app: Object.assign(store, { access: accessFromEnv(env as any) }) });
+        { botToken: env.TELEGRAM_BOT_TOKEN, journal: store.journal, now: d.now, allowOrigin: env.ALERTS_APP_ORIGIN, rateLimit: apiBuckets, app: Object.assign(store, { access: withOwner(accessFromEnv(env as any, { ownerOptional: true }), o.chatId, o.userId) }) });
       return new Response(r.body === null ? null : JSON.stringify(r.body), { status: r.status, headers: r.headers });
     }
     if (url.pathname === '/health' && req.method === 'GET') return json(200, { ok: true });

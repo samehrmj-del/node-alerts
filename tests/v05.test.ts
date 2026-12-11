@@ -91,7 +91,7 @@ describe('A33 payload carries market data only', () => {
   it('runner env guard: refuses Telegram/user/dispatch variables; needs the /ingest URL and a ≥ 32-char secret', () => {
     const ok = { INGEST_URL: 'https://w.example/ingest', INGEST_HMAC_SECRET: SECRET };
     expect(runnerEnvGuard(ok)).toEqual({ url: ok.INGEST_URL, secret: SECRET });
-    for (const k of ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'OWNER_CHAT_ID', 'GH_DISPATCH_TOKEN']) expect(() => runnerEnvGuard({ ...ok, [k]: 'x' })).toThrow(/refuses/);
+    for (const k of ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'OWNER_CHAT_ID', 'GH_DISPATCH_TOKEN', 'OWNER_CLAIM_SHA256']) expect(() => runnerEnvGuard({ ...ok, [k]: 'x' })).toThrow(/refuses/);
     expect(() => runnerEnvGuard({ ...ok, INGEST_HMAC_SECRET: 'short' })).toThrow();
     expect(() => runnerEnvGuard({ ...ok, INGEST_URL: 'https://w.example/other' })).toThrow();
   });
@@ -103,7 +103,7 @@ describe('A33 D1 adapter = AppStore semantics of AppDb (in-memory SQLite fake of
     expect(readFileSync(path.join(ROOT, 'worker/schema.sql'), 'utf8')).toBe(d1Schema());
     const t = (db: any) => (db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'`).all() as any[]).map((r) => r.name).sort();
     const app = new AppDb(':memory:'), d1 = new FakeD1();
-    expect(t(d1.raw)).toEqual([...t(app.db), 'gha_runs', 'market_events'].sort());
+    expect(t(d1.raw)).toEqual([...t(app.db), 'gha_runs', 'market_events', 'owner_claim'].sort());
     expect(D1_USER_TABLES).toEqual(USER_TABLES);
   });
   it('same results as AppDb for subscribers, invites (cap, single use), revoke, pending, queue, flags, monitor, stats', async () => {
