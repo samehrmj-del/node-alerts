@@ -1,0 +1,1059 @@
+{
+ "tmp": "/tmp/alert-drill-JC1UZp",
+ "window": {
+  "start": "2026-12-10 17:47:00",
+  "end": "2026-12-11 05:32:00",
+  "outage": [
+   "2026-12-10 20:30:00",
+   "2026-12-10 22:30:00"
+  ],
+  "halt": [
+   "2026-12-11 00:35:00",
+   "2026-12-11 02:35:00"
+  ]
+ },
+ "ticks": [
+  {
+   "tick": "2026-12-10 17:47:00",
+   "runErrors": 0,
+   "events": 7,
+   "runnerDelivered": 0,
+   "suppressed": {
+    "suppressed_stale": 7
+   },
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 18:02:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 18:17:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 18:32:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 18:47:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 19:02:00",
+   "runErrors": 1,
+   "events": 1,
+   "runnerDelivered": 1,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 3,
+   "sent": 3,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 19:17:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {
+    "latency_high": "logged"
+   }
+  },
+  {
+   "tick": "2026-12-10 19:32:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 19:47:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 20:02:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 20:17:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 20:32:00",
+   "runErrors": 2,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 1,
+    "PAXGUSDT": 1
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {
+    "run_failed": "logged"
+   }
+  },
+  {
+   "tick": "2026-12-10 20:47:00",
+   "runErrors": 2,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 2,
+    "PAXGUSDT": 2
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {
+    "run_failed": "suppressed_cooldown"
+   }
+  },
+  {
+   "tick": "2026-12-10 21:02:00",
+   "runErrors": 2,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 3,
+    "PAXGUSDT": 3
+   },
+   "stale": true,
+   "guard": "pause",
+   "notices": 3,
+   "halted": false,
+   "held": "stale",
+   "fanoutQueued": 0,
+   "sent": 3,
+   "monitor": {
+    "stale_data": "logged",
+    "run_failed": "suppressed_cooldown"
+   }
+  },
+  {
+   "tick": "2026-12-10 21:17:00",
+   "runErrors": 2,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 4,
+    "PAXGUSDT": 4
+   },
+   "stale": true,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": "stale",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {
+    "run_failed": "suppressed_cooldown"
+   }
+  },
+  {
+   "tick": "2026-12-10 21:32:00",
+   "runErrors": 2,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 5,
+    "PAXGUSDT": 5
+   },
+   "stale": true,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": "stale",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {
+    "run_failed": "logged"
+   }
+  },
+  {
+   "tick": "2026-12-10 21:47:00",
+   "runErrors": 2,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 6,
+    "PAXGUSDT": 6
+   },
+   "stale": true,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": "stale",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {
+    "run_failed": "suppressed_cooldown"
+   }
+  },
+  {
+   "tick": "2026-12-10 22:02:00",
+   "runErrors": 2,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 7,
+    "PAXGUSDT": 7
+   },
+   "stale": true,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": "stale",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {
+    "run_failed": "suppressed_cooldown"
+   }
+  },
+  {
+   "tick": "2026-12-10 22:17:00",
+   "runErrors": 2,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 8,
+    "PAXGUSDT": 8
+   },
+   "stale": true,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": "stale",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {
+    "run_failed": "suppressed_cooldown"
+   }
+  },
+  {
+   "tick": "2026-12-10 22:32:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": "resume",
+   "notices": 3,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 3,
+   "monitor": {
+    "stale_recovered": "logged"
+   }
+  },
+  {
+   "tick": "2026-12-10 22:47:00",
+   "runErrors": 1,
+   "events": 1,
+   "runnerDelivered": 1,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 3,
+   "sent": 3,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 23:02:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {
+    "latency_high": "logged"
+   }
+  },
+  {
+   "tick": "2026-12-10 23:17:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 23:32:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-10 23:47:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 00:02:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 00:17:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 00:32:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 00:47:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": true,
+   "held": "halt",
+   "fanoutQueued": 0,
+   "sent": 1,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 01:02:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": true,
+   "held": "halt",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 01:17:00",
+   "runErrors": 1,
+   "events": 1,
+   "runnerDelivered": 1,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": true,
+   "held": "halt",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 01:32:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": true,
+   "held": "halt",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 01:47:00",
+   "runErrors": 1,
+   "events": 1,
+   "runnerDelivered": 1,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": true,
+   "held": "halt",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 02:02:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": true,
+   "held": "halt",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 02:17:00",
+   "runErrors": 1,
+   "events": 1,
+   "runnerDelivered": 1,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": true,
+   "held": "halt",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 02:32:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": true,
+   "held": "halt",
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 02:47:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 1,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 03:02:00",
+   "runErrors": 1,
+   "events": 1,
+   "runnerDelivered": 1,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 2,
+   "sent": 2,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 03:17:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {
+    "latency_high": "logged"
+   }
+  },
+  {
+   "tick": "2026-12-11 03:32:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 03:47:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 04:02:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 04:17:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 04:32:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 04:47:00",
+   "runErrors": 1,
+   "events": 1,
+   "runnerDelivered": 1,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 2,
+   "sent": 2,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 05:02:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {
+    "latency_high": "logged"
+   }
+  },
+  {
+   "tick": "2026-12-11 05:17:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  },
+  {
+   "tick": "2026-12-11 05:32:00",
+   "runErrors": 0,
+   "events": 0,
+   "runnerDelivered": 0,
+   "suppressed": {},
+   "lag": {
+    "BTCUSDT": 0,
+    "PAXGUSDT": 0
+   },
+   "stale": false,
+   "guard": null,
+   "notices": 0,
+   "halted": false,
+   "held": null,
+   "fanoutQueued": 0,
+   "sent": 0,
+   "monitor": {}
+  }
+ ],
+ "users": {
+  "A": {
+   "total": 6,
+   "pause": 1,
+   "resume": 1,
+   "alerts": 4,
+   "times": [
+    "2026-12-10 19:02:30 🔷 بیت‌کوین (BTC/USDT) | رسیدن قیمت به گره قوی (از بالا ↘)",
+    "2026-12-10 21:02:30 ⏸ هشدارها موقتاً متوقف شد: داده بازار از منبع با تأخیر می‌رسد. وقتی دا",
+    "2026-12-10 22:32:30 ▶️ داده بازار دوباره به‌روز است؛ ادامه هشدارها از کندل‌های تازه.",
+    "2026-12-10 22:47:30 🔷 بیت‌کوین (BTC/USDT) | رسیدن قیمت به گره قوی (از پایین ↗)",
+    "2026-12-11 03:02:30 🔷 بیت‌کوین (BTC/USDT) | برگشت به ناحیه شکسته (ریتست) — شکست قبلی رو ب",
+    "2026-12-11 04:47:30 🔷 بیت‌کوین (BTC/USDT) | رسیدن قیمت به گره قوی (از بالا ↘)"
+   ]
+  },
+  "B": {
+   "total": 6,
+   "pause": 1,
+   "resume": 1,
+   "alerts": 4,
+   "times": [
+    "2026-12-10 19:02:30 🔷 بیت‌کوین (BTC/USDT) | رسیدن قیمت به گره قوی (از بالا ↘)",
+    "2026-12-10 21:02:30 ⏸ هشدارها موقتاً متوقف شد: داده بازار از منبع با تأخیر می‌رسد. وقتی دا",
+    "2026-12-10 22:32:30 ▶️ داده بازار دوباره به‌روز است؛ ادامه هشدارها از کندل‌های تازه.",
+    "2026-12-10 22:47:30 🔷 بیت‌کوین (BTC/USDT) | رسیدن قیمت به گره قوی (از پایین ↗)",
+    "2026-12-11 03:02:30 🔷 بیت‌کوین (BTC/USDT) | برگشت به ناحیه شکسته (ریتست) — شکست قبلی رو ب",
+    "2026-12-11 04:47:30 🔷 بیت‌کوین (BTC/USDT) | رسیدن قیمت به گره قوی (از بالا ↘)"
+   ]
+  },
+  "C": {
+   "total": 4,
+   "pause": 1,
+   "resume": 1,
+   "alerts": 2,
+   "times": [
+    "2026-12-10 19:02:30 🔷 بیت‌کوین (BTC/USDT) | رسیدن قیمت به گره قوی (از بالا ↘)",
+    "2026-12-10 21:02:30 ⏸ هشدارها موقتاً متوقف شد: داده بازار از منبع با تأخیر می‌رسد. وقتی دا",
+    "2026-12-10 22:32:30 ▶️ داده بازار دوباره به‌روز است؛ ادامه هشدارها از کندل‌های تازه.",
+    "2026-12-10 22:47:30 🔷 بیت‌کوین (BTC/USDT) | رسیدن قیمت به گره قوی (از پایین ↗)"
+   ]
+  },
+  "owner": {
+   "total": 2,
+   "pause": 0,
+   "resume": 0,
+   "alerts": 2,
+   "times": [
+    "2026-12-11 00:47:30 ⛔️ ارسال هشدار به همه کاربران متوقف شد (رانر همچنان محاسبه و لاگ می‌کن",
+    "2026-12-11 02:47:30 ▶️ ارسال هشدار به کاربران از سر گرفته شد (هشدارهای قدیمی‌تر از ۳۰ دقیق"
+   ]
+  }
+ },
+ "monitor": [
+  {
+   "at": "2026-12-10 19:17:30",
+   "class": "latency_high",
+   "text": "🛠 پایش: تأخیر بالا\n3 ارسال با تأخیر بیش از 120 ثانیه (بیشینه 150 ثانیه)"
+  },
+  {
+   "at": "2026-12-10 20:32:30",
+   "class": "run_failed",
+   "text": "🛠 پایش: اجرای ناموفق رانر\nآخرین اجرا: source_outage BTCUSDT، source_outage PAXGUSDT"
+  },
+  {
+   "at": "2026-12-10 21:02:30",
+   "class": "stale_data",
+   "text": "🛠 پایش: داده کهنه (توقف هشدارها)\nتأخیر داده: BTCUSDT: 3 کندل، PAXGUSDT: 3 کندل. اعلان توقف برای 3 کاربر در صف."
+  },
+  {
+   "at": "2026-12-10 21:32:30",
+   "class": "run_failed",
+   "text": "🛠 پایش: اجرای ناموفق رانر (+3 تکرار جمع‌شده از اعلان قبلی)\nآخرین اجرا: source_outage BTCUSDT، source_outage PAXGUSDT"
+  },
+  {
+   "at": "2026-12-10 22:32:30",
+   "class": "stale_recovered",
+   "text": "🛠 پایش: داده دوباره به‌روز\nداده به‌روز شد (BTCUSDT: 0 کندل، PAXGUSDT: 0 کندل). اعلان ادامه برای 3 کاربر در صف."
+  },
+  {
+   "at": "2026-12-10 23:02:30",
+   "class": "latency_high",
+   "text": "🛠 پایش: تأخیر بالا\n3 ارسال با تأخیر بیش از 120 ثانیه (بیشینه 150 ثانیه)"
+  },
+  {
+   "at": "2026-12-11 03:17:30",
+   "class": "latency_high",
+   "text": "🛠 پایش: تأخیر بالا\n2 ارسال با تأخیر بیش از 120 ثانیه (بیشینه 150 ثانیه)"
+  },
+  {
+   "at": "2026-12-11 05:02:30",
+   "class": "latency_high",
+   "text": "🛠 پایش: تأخیر بالا\n2 ارسال با تأخیر بیش از 120 ثانیه (بیشینه 150 ثانیه)"
+  }
+ ],
+ "ownerEvents": [
+  "2026-12-11 00:47:00 مالک: /halt",
+  "2026-12-11 02:47:00 مالک: /resume"
+ ],
+ "runnerAlerts": 14,
+ "ignored": 0,
+ "liveDir": "store"
+}

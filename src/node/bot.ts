@@ -10,6 +10,7 @@ import type { Role, TgUpdate } from '../alert/receive.js';
 import { updateText } from '../alert/receive.js';
 import { handleCommand, HELP, type NodesProvider } from '../alert/commands.js';
 import { PRIVACY_FA, POLICY_VERSION, ACCEPT_BUTTON, ACCEPT_CALLBACK, startText } from '../alert/privacy.js';
+import { TokenBuckets } from '../alert/ratelimit.js';
 import { parseSwitch, setSwitch, getSwitch, parseQuiet, settingsText, SWITCHES, SETTING_LABEL, type Switch } from '../alert/settings.js';
 
 export type Buttons = { text: string; callback_data: string }[][];
@@ -17,11 +18,19 @@ export interface BotDeps {
   db: AppDb; now: () => number; ownerUserId: string; nodes?: NodesProvider;
   /** direct send that leaves no row behind (used only for the /delete confirmation) */
   sendDirect: (chatId: string, text: string) => Promise<void> | void;
+  /** A28: max accepted non-owner users (env BETA_CAP, default 20) */
+  betaCap?: number;
+  /** A28: per-user command rate limit (default 20 per minute); one «slow down» reply per minute, then silent */
+  cmdLimiter?: TokenBuckets;
 }
+const warned = new WeakMap<TokenBuckets, Map<string, number>>();
+export const BETA_FULL_FA = 'ظرفیت آزمایش بسته فعلاً پر است؛ به محض باز شدن جا خبر می‌دهیم. ممنون از صبرت 🙏';
+export const SLOW_FA = '⏳ پیام‌ها زیاد است؛ یک دقیقه صبر کن و دوباره بفرست.';
 export const privacyPlain = () => PRIVACY_FA.replace(/^# /m, '🔒 ').replace(/\*\*/g, '');
 export const ADMIN_HELP = ['فرمان‌های مدیر (آمار کلی؛ بدون دسترسی به ژورنال یا تنظیمات کاربران):',
   '/invite — ساخت کد دعوت یک‌بارمصرف (لینک: t.me/<bot>?start=کد)', '/invite شناسه‌عددی — افزودن کاربر به فهرست مجاز',
-  '/revoke کد|شناسه — باطل‌کردن کد یا حذف از فهرست مجاز', '/invites — فهرست دعوت‌ها', '/health — آمار کلی ۲۴ ساعت اخیر'].join('\n');
+  '/revoke کد|شناسه — باطل‌کردن کد یا حذف از فهرست مجاز', '/invites — فهرست دعوت‌ها', '/health — آمار کلی ۲۴ ساعت اخیر',
+  '/halt — توقف سراسری ارسال هشدار به کاربران (محاسبه و لاگ ادامه دارد) | /resume — ادامه'].join('\n');
 const USER_HELP = [HELP, '/settings — تنظیمات هشدار (روشن/خاموش)', '/on نام | /off نام | /quiet 23:00-07:00 | /quiet off',
   '/privacy — حریم خصوصی', '/stop — توقف هشدارها (داده‌ها می‌ماند)', '/delete — حذف کامل همه داده‌های تو', '/contact پیام — پیام به مدیر ربات'].join('\n');
 const settingsButtons = (s: Parameters<typeof getSwitch>[0]): Buttons => {
@@ -35,11 +44,19 @@ export async function handleBotUpdate(role: Role, uid: string, u: TgUpdate, d: B
   const reply = (text: string, buttons?: Buttons) => { d.db.enqueue({ alertKey: key, userId: uid, kind: 'reply', text, buttons, eventAt: now, now }); };
   const sub = () => d.db.subscriber(uid);
   const accepted = () => { const s = sub(); return !!s?.acceptedAt && s.policyVersion === POLICY_VERSION; };
+  if (d.cmdLimiter) {                                                     // A28 per-user command rate limit
+    const wait = d.cmdLimiter.take(uid, now);
+    if (wait > 0) { let w = warned.get(d.cmdLimiter); if (!w) warned.set(d.cmdLimiter, w = new Map());
+      const lw = w.get(uid); if (lw === undefined || now - lw >= 60_000) { w.set(uid, now); reply(SLOW_FA); } return; }
+  }
 
   // ── buttons ────────────────────────────────────────────────────
   const data = u.callback_query?.data;
   if (data !== undefined) {
-    if (data === ACCEPT_CALLBACK) { d.db.accept(uid, POLICY_VERSION, now); const s = sub()!;
+    if (data === ACCEPT_CALLBACK) {
+      const prev = sub();
+      if (role !== 'admin' && !prev?.acceptedAt && d.db.acceptedCount(d.ownerUserId) >= (d.betaCap ?? 20)) return reply(BETA_FULL_FA);   // A28 cap
+      d.db.accept(uid, POLICY_VERSION, now); const s = sub()!;
       return reply(`✅ پذیرش ثبت شد (${POLICY_VERSION}). هشدارها برایت روشن است.\n\n${settingsText(s.settings)}`, settingsButtons(s.settings)); }
     if (data.startsWith('tog:')) {
       const k = parseSwitch(data.slice(4)), s = sub();
@@ -90,7 +107,7 @@ export async function handleBotUpdate(role: Role, uid: string, u: TgUpdate, d: B
       if (uid !== d.ownerUserId) d.db.enqueue({ alertKey: `contact:${uid}:${u.update_id}`, userId: d.ownerUserId, kind: 'contact', text: `📩 پیام کاربر ${uid}:\n${msg.slice(0, 1500)}`, eventAt: now, now });
       return reply('پیامت برای مدیر ربات فرستاده شد.');
     }
-    case '/invite': case '/revoke': case '/invites': case '/health':
+    case '/invite': case '/revoke': case '/invites': case '/health': case '/halt': case '/resume':
       if (role !== 'admin') return reply('فرمان ناشناخته. /help را ببین.');
       return reply(adminCommand(cmd, rest, d, now));
   }
@@ -106,6 +123,8 @@ export async function handleBotUpdate(role: Role, uid: string, u: TgUpdate, d: B
 
 /** Admin commands: invite list management + aggregate health only. No command reads another user's journal or settings. */
 export function adminCommand(cmd: string, a: string[], d: BotDeps, now: number): string {
+  if (cmd === '/halt') { d.db.setFlag('halt', JSON.stringify({ at: now }), now); return '⛔️ ارسال هشدار به همه کاربران متوقف شد (رانر همچنان محاسبه و لاگ می‌کند). ادامه: /resume'; }
+  if (cmd === '/resume') { const was = d.db.halted(); d.db.setFlag('halt', null, now); return was ? '▶️ ارسال هشدار به کاربران از سر گرفته شد (هشدارهای قدیمی‌تر از ۳۰ دقیقه فرستاده نمی‌شوند).' : 'ارسال متوقف نبود.'; }
   if (cmd === '/invite') {
     if (a[0]) { if (!/^\d{1,20}$/.test(a[0])) return 'شناسه عددی نامعتبر'; d.db.allow(a[0], now, 'admin'); return `✅ کاربر ${a[0]} به فهرست مجاز افزوده شد.`; }
     const c = d.db.createCode(now); return `🎟 کد دعوت یک‌بارمصرف: ${c}\nلینک: https://t.me/<bot>?start=${c}`;

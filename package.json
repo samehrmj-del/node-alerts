@@ -41,7 +41,8 @@
     "hooks:install": "git config core.hooksPath scripts/git-hooks",
     "alerts:fanout": "tsx scripts/alerts-fanout.ts",
     "alerts:bot": "tsx scripts/alerts-bot.ts",
-    "public:scan": "tsx scripts/public-scan.ts"
+    "public:scan": "tsx scripts/public-scan.ts",
+    "drill": "tsx scripts/drill.ts"
   },
   "keywords": [],
   "author": "",

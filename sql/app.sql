@@ -68,3 +68,26 @@ CREATE TABLE IF NOT EXISTS fanout_done (
   at        INTEGER NOT NULL,
   recipients INTEGER NOT NULL
 );
+-- Global switches (A26–A29): owner kill switch, stale-data outage state, monitoring cooldowns. No user ids.
+CREATE TABLE IF NOT EXISTS flags (
+  key        TEXT PRIMARY KEY,
+  value      TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+-- Owner monitoring lane (A29): separate from user fan-out; only ever sent to the owner chat. No user ids.
+CREATE TABLE IF NOT EXISTS monitor_outbox (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  class      TEXT NOT NULL,
+  text       TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  status     TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','sent','failed')),
+  attempts   INTEGER NOT NULL DEFAULT 0,
+  next_at    INTEGER NOT NULL,
+  sent_at    INTEGER
+);
+CREATE TABLE IF NOT EXISTS monitor_state (
+  class        TEXT PRIMARY KEY,
+  last_emit_at INTEGER NOT NULL,
+  suppressed   INTEGER NOT NULL DEFAULT 0,
+  last_detail  TEXT
+);

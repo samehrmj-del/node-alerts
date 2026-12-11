@@ -15,6 +15,7 @@ import type { JournalStore } from './journal-store.js';
 import { isOwner, type AccessCfg } from './receive.js';
 import { PRIVACY_FA, POLICY_VERSION, BETA_CLOSED_FA } from './privacy.js';
 import { parseSwitch, setSwitch, parseQuiet, type UserSettings } from './settings.js';
+import type { TokenBuckets } from './ratelimit.js';
 
 export interface ApiReq { method: string; path: string; headers: Record<string, string | undefined>; body?: string }
 export interface ApiRes { status: number; body: unknown; headers: Record<string, string> }
@@ -28,8 +29,11 @@ export interface AppApi {
   setSettings(uid: string, s: UserSettings, now: number): unknown;
   listInvites(): P<unknown>; createCode(now: number): P<string>; allow(uid: string, now: number, source?: 'admin' | 'code'): unknown;
   revoke(x: string, now: number): P<'code' | 'user' | null>; stats(from: number, to: number): P<unknown>;
+  acceptedCount(excludeUserId?: string): P<number>;
 }
-export interface ApiDeps { botToken: string; journal: JournalStore; now: () => number; maxAgeSec?: number; allowOrigin?: string; app?: AppApi }
+export interface ApiDeps { botToken: string; journal: JournalStore; now: () => number; maxAgeSec?: number; allowOrigin?: string; app?: AppApi;
+  /** A28: per-user token bucket (e.g. 60 requests / minute) → 429 + retry-after */
+  rateLimit?: TokenBuckets }
 
 const json = (status: number, body: unknown, d: ApiDeps): ApiRes => ({ status, body, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store',
   ...(d.allowOrigin ? { 'access-control-allow-origin': d.allowOrigin, 'access-control-allow-headers': 'authorization, x-telegram-init-data, content-type', 'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS', vary: 'origin' } : {}) } });
@@ -47,6 +51,7 @@ export async function handleApi(req: ApiReq, d: ApiDeps): Promise<ApiRes> {
   const v = await verifyInitData(initDataFrom(req.headers), d.botToken, d.now(), d.maxAgeSec ?? 3600);
   if (!v.ok) return json(401, { error: 'unauthorized', reason: v.reason }, d);
   const uid = v.data.userId;
+  if (d.rateLimit) { const w = d.rateLimit.take(uid, d.now()); if (w > 0) { const r = json(429, { error: 'rate_limited', retryAfterSec: Math.ceil(w / 1000) }, d); r.headers['retry-after'] = String(Math.ceil(w / 1000)); return r; } }
   if (d.app) { const r = await appRoutes(req, path, uid, d.app, d); if (r) return r; }
   if (req.method !== 'GET') return json(405, { error: 'method_not_allowed' }, d);
   if (path === '/api/me') return json(200, { userId: uid }, d);
@@ -78,6 +83,8 @@ async function appRoutes(req: ApiReq, path: string, uid: string, app: AppApi, d:
   }
   if (path === '/api/accept' && req.method === 'POST') {
     if (body.policyVersion !== POLICY_VERSION || body.accept !== true) return json(400, { error: 'policy_version_mismatch', policyVersion: POLICY_VERSION }, d);
+    const prev = await sub();
+    if (!admin && !prev?.acceptedAt && (await app.acceptedCount(app.access.ownerUserId)) >= app.access.betaCap) return json(403, { error: 'beta_full' }, d);   // A28
     await app.ensureSubscriber(uid, now); await app.accept(uid, POLICY_VERSION, now); return json(200, { ok: true, acceptedAt: now, policyVersion: POLICY_VERSION }, d);
   }
   if (path === '/api/settings') {

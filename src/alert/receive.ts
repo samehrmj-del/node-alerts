@@ -15,8 +15,9 @@ export interface TgUpdate { update_id: number; message?: TgMessage; edited_messa
 export type Role = 'admin' | 'user';
 export type IgnoreReason = 'beta_closed' | 'no_user' | 'not_private' | 'beta_closed_rate_limited';
 export interface IgnoredLog { at: number; update_id: number | null; reason: IgnoreReason }
-export interface AccessStore { isAllowlisted(uid: string): boolean | Promise<boolean>; redeemCode(code: string, uid: string, now: number): boolean | Promise<boolean> }
-export interface AccessCfg { ownerChatId: string; ownerUserId: string; betaOpen: boolean }
+export interface AccessStore { isAllowlisted(uid: string): boolean | Promise<boolean>; redeemCode(code: string, uid: string, now: number, cap?: number): boolean | Promise<boolean> }
+/** betaCap (A28, env BETA_CAP, default 20): max invited users (redeemed codes) and max accepted non-owner users. */
+export interface AccessCfg { ownerChatId: string; ownerUserId: string; betaOpen: boolean; betaCap: number }
 
 const ID = /^-?\d{1,20}$/;
 /** Chat id an update came from (message, edited message, or the message under a callback button). */
@@ -39,7 +40,9 @@ export function accessFromEnv(env: Record<string, string | undefined>): AccessCf
   if (!ID.test(raw)) throw new Error('OWNER_CHAT_ID is not set (or not a numeric chat id) — Telegram receive handler refuses to start');
   const ou = (env.OWNER_USER_ID ?? '').trim();
   if (ou && !ID.test(ou)) throw new Error('OWNER_USER_ID must be a numeric Telegram user id');
-  return { ownerChatId: raw, ownerUserId: ou || raw, betaOpen: (env.BETA_OPEN ?? '0').trim() === '1' };
+  const cap = (env.BETA_CAP ?? '20').trim();
+  if (!/^\d{1,6}$/.test(cap)) throw new Error('BETA_CAP must be a non-negative integer');
+  return { ownerChatId: raw, ownerUserId: ou || raw, betaOpen: (env.BETA_OPEN ?? '0').trim() === '1', betaCap: Number(cap) };
 }
 export const isOwner = (a: AccessCfg, uid: string | null) => uid !== null && uid === a.ownerUserId;
 
@@ -52,7 +55,7 @@ export async function classify(a: AccessCfg, store: AccessStore, u: TgUpdate, no
   if (!a.betaOpen) return { role: null, reason: 'beta_closed', uid };
   if (await store.isAllowlisted(uid)) return { role: 'user', uid };
   const m = /^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{4,64})$/.exec(updateText(u));
-  if (m && await store.redeemCode(m[1], uid, now)) return { role: 'user', uid };
+  if (m && await store.redeemCode(m[1], uid, now, a.betaCap)) return { role: 'user', uid };
   return { role: null, reason: 'beta_closed', uid };
 }
 

@@ -2,8 +2,9 @@
 
 The research and alert rules of this project were fixed **before** any result they govern was looked at. Each step was committed and
 tagged in the **private archive repository**, which is retained unchanged (its history is never rewritten). The hashes below refer to
-that private archive. The public repository is a fresh, history-free copy (personal names replaced, no data), so its own commit and
-file hashes differ; verification is done against the private archive.
+that private archive. This record is kept only beside the private archive (it is not part of the public repository). The public repository is a fresh,
+history-free copy (personal names replaced, no data), so its own commit and file hashes differ; verification is done against the
+private archive.
 
 قواعد پژوهش و هشدار این پروژه **پیش از** دیدن هر نتیجه‌ای که به آن‌ها وابسته است، در مخزن **آرشیو خصوصی** commit و برچسب خوردند؛
 آن مخزن بدون تغییر نگه داشته می‌شود (تاریخچه بازنویسی نمی‌شود). هش‌های زیر به همان آرشیو خصوصی اشاره دارند.
@@ -18,8 +19,10 @@ file hashes differ; verification is done against the private archive.
 | `alert-v0.2` | annotated | `062847cb0729c8fd39b69b17b303d024df4ae742` | `ef0093d86e322f1ac98c8b9a677c55b2a6020374` | 2026-12-11 01:19:57 | 1796951997 | alert v0.2 (A9–A14), thresholds unchanged |
 | `alert-v0.3` | annotated | `49dc9e1b7972449910b4bf771e103a3ae4022c48` | `f53c66b8ec772eec6a10ff5cfcbdb3011975963c` | 2026-12-11 01:33:32 | 1796952812 | alert v0.3 (A15–A20), thresholds unchanged |
 | `alert-v0.4` | annotated | `d1cfc0a576490fbbbe81d92a2725e4afe84057d7` | `7511a4702ba600b533c042fc71031e679b1e8274` | 2026-12-11 02:03:53 | 1796954633 | multi-user closed beta (A21–A25), thresholds unchanged |
+| `beta-criteria-v1` | annotated | `a7c98a8beb2f23750476bbe2317ea55e3c166a64` | `67a75d70272e51f164dcb215f0ed74ee69682b35` | 2026-12-11 02:04:35 | 1796954675 | closed-beta exit criteria v1 (`docs/beta-exit-criteria.md`, SHA-256 `188f10d53f7a1212048a99c46385d6c4a14b733d7ec524815f2423c0ebc5efcb`) — before any beta data; cannot be loosened |
+| `alert-v0.4.1` | annotated | see the commit after it (a commit cannot contain its own hash) | — | — | — | kill switch, stale-data guard, beta cap, rate limits, owner monitoring lane, drill (A26–A30); thresholds unchanged |
 
-The `alert-v0.4` row was filled in by the commit after the tagged one (a commit cannot contain its own hash).
+The `alert-v0.4` / `alert-v0.4.1` rows are filled in by the commit after the tagged one (a commit cannot contain its own hash).
 
 Times: Tehran = UTC + 03:30 (e.g. `config-v1` 2026-12-10 21:32:38 Tehran). For lightweight tags git stores no tagger date, so the
 committer date of the tagged commit is given.

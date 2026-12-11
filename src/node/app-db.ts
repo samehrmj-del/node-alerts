@@ -15,7 +15,8 @@ export type SubStatus = 'pending' | 'active' | 'stopped' | 'blocked';
 export interface Subscriber { userId: string; status: SubStatus; settings: UserSettings; acceptedAt: number | null; policyVersion: string | null; createdAt: number; updatedAt: number }
 export interface QueueRow { id: number; alert_key: string; user_id: string; kind: string; priority: number; text: string; buttons: string | null; event_at: number;
   created_at: number; status: string; attempts: number; next_at: number; sent_at: number | null; last_error: string | null }
-export interface EnqueueIn { alertKey: string; userId: string; text: string; eventAt: number; kind?: 'alert' | 'reply' | 'contact'; buttons?: unknown; now: number }
+export type QueueKind = 'alert' | 'reply' | 'contact' | 'notice' | 'monitor';
+export interface EnqueueIn { alertKey: string; userId: string; text: string; eventAt: number; kind?: QueueKind; buttons?: unknown; now: number }
 /** Tables (and the column) holding a user id — all are cleared by deleteUser. */
 export const USER_TABLES: [string, string][] = [['subscribers', 'user_id'], ['allowlist', 'user_id'], ['send_queue', 'user_id'], ['send_log', 'user_id'],
   ['pending_actions', 'user_id'], ['journal_trades', 'user_id'], ['invite_codes', 'used_by']];
@@ -57,8 +58,9 @@ export class AppDb {
     this.db.prepare('INSERT INTO invite_codes(code,created_at) VALUES (?,?)').run(code, now); return code;
   }
   /** Single use: a valid, unused, unrevoked code allowlists the user. */
-  redeemCode(code: string, uid: string, now: number): boolean {
+  redeemCode(code: string, uid: string, now: number, cap = Infinity): boolean {
     return this.db.transaction(() => {
+      if (!this.isAllowlisted(uid) && this.allowlistCount() >= cap) return false;   // A28: beta full → code stays unused
       const r = this.db.prepare(`UPDATE invite_codes SET used_by=?, used_at=? WHERE code=? AND used_by IS NULL AND revoked_at IS NULL`).run(uid, now, code);
       if (!r.changes) return false;
       this.allow(uid, now, 'code'); return true;
@@ -99,10 +101,24 @@ export class AppDb {
   alertsQueuedSince(uid: string, from: number): number {
     return (this.db.prepare(`SELECT COUNT(*) n FROM send_queue WHERE user_id=? AND kind='alert' AND created_at>=? AND status IN ('queued','sent')`).get(uid, from) as any).n;
   }
-  dueRows(now: number, limit = 200): QueueRow[] {
-    return this.db.prepare(`SELECT * FROM send_queue WHERE status='queued' AND next_at<=? ORDER BY priority, next_at, id LIMIT ?`).all(now, limit) as QueueRow[];
+  /** `holdAlerts` (kill switch / stale-data guard, A26/A27): alert rows stay queued and are not returned (they age out after 30 min). */
+  dueRows(now: number, limit = 200, holdAlerts = false): QueueRow[] {
+    return this.db.prepare(`SELECT * FROM send_queue WHERE status='queued' AND next_at<=? ${holdAlerts ? "AND kind<>'alert'" : ''} ORDER BY priority, next_at, id LIMIT ?`).all(now, limit) as QueueRow[];
   }
-  nextDueAt(): number | null { const r: any = this.db.prepare(`SELECT MIN(next_at) t FROM send_queue WHERE status='queued'`).get(); return r?.t ?? null; }
+  nextDueAt(holdAlerts = false): number | null { const r: any = this.db.prepare(`SELECT MIN(next_at) t FROM send_queue WHERE status='queued' ${holdAlerts ? "AND kind<>'alert'" : ''}`).get(); return r?.t ?? null; }
+
+  // ── global flags (A26–A29) ─────────────────────────────────────
+  flag(key: string): string | null { const r: any = this.db.prepare('SELECT value FROM flags WHERE key=?').get(key); return r ? r.value : null; }
+  setFlag(key: string, value: string | null, now: number) {
+    if (value === null) this.db.prepare('DELETE FROM flags WHERE key=?').run(key);
+    else this.db.prepare('INSERT INTO flags(key,value,updated_at) VALUES (?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at').run(key, value, now);
+  }
+  halted(): boolean { return this.flag('halt') !== null; }
+  /** A28: beta capacity = non-owner users who accepted (any status; deleted users free their seat). */
+  acceptedCount(excludeUserId?: string): number {
+    return (this.db.prepare(`SELECT COUNT(*) n FROM subscribers WHERE accepted_at IS NOT NULL AND user_id<>?`).get(excludeUserId ?? '') as any).n;
+  }
+  allowlistCount(excludeUserId?: string): number { return (this.db.prepare(`SELECT COUNT(*) n FROM allowlist WHERE user_id<>?`).get(excludeUserId ?? '') as any).n; }
   update(id: number, f: Partial<Pick<QueueRow, 'status' | 'attempts' | 'next_at' | 'sent_at' | 'last_error' | 'text'>>) {
     const k = Object.keys(f); if (!k.length) return;
     this.db.prepare(`UPDATE send_queue SET ${k.map((x) => `${x}=@${x}`).join(',')} WHERE id=@id`).run({ ...f, id });

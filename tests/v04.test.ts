@@ -41,7 +41,7 @@ describe('A21 closed-beta access router', () => {
   it('needs a numeric OWNER_CHAT_ID; BETA_OPEN defaults to 0', async () => {
     expect(() => accessFromEnv({})).toThrow(/OWNER_CHAT_ID/);
     expect(() => accessFromEnv({ OWNER_CHAT_ID: 'x' })).toThrow(/OWNER_CHAT_ID/);
-    expect(accessFromEnv({ OWNER_CHAT_ID: OWNER })).toEqual({ ownerChatId: OWNER, ownerUserId: OWNER, betaOpen: false });
+    expect(accessFromEnv({ OWNER_CHAT_ID: OWNER })).toEqual({ ownerChatId: OWNER, ownerUserId: OWNER, betaOpen: false, betaCap: 20 });
     expect(accessFromEnv({ OWNER_CHAT_ID: OWNER, BETA_OPEN: 'yes' }).betaOpen).toBe(false);
     expect(accessFromEnv({ OWNER_CHAT_ID: OWNER, BETA_OPEN: '1' }).betaOpen).toBe(true);
     let called = 0;

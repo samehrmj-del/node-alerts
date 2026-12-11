@@ -17,6 +17,8 @@ export interface DrainOpts {
   perChatMs?: number; globalPerSec?: number; maxAgeMs?: number; maxAttempts?: number; backoffBaseMs?: number; backoffMaxMs?: number;
   /** stop after this much (clock) time even if rows remain queued for later (default: until nothing is queued) */
   maxRunMs?: number;
+  /** A26/A27: kill switch or stale-data guard active ⇒ alert rows are held (not sent); replies/notices still go */
+  holdAlerts?: boolean;
 }
 export interface DrainSummary { sent: number; dropped_stale: number; failed: number; blocked: number; retries429: number; retriesError: number; unsubscribed: number }
 
@@ -49,9 +51,9 @@ export async function drainQueue(o: DrainOpts): Promise<DrainSummary> {
     let now = o.clock();
     if (o.maxRunMs !== undefined && now - t0 >= o.maxRunMs) break;
     if (now < pauseUntil) { await o.sleep(pauseUntil - now); continue; }
-    const due = db.dueRows(now);
+    const due = db.dueRows(now, 200, !!o.holdAlerts);
     if (!due.length) {
-      const nx = db.nextDueAt(); if (nx === null) break;
+      const nx = db.nextDueAt(!!o.holdAlerts); if (nx === null) break;
       const wait = Math.max(1, nx - now);
       if (o.maxRunMs !== undefined && now + wait - t0 > o.maxRunMs) break;
       await o.sleep(wait); continue;

@@ -17,8 +17,10 @@ export interface FanoutOpts {
   /** message for an event without a stored message (e.g. owner-cap suppressed) — must not fetch anything (no Toman line) */
   format: (ev: AlertEvent) => string;
   excludeUserIds?: string[];
+  /** A27: stale-data guard tripped ⇒ nothing is fanned out (events stay un-done; they age out after max_alert_age_min) */
+  stale?: boolean;
 }
-export interface FanoutSummary { events: number; skippedDone: number; skippedStale: number; queued: number; filtered: Record<FilterReason | 'daily_cap' | 'excluded' | 'banned_text', number> }
+export interface FanoutSummary { held?: 'halt' | 'stale'; events: number; skippedDone: number; skippedStale: number; queued: number; filtered: Record<FilterReason | 'daily_cap' | 'excluded' | 'banned_text', number> }
 /** Log statuses whose event was a real, timely event (owner-channel delivery or owner cap) → eligible for fan-out. */
 export const FANOUT_STATUSES = new Set(['dry_run', 'sent', 'suppressed_cap', 'send_failed']);
 export const withoutToman = (msg: string) => msg.split('\n').filter((l) => !l.startsWith('💱')).join('\n');
@@ -31,6 +33,8 @@ export function eventsFromLog(rows: any[]): LoggedEvent[] {
 
 export function fanout(o: FanoutOpts): FanoutSummary {
   const S: FanoutSummary = { events: 0, skippedDone: 0, skippedStale: 0, queued: 0, filtered: { symbol_off: 0, event_off: 0, quiet_hours: 0, daily_cap: 0, excluded: 0, banned_text: 0 } };
+  if (o.db.halted()) return { ...S, held: 'halt' };                       // A26 owner kill switch
+  if (o.stale) return { ...S, held: 'stale' };                            // A27 stale-data guard
   const subs = o.db.activeSubscribers(), dayStart = Math.floor(o.now / 86_400_000) * 86_400_000, excl = new Set(o.excludeUserIds ?? []);
   for (const { ev, message } of [...o.events].sort((a, b) => a.ev.asOf - b.ev.asOf || a.ev.key.localeCompare(b.ev.key))) {
     if (o.db.fanoutDone(ev.key)) { S.skippedDone++; continue; }
