@@ -1,0 +1,30 @@
+# Pre-registration record / سند پیش‌ثبت
+
+The research and alert rules of this project were fixed **before** any result they govern was looked at. Each step was committed and
+tagged in the **private archive repository**, which is retained unchanged (its history is never rewritten). The hashes below refer to
+that private archive. The public repository is a fresh, history-free copy (personal names replaced, no data), so its own commit and
+file hashes differ; verification is done against the private archive.
+
+قواعد پژوهش و هشدار این پروژه **پیش از** دیدن هر نتیجه‌ای که به آن‌ها وابسته است، در مخزن **آرشیو خصوصی** commit و برچسب خوردند؛
+آن مخزن بدون تغییر نگه داشته می‌شود (تاریخچه بازنویسی نمی‌شود). هش‌های زیر به همان آرشیو خصوصی اشاره دارند.
+
+| Tag | Kind | Commit (full SHA-1) | Tag object (SHA-1) | Tagger date (UTC) | Unix | What was fixed |
+|---|---|---|---|---|---|---|
+| `config-v1` | annotated | `b01ad59ba9acc1f9f84f2a384237bcec1ea828dc` | `32e4306f68bb7bc844e325a008e197ce19313644` | 2026-12-10 18:02:38 | 1796925758 | locked strategy config v1 (score normalisation, veto, clamp, live sources) |
+| `step4` | annotated | `198ba30d707cc2eb746fa4ca960a39e9d764a2f1` | `40a3f2ccf9094c674656d85cba475276a77a4236` | 2026-12-10 18:51:42 | 1796928702 | step-4 simulator results + report generator |
+| `research-prereg-1` | lightweight | `c8347ea7b48e6df15dc01ab6cae73bebf35fa60e` | — (no tag object; committer date) | 2026-12-11 00:08:25 | 1796947705 | gate-1 definition, verdict mapping, holdout SHA256 manifest — before any gate number |
+| `gate1-result` | lightweight | `948c5aac63dddc6b0265d0c57387a5404ef94ef2` | — (no tag object; committer date) | 2026-12-11 00:14:04 | 1796948044 | gate-1 result (verdict FAIL_BOTH) |
+| `alert-v0-spec` | lightweight | `10bc2780db1f48f3f61b1d59fc2d20ab7d733bd8` | — (no tag object; committer date) | 2026-12-11 00:30:09 | 1796949009 | info-only alert rules A0–A8 + thresholds — before any alert output |
+| `alert-v0.2` | annotated | `062847cb0729c8fd39b69b17b303d024df4ae742` | `ef0093d86e322f1ac98c8b9a677c55b2a6020374` | 2026-12-11 01:19:57 | 1796951997 | alert v0.2 (A9–A14), thresholds unchanged |
+| `alert-v0.3` | annotated | `49dc9e1b7972449910b4bf771e103a3ae4022c48` | `f53c66b8ec772eec6a10ff5cfcbdb3011975963c` | 2026-12-11 01:33:32 | 1796952812 | alert v0.3 (A15–A20), thresholds unchanged |
+| `alert-v0.4` | annotated | the commit that adds this row (hashes filled in by the next commit — a commit cannot contain its own hash) | — | — | — | multi-user closed beta (A21–A25), thresholds unchanged |
+
+Times: Tehran = UTC + 03:30 (e.g. `config-v1` 2026-12-10 21:32:38 Tehran). For lightweight tags git stores no tagger date, so the
+committer date of the tagged commit is given.
+
+**Holdout manifest:** `holdout-manifest.sha256` (106 files; committed in `research-prereg-1`, commit `c8347ea7b48e6df15dc01ab6cae73bebf35fa60e`)
+— SHA-256 of the manifest file itself: `8c3d857fd8aaa84c647916a2df32fe9c348dfa5d1e5a39e19973074eec23b9f4`.
+The holdout data is not published; the manifest lets anyone holding the data check it byte-for-byte.
+
+How to verify (private archive): `git cat-file -p <tag>` (annotated: tag object hash = `git rev-parse <tag>`, tagger line = date),
+`git rev-parse <tag>^{commit}`, `sha256sum holdout-manifest.sha256`.

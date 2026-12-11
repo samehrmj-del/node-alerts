@@ -143,3 +143,13 @@ export function buildRangeReport(dir: string, from: number, to: number, opt: { n
 }
 export function firstRunAt(dir: string): number | null { const r = readJsonl(files(dir).runs).find((x) => x.kind === 'run_start'); return r ? r.at : null; }
 export const parseWhen = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) ? tehranDayRange(s)[0] : Date.parse(s);
+
+/** A22: multi-user send-queue metrics, AGGREGATED over all users (no user ids, no content). `s` = AppDb.stats(from, to). */
+export function queueStatsMd(s: { subscribers: Record<string, number>; queue: Record<string, number>; outcomes: Record<string, number>; backlog: number; alertLatencyMs: number[];
+  invites: { allowlisted: number; codesOpen: number; codesUsed: number } }): string[] {
+  const kv = (o: Record<string, number>) => Object.keys(o).length ? Object.entries(o).sort().map(([k, v]) => `${k}: ${v}`).join('، ') : '—';
+  return ['', '## صف ارسال چندکاربره (تجمیعی، بدون شناسه کاربر)',
+    `- مشترکان به تفکیک وضعیت: ${kv(s.subscribers)}`, `- ردیف‌های صف ساخته‌شده در بازه: ${kv(s.queue)} | در انتظار اکنون: ${s.backlog}`,
+    `- نتیجه تلاش‌های ارسال: ${kv(s.outcomes)}`, `- تأخیر بسته‌شدن کندل → ارسال هر کاربر: ${latencyText(s.alertLatencyMs)}`,
+    `- دعوت‌ها: فهرست مجاز ${s.invites.allowlisted}، کد باز ${s.invites.codesOpen}، کد استفاده‌شده ${s.invites.codesUsed}`];
+}

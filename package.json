@@ -38,7 +38,10 @@
     "alerts:api": "tsx scripts/alerts-api.ts",
     "news:official": "python3 scripts/fetch-news-official.py 2027",
     "secrets:scan": "tsx scripts/secrets-scan.ts",
-    "hooks:install": "git config core.hooksPath scripts/git-hooks"
+    "hooks:install": "git config core.hooksPath scripts/git-hooks",
+    "alerts:fanout": "tsx scripts/alerts-fanout.ts",
+    "alerts:bot": "tsx scripts/alerts-bot.ts",
+    "public:scan": "tsx scripts/public-scan.ts"
   },
   "keywords": [],
   "author": "",

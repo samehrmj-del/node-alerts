@@ -10,10 +10,14 @@ const row2t = (r: any): JournalTrade => ({ id: r.id, userId: r.user_id, symbol: 
   sl: r.sl, reason: r.reason, openedAt: r.opened_at, closedAt: r.closed_at });
 export class SqliteJournal implements JournalStore {
   readonly db: Database.Database;
-  constructor(file: string, private clock: () => number = Date.now) {
-    const full = file === ':memory:' || path.isAbsolute(file) ? file : path.join(ROOT, file);
-    if (full !== ':memory:') mkdirSync(path.dirname(full), { recursive: true });
-    this.db = new Database(full);
+  /** `file` = path / ':memory:', or an already-open database (the multi-user app DB shares one file, A23). */
+  constructor(file: string | Database.Database, private clock: () => number = Date.now) {
+    if (typeof file !== 'string') this.db = file;
+    else {
+      const full = file === ':memory:' || path.isAbsolute(file) ? file : path.join(ROOT, file);
+      if (full !== ':memory:') mkdirSync(path.dirname(full), { recursive: true });
+      this.db = new Database(full);
+    }
     this.db.exec(readFileSync(path.join(ROOT, 'sql/journal.sql'), 'utf8'));
   }
   add(t: JournalTrade): number {
@@ -24,5 +28,7 @@ export class SqliteJournal implements JournalStore {
   list(u: string, limit = 10) { return this.db.prepare(`SELECT * FROM journal_trades WHERE user_id=? ORDER BY closed_at DESC, id DESC LIMIT ?`).all(u, limit).map(row2t); }
   all(u: string) { return this.db.prepare(`SELECT * FROM journal_trades WHERE user_id=? ORDER BY closed_at, id`).all(u).map(row2t); }
   remove(u: string, id: number) { return this.db.prepare(`DELETE FROM journal_trades WHERE user_id=? AND id=?`).run(u, id).changes > 0; }
+  /** A23: delete every journal row of one user; returns rows removed. */
+  removeAll(u: string) { return this.db.prepare(`DELETE FROM journal_trades WHERE user_id=?`).run(u).changes; }
   close() { this.db.close(); }
 }

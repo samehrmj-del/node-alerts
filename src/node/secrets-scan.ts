@@ -110,3 +110,32 @@ export function summarize(fs: Finding[]): string[] {
   for (const f of fs) { const k = `${f.where}|${f.rule}|${f.path}|${f.masked}`; const e = g.get(k) ?? { f, n: 0, commits: new Set() }; e.n++; if (f.commit) e.commits.add(f.commit.slice(0, 7)); g.set(k, e); }
   return [...g.values()].map(({ f, n, commits }) => `${f.where}\t${f.rule}\t${f.path}${f.line ? ':' + f.line : ''}\t${f.masked}\t×${n}${commits.size ? '\tcommits ' + [...commits].slice(0, 5).join(',') + (commits.size > 5 ? `,…(+${commits.size - 5})` : '') : ''}`);
 }
+
+/** A25: personal-data scan for the PUBLIC repo. Everything `scanWorktree` + `scanHistory` find is blocking there — including any
+ *  author/committer email that is not a noreply placeholder — plus a case-insensitive search for personal tokens (names, handles,
+ *  address words, ids) read from a file OUTSIDE the repo (one token per line), so the list itself is never published.
+ *  Findings carry only masked values. */
+export function scanPublicRepo(cwd: string, personalTokens: string[] = []): Finding[] {
+  const out = [...scanWorktree(cwd), ...scanHistory(cwd)];
+  const toks = personalTokens.map((t) => t.trim()).filter((t) => t.length >= 3);
+  if (toks.length) {
+    const hit = (text: string, p: string, where: Finding['where'], commit?: string) => {
+      const low = text.toLowerCase();
+      for (const t of toks) if (low.includes(t.toLowerCase())) out.push({ rule: 'personal_token', path: p, masked: mask(t), where, commit });
+    };
+    for (const p of git(cwd, ['ls-files', '-co', '--exclude-standard', '-z']).toString().split('\0').filter(Boolean)) {
+      hit(p, p, 'worktree');
+      const f = path.join(cwd, p); if (!existsSync(f) || statSync(f).size > 20 * 1024 * 1024) continue;
+      const b = readFileSync(f); if (!isBinary(b)) hit(b.toString('utf8'), p, 'worktree');
+    }
+    for (const c of git(cwd, ['rev-list', '--all']).toString().trim().split('\n').filter(Boolean))
+      for (const row of git(cwd, ['ls-tree', '-r', '-z', c]).toString().split('\0').filter(Boolean)) {
+        const [meta, p] = row.split('\t'), sha = meta.split(' ')[2]; hit(p, p, 'history', c);
+        const b = git(cwd, ['cat-file', 'blob', sha]); if (!isBinary(b)) hit(b.toString('utf8'), p, 'history', c);
+      }
+    hit(git(cwd, ['log', '--all', '--format=%an%x00%ae%x00%cn%x00%ce%x00%B']).toString(), '(commit metadata)', 'metadata');
+    hit(git(cwd, ['for-each-ref', '--format=%(taggername)%00%(taggeremail)%00%(contents)']).toString(), '(tag metadata)', 'metadata');
+  }
+  return out;
+}
+export const readTokenFile = (f: string | undefined): string[] => f && existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')) : [];

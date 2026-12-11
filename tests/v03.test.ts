@@ -10,7 +10,6 @@ import { newsFromJson } from '../src/core/news.js';
 import { ALERT_V02, tagInstantFromGit, v02Split } from '../src/node/release-marks.js';
 import { buildMetrics, buildRangeReport, buildReport, MIN_LATENCY_N } from '../src/node/alerts-report.js';
 import { files, intrabarFromEnv, intrabarModeEnv } from '../src/node/alerts-runner.js';
-import { makeOwnerGuard, routeUpdate, startLongPolling, updateChatId, type IgnoredLog, type TgUpdate } from '../src/alert/receive.js';
 import { scanText, scanPath, scanWorktree, mask } from '../src/node/secrets-scan.js';
 import { ROOT } from '../src/node/config.js';
 import type { AlertEvent } from '../src/alert/engine.js';
@@ -158,39 +157,7 @@ describe('A18 latency only from n ≥ 30; intrabar off by default and printed', 
   });
 });
 
-describe('A19 Telegram receive: owner-only guard', () => {
-  const OWNER = '111222333', upd = (id: number | string | null, n = 1, text = 'سلام /stats secret'): TgUpdate =>
-    ({ update_id: n, message: id === null ? { text } : { chat: { id: id as any, type: 'private' }, text, from: { id: 5, first_name: 'Name' } } as any });
-  it('refuses to start without a numeric OWNER_CHAT_ID', async () => {
-    expect(() => makeOwnerGuard({})).toThrow(/OWNER_CHAT_ID/);
-    expect(() => makeOwnerGuard({ OWNER_CHAT_ID: 'abc' })).toThrow(/OWNER_CHAT_ID/);
-    let called = 0;
-    await expect(startLongPolling({ env: { TELEGRAM_BOT_TOKEN: 'x' }, fetch: async () => { called++; return { ok: true, status: 200, json: async () => ({}) }; },
-      handle: () => {}, logIgnored: () => {}, maxPolls: 1 })).rejects.toThrow(/OWNER_CHAT_ID/);
-    expect(called).toBe(0);                                                                   // no network call before the guard
-  });
-  it('owner handled; everyone else silently ignored, logged without content', async () => {
-    const g = makeOwnerGuard({ OWNER_CHAT_ID: OWNER }), handled: TgUpdate[] = [], logs: IgnoredLog[] = [];
-    expect(await routeUpdate(g, upd(OWNER, 1), (u) => { handled.push(u); }, (r) => logs.push(r), () => 5)).toBe('handled');
-    expect(await routeUpdate(g, upd(Number(OWNER), 2), (u) => { handled.push(u); }, (r) => logs.push(r), () => 5)).toBe('handled');   // numeric id
-    expect(await routeUpdate(g, upd('999', 3), (u) => { handled.push(u); }, (r) => logs.push(r), () => 6)).toBe('ignored');
-    expect(await routeUpdate(g, upd(null, 4), (u) => { handled.push(u); }, (r) => logs.push(r), () => 7)).toBe('ignored');
-    const cb: TgUpdate = { update_id: 5, callback_query: { data: 'x', message: { chat: { id: 999 } } } };
-    expect(await routeUpdate(g, cb, (u) => { handled.push(u); }, (r) => logs.push(r), () => 8)).toBe('ignored');
-    expect(handled.map((u) => u.update_id)).toEqual([1, 2]);
-    expect(logs).toEqual([{ at: 6, update_id: 3, reason: 'not_owner' }, { at: 7, update_id: 4, reason: 'no_chat' }, { at: 8, update_id: 5, reason: 'not_owner' }]);
-    expect(JSON.stringify(logs)).not.toMatch(/سلام|secret|Name|999/);
-    expect(updateChatId(cb)).toBe('999');
-  });
-  it('long-polling stub: only owner updates reach the handler, no reply call for others', async () => {
-    const calls: string[] = [], handled: number[] = [];
-    const res = await startLongPolling({ env: { OWNER_CHAT_ID: OWNER, TELEGRAM_BOT_TOKEN: 'test-not-a-token' }, maxPolls: 1,
-      fetch: async (url) => { calls.push(url.replace(/bot[^/]+/, 'bot***')); return { ok: true, status: 200, json: async () => ({ ok: true, result: [upd(OWNER, 10), upd('42', 11), upd(OWNER, 12)] }) }; },
-      handle: (u) => { handled.push(u.update_id); }, logIgnored: () => {} });
-    expect(res).toEqual({ polls: 1, handled: 2, ignored: 1 }); expect(handled).toEqual([10, 12]);
-    expect(calls).toEqual(['https://api.telegram.org/bot***/getUpdates']);                   // no sendMessage to the stranger
-  });
-});
+// A19 owner-only receive guard was superseded by the A21 access router (owner=admin, invited=user, others=beta-closed reply): tests/v04.test.ts
 
 describe('A20 secret scan', () => {
   it('detects and masks token / key / email / phone patterns (fake values built at runtime)', () => {

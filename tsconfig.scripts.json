@@ -1,1 +1,1 @@
-{ "extends": "./tsconfig.json", "include": ["src", "scripts/alerts.ts", "scripts/alerts-report.ts", "scripts/alerts-app.ts", "scripts/check-connectivity.ts", "scripts/journal-cli.ts", "scripts/alerts-samples.ts"] }
+{"extends": "./tsconfig.json", "include": ["src", "scripts/alerts.ts", "scripts/alerts-report.ts", "scripts/alerts-app.ts", "scripts/check-connectivity.ts", "scripts/journal-cli.ts", "scripts/alerts-samples.ts", "scripts/alerts-fanout.ts", "scripts/alerts-bot.ts", "scripts/alerts-api.ts", "scripts/public-scan.ts"]}
