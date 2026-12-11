@@ -42,7 +42,12 @@
     "alerts:fanout": "tsx scripts/alerts-fanout.ts",
     "alerts:bot": "tsx scripts/alerts-bot.ts",
     "public:scan": "tsx scripts/public-scan.ts",
-    "drill": "tsx scripts/drill.ts"
+    "drill": "tsx scripts/drill.ts",
+    "alerts:gha": "tsx scripts/alerts-gha.ts",
+    "alerts:minutes": "tsx scripts/alerts-minutes.ts",
+    "build:runner": "node scripts/build-runner.mjs",
+    "build:d1-schema": "node scripts/build-d1-schema.mjs",
+    "build:worker-config": "node scripts/build-worker-config.mjs"
   },
   "keywords": [],
   "author": "",
@@ -59,7 +64,8 @@
     "playwright": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "esbuild": "^0.28.2"
   },
   "type": "module"
 }

@@ -1,0 +1,187 @@
+/**
+ * Cloudflare Worker logic for architecture C (DECISIONS.md A33–A35). RUNTIME-AGNOSTIC (standard Request/Response, D1 API, injected fetch/
+ * clock/sleep) so the same code is tested in Node against an in-memory SQLite fake of D1.
+ *   cron (every 30 min)  → dispatch the GitHub Actions workflow (workflow_dispatch) → owner «no run for 45 min» alarm → delivery
+ *   POST /ingest         → HMAC-SHA256 (body + timestamp, ±5 min window) → idempotent store of the run + market events → delivery
+ *   POST /telegram       → secret-token header → the SAME routeUpdate/classify + bot handler as v0.4 → replies via the queue
+ *   /api/*               → the mini-app API (Telegram initData) on the D1 store
+ *   GET /admin/runs, /admin/beta-v3 → HMAC-signed (same secret) aggregate run log / beta-v3 inputs for `alerts:minutes` / `alerts:report`
+ * Delivery = stale-data guard → owner monitoring → fan-out (per-user on/off, quiet hours, locked daily cap) → 429-respecting send queue.
+ * User data lives ONLY here (D1); the runner never sees it.
+ */
+import type { D1Database } from './d1.js';
+import { D1Store } from './d1-store.js';
+import { ALERTS_CFG } from './config.gen.js';
+import { dispatchCfgFromEnv, dispatchWorkflow, type FetchFn } from './github.js';
+import { verifyBody, TS_HEADER, SIG_HEADER } from '../../src/alert/ingest-auth.js';
+import { validatePayload, minutesReport, monthOf, type IngestPayload } from '../../src/alert/ingest-payload.js';
+import { accessFromEnv, routeUpdate, BetaReplyLimiter, type TgUpdate } from '../../src/alert/receive.js';
+import { TokenBuckets } from '../../src/alert/ratelimit.js';
+import { handleBotUpdate } from '../../src/node/bot.js';
+import { fanout, type FanoutSummary } from '../../src/node/fanout.js';
+import { drainQueue, TelegramTransport, type Transport, type DrainSummary } from '../../src/node/send-queue.js';
+import { staleCheck, staleGuard, monitorNotify, drainMonitor, latencyBreaches, STALE_MAX_BARS_DEFAULT, MON_LATENCY_MS_DEFAULT } from '../../src/alert/guards-core.js';
+import { formatAlert, tehHm, tehDay } from '../../src/alert/format.js';
+import { handleApi } from '../../src/alert/api.js';
+import type { NodesSnapshot } from '../../src/alert/commands.js';
+
+export interface WorkerEnv {
+  DB: D1Database;
+  TELEGRAM_BOT_TOKEN?: string; TELEGRAM_WEBHOOK_SECRET?: string; OWNER_CHAT_ID?: string; OWNER_USER_ID?: string;
+  BETA_OPEN?: string; BETA_CAP?: string; ALERTS_MODE?: string;
+  INGEST_HMAC_SECRET?: string;
+  GH_DISPATCH_TOKEN?: string; GH_OWNER?: string; GH_REPO?: string; GH_WORKFLOW_FILE?: string; GH_REF?: string;
+  STALE_GUARD_BARS?: string; MON_LATENCY_SEC?: string; ALARM_NO_RUN_MIN?: string; BOT_CMD_PER_MIN?: string; API_REQ_PER_MIN?: string; ALERTS_APP_ORIGIN?: string;
+  [k: string]: unknown;
+}
+export interface Deps { fetch: FetchFn; now: () => number; sleep: (ms: number) => Promise<void>; transport?: Transport; log?: (o: Record<string, unknown>) => void }
+export const ALARM_NO_RUN_MIN_DEFAULT = 45;
+const ownerAlarmFa = (minutes: number, last: number | null) => `🚨 پایش: ${minutes} دقیقه است که هیچ اجرای کاملی از رانر GitHub Actions به Worker نرسیده${last ? ` (آخرین: ${tehHm(last)} تهران، ${tehDay(last)})` : ' (هنوز هیچ اجرایی ثبت نشده)'}. تا رسیدن داده تازه هشداری ساخته نمی‌شود.`;
+const ownerRecoveryFa = (since: number, at: number) => `✅ پایش: اجرای کامل رانر دوباره رسید (${tehHm(at)} تهران). قطعی از ${tehHm(since)} تهران، حدود ${Math.round((at - since) / 60_000)} دقیقه.`;
+
+const limiter = new BetaReplyLimiter();
+let cmdBuckets: TokenBuckets | null = null, apiBuckets: TokenBuckets | null = null;
+const json = (status: number, body: unknown, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
+const num = (v: unknown, d: number) => { const n = Number(v); return v !== undefined && v !== '' && Number.isFinite(n) && n > 0 ? n : d; };
+
+/** Telegram transport (ALERTS_MODE=telegram) or a log-only dry run (default — nothing leaves the Worker). */
+export function transportFor(env: WorkerEnv, d: Deps): Transport {
+  if (d.transport) return d.transport;
+  if (env.ALERTS_MODE === 'telegram') { if (!env.TELEGRAM_BOT_TOKEN) throw new Error('TELEGRAM_BOT_TOKEN is not set'); return new TelegramTransport(env.TELEGRAM_BOT_TOKEN, d.fetch as any); }
+  return { mode: 'dry_run', async send(_chat: string, text: string) { d.log?.({ dry_run: true, len: text.length }); return { ok: true, status: 200 }; } };
+}
+const ctEq = (a: string, b: string) => { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
+
+export interface DeliverSummary { stale: boolean; guard: string | null; halted: boolean; fanout: FanoutSummary; drain: DrainSummary; monitorSent: number }
+/** One delivery pass: stale guard → owner monitoring → fan-out of recent ingested events → queue drain (bounded) → owner lane. */
+export async function deliver(env: WorkerEnv, store: D1Store, d: Deps, maxRunMs = 20_000): Promise<DeliverSummary> {
+  const now = d.now(), transport = transportFor(env, d), owner = String(env.OWNER_CHAT_ID ?? '');
+  const last = await store.lastCompletedRun();
+  const assets = [...ALERTS_CFG.assets] as string[];
+  const chk = staleCheck(last ? { assets: Object.fromEntries(assets.map((a) => [a, { lastTs: last.lastTs[a] ?? null }])) } : null, assets, now, num(env.STALE_GUARD_BARS, STALE_MAX_BARS_DEFAULT));
+  const guard = await staleGuard(store, chk, now);
+  const lag = Object.entries(chk.lagBars).map(([a, l]) => `${a}: ${l === null ? 'بدون داده' : l + ' کندل'}`).join('، ');
+  if (guard.event === 'pause') await monitorNotify(store, 'stale_data', `تأخیر داده: ${lag}. اعلان توقف برای ${guard.notices} کاربر در صف.`, now);
+  if (guard.event === 'resume') await monitorNotify(store, 'stale_recovered', `داده به‌روز شد (${lag}). اعلان ادامه برای ${guard.notices} کاربر در صف.`, now);
+  const latFrom = Number((await store.flag('mon_lat_from')) ?? now - 30 * 60_000);
+  const lb = await latencyBreaches([], store, latFrom, num(env.MON_LATENCY_SEC, MON_LATENCY_MS_DEFAULT / 1000) * 1000);
+  await store.setFlag('mon_lat_from', String(now), now);
+  if (lb) await monitorNotify(store, 'latency_high', lb, now);
+  const halted = await store.halted();
+  const events = await store.recentEvents(now - ALERTS_CFG.max_alert_age_min * 60_000 - 60 * 60_000);
+  const fo = await fanout({ db: store, now, dailyCap: ALERTS_CFG.daily_cap, maxAgeMin: ALERTS_CFG.max_alert_age_min, events, stale: chk.stale,
+    format: (ev) => formatAlert(ev, { disclaimer: ALERTS_CFG.disclaimer }) });
+  const dr = await drainQueue({ db: store, transport, clock: d.now, sleep: d.sleep, holdAlerts: halted || chk.stale, maxRunMs });
+  const ms = owner ? await drainMonitor(store, transport, owner, d.now, d.sleep) : 0;
+  await store.pruneEvents(now - 7 * 86_400_000);
+  return { stale: chk.stale, guard: guard.event, halted, fanout: fo, drain: dr, monitorSent: ms };
+}
+
+/** A35 owner alarm: no completed run ingested for ALARM_NO_RUN_MIN (45) minutes ⇒ ONE message per outage; ONE recovery message. */
+export async function checkRunAlarm(env: WorkerEnv, store: D1Store, d: Deps): Promise<'alarm' | 'recovery' | 'none'> {
+  const now = d.now(), lim = num(env.ALARM_NO_RUN_MIN, ALARM_NO_RUN_MIN_DEFAULT) * 60_000, owner = String(env.OWNER_CHAT_ID ?? '');
+  if (!owner) return 'none';
+  let watch = Number(await store.flag('watch_since'));
+  if (!watch) { watch = now; await store.setFlag('watch_since', String(now), now); }
+  const last = await store.lastCompletedRun(), ref = last ? Math.max(last.ingestedAt, watch) : watch;
+  const cur = await store.flag('run_outage'), out = cur ? JSON.parse(cur) as { since: number; at: number } : null;
+  const t = transportFor(env, d);
+  if (now - ref > lim) {
+    if (out) return 'none';                                                   // already told for this outage
+    const r = await t.send(owner, ownerAlarmFa(Math.round((now - ref) / 60_000), last?.ingestedAt ?? null));
+    if (r.ok) { await store.setFlag('run_outage', JSON.stringify({ since: ref, at: now }), now); return 'alarm'; }
+    return 'none';                                                             // retried on the next tick
+  }
+  if (out) {
+    const r = await t.send(owner, ownerRecoveryFa(out.since, last?.ingestedAt ?? now));
+    if (r.ok) { await store.setFlag('run_outage', null, now); return 'recovery'; }
+  }
+  return 'none';
+}
+
+export async function handleScheduled(env: WorkerEnv, d: Deps): Promise<{ dispatch: { ok: boolean; status: number }; alarm: string; deliver: DeliverSummary }> {
+  const store = new D1Store(env.DB, d.now), now = d.now();
+  let dispatch = { ok: false, status: -1 };
+  try { dispatch = await dispatchWorkflow(dispatchCfgFromEnv(env), d.fetch); } catch (e: any) { d.log?.({ dispatch_config: String(e?.message ?? e) }); }
+  await store.setFlag('last_dispatch', JSON.stringify({ at: now, ...dispatch }), now);
+  if (!dispatch.ok) await monitorNotify(store, 'dispatch_failed', `ارسال workflow_dispatch به GitHub ناموفق بود (HTTP ${dispatch.status}).`, now);
+  const alarm = await checkRunAlarm(env, store, d);
+  return { dispatch, alarm, deliver: await deliver(env, store, d) };
+}
+
+/** POST /ingest — returns the response and the delivery work to run after it (ctx.waitUntil). */
+export async function handleIngest(req: Request, env: WorkerEnv, d: Deps): Promise<{ res: Response; after?: () => Promise<unknown> }> {
+  const body = await req.text();
+  if (body.length > 2_000_000) return { res: json(413, { error: 'too_large' }) };
+  const v = await verifyBody(env.INGEST_HMAC_SECRET, req.headers.get(TS_HEADER), req.headers.get(SIG_HEADER), body, d.now());
+  if (!v.ok) { d.log?.({ ingest_rejected: v.reason }); return { res: json(401, { error: 'unauthorized', reason: v.reason }) }; }
+  let p: IngestPayload; try { p = JSON.parse(body); } catch { return { res: json(400, { error: 'bad_json' }) }; }
+  const bad = validatePayload(p); if (bad) return { res: json(400, { error: 'bad_payload', reason: bad }) };
+  const store = new D1Store(env.DB, d.now), now = d.now();
+  const r = await store.ingest(p, now);
+  if (p.nodes) for (const [a, n] of Object.entries(p.nodes)) if (n && (ALERTS_CFG.assets as readonly string[]).includes(a)) await store.setFlag(`nodes:${a}`, JSON.stringify(n), now);
+  if (r.newRun && p.run.errors > 0) await monitorNotify(store, 'run_failed', `اجرای ${p.run.runId}: ${p.run.errors} خطا (${p.run.nobitex === 'fail' ? 'نوبیتکس در دسترس نبود؛ ' : ''}جزئیات در لاگ Actions).`, now);
+  return { res: json(200, { ok: true, newRun: r.newRun, newEvents: r.newEvents }), after: () => deliver(env, store, d) };
+}
+
+export async function handleTelegram(req: Request, env: WorkerEnv, d: Deps): Promise<{ res: Response; after?: () => Promise<unknown> }> {
+  const sec = req.headers.get('x-telegram-bot-api-secret-token') ?? '';
+  if (!env.TELEGRAM_WEBHOOK_SECRET || !ctEq(sec, env.TELEGRAM_WEBHOOK_SECRET)) return { res: json(401, { error: 'unauthorized' }) };
+  let u: TgUpdate; try { u = JSON.parse(await req.text()); } catch { return { res: json(200, { ok: true }) }; }   // never make Telegram retry garbage
+  const access = accessFromEnv(env as any), store = new D1Store(env.DB, d.now), t = transportFor(env, d);
+  cmdBuckets ??= new TokenBuckets(num(env.BOT_CMD_PER_MIN, 20), 60_000);
+  const nodes = async (asset: string) => { const f = await store.flag(`nodes:${asset}`); return f ? JSON.parse(f) as NodesSnapshot : null; };
+  await routeUpdate({ access, store, limiter, now: d.now,
+    handle: (role, uid, upd) => handleBotUpdate(role, uid, upd, { db: store, now: d.now, ownerUserId: access.ownerUserId, nodes, betaCap: access.betaCap, cmdLimiter: cmdBuckets!,
+      sendDirect: async (chat, text) => { await t.send(chat, text); } }),
+    replyBetaClosed: async (chat, text) => { await t.send(chat, text); },
+    logIgnored: (r) => d.log?.({ ignored: r.reason, update_id: r.update_id }) }, u);
+  if (u.callback_query?.id && env.ALERTS_MODE === 'telegram' && env.TELEGRAM_BOT_TOKEN)
+    await d.fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ callback_query_id: u.callback_query.id }) }).catch(() => undefined);
+  const halted = await store.halted();
+  return { res: json(200, { ok: true }), after: () => drainQueue({ db: store, transport: t, clock: d.now, sleep: d.sleep, holdAlerts: halted, maxRunMs: 20_000 }) };
+}
+
+/** HMAC-signed admin reads (no user ids): signature over `${METHOD} ${path+query}`. */
+async function handleAdmin(req: Request, url: URL, env: WorkerEnv, d: Deps): Promise<Response> {
+  const v = await verifyBody(env.INGEST_HMAC_SECRET, req.headers.get(TS_HEADER), req.headers.get(SIG_HEADER), `${req.method} ${url.pathname}${url.search}`, d.now());
+  if (!v.ok) return json(401, { error: 'unauthorized', reason: v.reason });
+  const store = new D1Store(env.DB, d.now), now = d.now();
+  if (url.pathname === '/admin/runs') {
+    const month = url.searchParams.get('month') ?? monthOf(now);
+    if (!/^\d{4}-\d{2}$/.test(month)) return json(400, { error: 'bad_month' });
+    const [y, m] = month.split('-').map(Number), from = Date.UTC(y, m - 1, 1), to = Date.UTC(y, m, 1);
+    const runs = await store.runsBetween(from, to);
+    return json(200, { month, runs, report: minutesReport(runs, month, now) });
+  }
+  if (url.pathname === '/admin/beta-v3') {
+    const from = Number(url.searchParams.get('from')), to = Number(url.searchParams.get('to') ?? now);
+    if (!Number.isFinite(from) || !(to > from)) return json(400, { error: 'bad_range' });
+    const i = await store.betaV3Inputs(from, to), runs = await store.runsBetween(from, to);
+    const { bannedHits } = await import('../../src/alert/format.js');
+    return json(200, { from, to, sent: i.sent, duplicates: i.duplicates, sendOk: i.sendOk, sendFailedExcl403: i.sendFailedExcl403,
+      bannedText: i.texts.filter((x) => bannedHits(x).length || !x.endsWith(ALERTS_CFG.disclaimer)).length,
+      runs: runs.filter((r) => r.status === 'ok').map((r) => ({ finishedAt: r.finishedAt, durationMs: r.durationMs, jobElapsedMs: r.jobElapsedMs, processed: Object.keys(r.lastTs).filter((a) => r.lastTs[a] !== null) })) });
+  }
+  return json(404, { error: 'not_found' });
+}
+
+export async function handleFetch(req: Request, env: WorkerEnv, d: Deps, waitUntil: (p: Promise<unknown>) => void = () => {}): Promise<Response> {
+  const url = new URL(req.url);
+  try {
+    if (url.pathname === '/ingest' && req.method === 'POST') { const r = await handleIngest(req, env, d); if (r.after) waitUntil(r.after()); return r.res; }
+    if (url.pathname === '/telegram' && req.method === 'POST') { const r = await handleTelegram(req, env, d); if (r.after) waitUntil(r.after()); return r.res; }
+    if (url.pathname.startsWith('/admin/') && req.method === 'GET') return await handleAdmin(req, url, env, d);
+    if (url.pathname.startsWith('/api/')) {
+      if (!env.TELEGRAM_BOT_TOKEN) return json(503, { error: 'not_configured' });
+      const store = new D1Store(env.DB, d.now);
+      apiBuckets ??= new TokenBuckets(num(env.API_REQ_PER_MIN, 60), 60_000);
+      const headers: Record<string, string> = {}; req.headers.forEach((v, k) => { headers[k] = v; });
+      const r = await handleApi({ method: req.method, path: url.pathname + url.search, headers, body: req.method === 'GET' ? undefined : await req.text() },
+        { botToken: env.TELEGRAM_BOT_TOKEN, journal: store.journal, now: d.now, allowOrigin: env.ALERTS_APP_ORIGIN, rateLimit: apiBuckets, app: Object.assign(store, { access: accessFromEnv(env as any) }) });
+      return new Response(r.body === null ? null : JSON.stringify(r.body), { status: r.status, headers: r.headers });
+    }
+    if (url.pathname === '/health' && req.method === 'GET') return json(200, { ok: true });
+    return json(404, { error: 'not_found' });
+  } catch (e: any) { d.log?.({ error: String(e?.message ?? e).slice(0, 200) }); return json(500, { error: 'internal' }); }
+}

@@ -1,0 +1,25 @@
+# TEMPLATE — placeholders only (DECISIONS.md A33). Copy, fill the <…> values locally, and NEVER commit real ids or secrets.
+# Secrets are set with `wrangler secret put <NAME>` (names in docs/deploy-architecture-c.md), never in this file.
+name = "<WORKER_NAME>"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/30 * * * *"]           # every 30 min (:00/:30 UTC) → workflow_dispatch + owner alarm + delivery
+
+[[d1_databases]]
+binding = "DB"
+database_name = "<D1_DATABASE_NAME>"
+database_id = "<D1_DATABASE_ID>"
+
+[vars]
+ALERTS_MODE = "dry_run"            # "telegram" only after the owner checked a dry run
+BETA_OPEN = "0"                    # closed beta stays closed until the owner opens it
+BETA_CAP = "20"
+GH_OWNER = "<GITHUB_OWNER>"
+GH_REPO = "<PRIVATE_REPO_NAME>"
+GH_WORKFLOW_FILE = "alerts.yml"
+GH_REF = "main"
+STALE_GUARD_BARS = "3"
+MON_LATENCY_SEC = "600"
+ALARM_NO_RUN_MIN = "45"

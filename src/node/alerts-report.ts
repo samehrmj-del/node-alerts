@@ -3,6 +3,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { files, readJsonl } from './alerts-runner.js';
 import { v02Split, type ReleaseMark } from './release-marks.js';
+import { betaV3Md, type V3Input } from '../alert/beta-v3.js';
+import { minutesReport, monthOf } from '../alert/ingest-payload.js';
+import { bannedHits } from '../alert/format.js';
 /** A18: latency median/worst are reported only from this many delivered alerts; below it «نمونه کافی نیست» (n). */
 export const MIN_LATENCY_N = 30;
 const latencyText = (lat: number[], full = false) => lat.length < MIN_LATENCY_N ? `نمونه کافی نیست (n=${lat.length}، حداقل ${MIN_LATENCY_N})`
@@ -44,6 +47,7 @@ export function buildReport(dir: string, day: string, expectedEveryMin = 15, opt
     L.push(`| ${kd} | ${src || '—'} | ${x.length} | ${String(x[0].error ?? x[0].asset ?? '').slice(0, 80).replace(/\|/g, '/')} |`); }
   if (!ek.length) L.push('| — | — | ۰ | — |');
   L.push('', ...metricsMd(buildMetrics(dir, s, e, { split: opt.split }), opt.intrabarEnv));
+  L.push(...localV3Md(dir, s, e));
   L.push('', '## پیام‌های ارسالی', ...delivered.slice(-20).map((r) => `- ${tehHm(r.sentAt)} | ${r.asset} | ${r.type} | تأخیر ${sec(r.latencyMs)}`), '',
     'هشدار اطلاعاتی است، توصیه معامله نیست');
   return L.join('\n') + '\n';
@@ -139,7 +143,7 @@ export function metricsMd(m: RunMetrics, intrabarEnv?: string): string[] {
 /** Period report (A14): `npm run alerts:report -- --range <from> <to>` or `--all`. from/to: YYYY-MM-DD (Tehran day start) or ISO time. */
 export function buildRangeReport(dir: string, from: number, to: number, opt: { now?: number; split?: ReleaseMark; intrabarEnv?: string } = {}): string {
   return [`# گزارش دوره ابزار هشدار — ${fmtTeh(from)} تا ${fmtTeh(to)} تهران`, '', `(UTC: ${new Date(from).toISOString()} تا ${new Date(to).toISOString()})`, '',
-    ...metricsMd(buildMetrics(dir, from, to, opt), opt.intrabarEnv), '', 'هشدار اطلاعاتی است، توصیه معامله نیست'].join('\n') + '\n';
+    ...metricsMd(buildMetrics(dir, from, to, opt), opt.intrabarEnv), ...localV3Md(dir, from, to, opt.now), '', 'هشدار اطلاعاتی است، توصیه معامله نیست'].join('\n') + '\n';
 }
 export function firstRunAt(dir: string): number | null { const r = readJsonl(files(dir).runs).find((x) => x.kind === 'run_start'); return r ? r.at : null; }
 export const parseWhen = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) ? tehranDayRange(s)[0] : Date.parse(s);
@@ -153,3 +157,23 @@ export function queueStatsMd(s: { subscribers: Record<string, number>; queue: Re
     `- نتیجه تلاش‌های ارسال: ${kv(s.outcomes)}`, `- تأخیر بسته‌شدن کندل → ارسال هر کاربر: ${latencyText(s.alertLatencyMs)}`,
     `- دعوت‌ها: فهرست مجاز ${s.invites.allowlisted}، کد باز ${s.invites.codesOpen}، کد استفاده‌شده ${s.invites.codesUsed}`];
 }
+
+// ── A32: beta-criteria-v3 metrics from the local runner log (the Worker's D1 numbers come from GET /admin/beta-v3, see scripts/alerts-report.ts) ──
+export function localV3Input(dir: string, from: number, to: number, now = Date.now()): V3Input {
+  const F = files(dir), inR = (t: number) => t >= from && t < to, assets = ['BTCUSDT', 'PAXGUSDT'];
+  const ev = readJsonl(F.alerts).filter((r) => r.kind === 'event' || r.kind === 'event_retry');
+  const delivered = ev.filter((r) => ['sent', 'dry_run'].includes(r.status) && inR(r.sentAt ?? r.asOf));
+  const byKey = new Map<string, number>(); for (const r of delivered) byKey.set(r.key, (byKey.get(r.key) ?? 0) + 1);
+  const runs = readJsonl(F.runs), ticks = new Map(runs.filter((r) => r.kind === 'gha_tick').map((r) => [r.runId, r]));
+  const fin = runs.filter((r) => r.kind === 'run_finish' && inR(r.at)).map((r) => { const t: any = ticks.get(r.runId);
+    return { finishedAt: r.at, durationMs: t?.durationMs ?? r.durationMs ?? 0, jobElapsedMs: t?.jobElapsedMs ?? null, processed: Object.keys(r.newBars ?? {}).filter((a) => assets.includes(a)) }; });
+  const ghaRows = [...ticks.values()].filter((r: any) => inR(r.at)).map((r: any) => ({ runId: r.runId, finishedAt: r.at, durationMs: r.durationMs, jobElapsedMs: r.jobElapsedMs ?? null }));
+  const months = [...new Set(ghaRows.map((r) => monthOf(r.finishedAt)))].sort().map((m) => { const x = minutesReport(ghaRows, m, now); return { month: m, billedMinutes: x.billedMinutes, projectedMinutes: x.projectedMinutes }; });
+  return { from, to, assets, runs: fin, months,
+    sent: delivered.filter((r) => Number.isFinite(r.latencyMs)).map((r) => ({ asOf: r.asOf, latencyMs: r.latencyMs })),
+    duplicates: [...byKey.values()].filter((n) => n > 1).length,
+    bannedText: delivered.filter((r) => r.message && bannedHits(r.message).length).length,
+    sendOk: delivered.length, sendFailedExcl403: ev.filter((r) => r.status === 'send_failed' && inR(r.asOf)).length };
+}
+export const localV3Md = (dir: string, from: number, to: number, now?: number) =>
+  [...betaV3Md(localV3Input(dir, from, to, now)), '(منبع: لاگ محلی رانر؛ در معماری C عددهای کاربران از Worker/D1 با `npm run alerts:report -- --worker …`)'];

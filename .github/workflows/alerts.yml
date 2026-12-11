@@ -1,0 +1,48 @@
+# Architecture C (DECISIONS.md A33/A34): started ONLY by the Cloudflare Worker cron (workflow_dispatch, every 30 min) — no schedule here.
+# Computes MARKET events only and POSTs them (HMAC-signed) to the Worker. No Telegram token, chat id or user data exists on this side.
+# Speed (< 60 s per run): sparse checkout, no `npm ci` (dist/alerts-gha.mjs is a committed single-file bundle), small state cache.
+name: alerts
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: alerts-runner
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Mark job start
+        run: echo "JOB_STARTED_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            dist/alerts-gha.mjs
+            config.yaml
+            data/news/usd-high-impact.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore runner state (last processed candle, engine state, 15m store, outbox)
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: alerts-state-${{ github.run_id }}
+          restore-keys: alerts-state-
+      - name: Run (compute events, POST to Worker)
+        env:
+          INGEST_URL: ${{ secrets.INGEST_URL }}
+          INGEST_HMAC_SECRET: ${{ secrets.INGEST_HMAC_SECRET }}
+          ALERTS_DIR: state
+          ALERTS_ROOT: .
+        run: node dist/alerts-gha.mjs
+      - name: Save runner state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: alerts-state-${{ github.run_id }}

@@ -25,4 +25,18 @@ if (a[0] === '--range' || a[0] === '--all') {
 // A22: per-user queue stats, aggregated — only when the multi-user app DB exists (the private sandbox test has none)
 const appDb = process.env.APP_DB ?? path.join(ROOT, 'data', 'app.sqlite');
 if (existsSync(appDb)) { const db = new AppDb(appDb); appendFileSync(f, queueStatsMd(db.stats(qFrom, qTo)).join('\n') + '\n'); db.close(); }
+// A32: beta-criteria-v3 metrics from the Worker's D1 (aggregates only, HMAC-signed GET /admin/beta-v3) when ALERTS_WORKER_URL + INGEST_HMAC_SECRET are set
+if (process.env.ALERTS_WORKER_URL && process.env.INGEST_HMAC_SECRET) {
+  const { signBody, TS_HEADER, SIG_HEADER } = await import('../src/alert/ingest-auth.js');
+  const { betaV3Md } = await import('../src/alert/beta-v3.js');
+  const { minutesReport, monthOf } = await import('../src/alert/ingest-payload.js');
+  const p = `/admin/beta-v3?from=${qFrom}&to=${qTo}`, now = Date.now();
+  const res = await fetch(process.env.ALERTS_WORKER_URL.replace(/\/$/, '') + p, { headers: { [TS_HEADER]: String(now), [SIG_HEADER]: await signBody(process.env.INGEST_HMAC_SECRET, now, `GET ${p}`) } });
+  if (res.ok) { const j: any = await res.json(), runs = j.runs as any[];
+    const rows = runs.map((r, k) => ({ runId: k, finishedAt: r.finishedAt, durationMs: r.durationMs, jobElapsedMs: r.jobElapsedMs }));
+    const months = [...new Set(rows.map((r) => monthOf(r.finishedAt)))].map((m) => { const x = minutesReport(rows, m, now); return { month: m, billedMinutes: x.billedMinutes, projectedMinutes: x.projectedMinutes }; });
+    appendFileSync(f, [...betaV3Md({ from: qFrom, to: qTo, assets: ['BTCUSDT', 'PAXGUSDT'], sent: j.sent, runs, duplicates: j.duplicates, bannedText: j.bannedText, sendOk: j.sendOk,
+      sendFailedExcl403: j.sendFailedExcl403, months }), '(منبع: Worker/D1 — فقط آمار تجمیعی)'].join('\n') + '\n');
+  } else appendFileSync(f, `\n(معیارهای v3 از Worker: HTTP ${res.status})\n`);
+}
 console.log(f);
