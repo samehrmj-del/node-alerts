@@ -70,7 +70,9 @@ describe('alert runner — idempotency and resume', () => {
   it('every real message: no entry/SL/TP/win-rate/profit text, disclaimer is the last line', () => {
     const msgs = readFileSync(path.join(files(chunked).outbox, 'telegram-dryrun.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l).text);
     expect(msgs.length).toBeGreaterThan(0);
-    for (const m of msgs) { expect(bannedHits(m)).toEqual([]); expect(m.split('\n').at(-1)).toBe(DISCLAIMER); }
+    for (const m of msgs) { expect(bannedHits(m)).toEqual([]); expect(m.split('\n').at(-1)).toBe(DISCLAIMER); expect(m).not.toContain('گره بعدی'); }
+    expect(msgs.some((m) => m.includes('گره مجاور: بالا'))).toBe(true);
+    expect(events(chunked).every((r) => r.event.adjacent && 'above' in r.event.adjacent && 'below' in r.event.adjacent)).toBe(true);
   });
   it('daily report summarizes alerts, latency, errors and run gaps', () => {
     const md = buildReport(chunked, tehranDay(START + 27 * MS.hour));

@@ -15,5 +15,5 @@ if (process.argv.includes('--intrabar') || process.env.ALERTS_INTRABAR === '1') 
 const news = newsFromJson(JSON.parse(readFileSync(path.join(ROOT, 'data/news/usd-high-impact.json'), 'utf8')));
 const sender = makeSender(process.env, files(dir).outbox);
 const s = await runAlerts({ dir, cfg, news, now: Date.now(), fetchers: binanceFetchers(cfg), sender, tick: process.argv.includes('--tick'),
-  afterRun: (st) => writeAppData({ dir, cfg, state: st, out: path.join(ROOT, 'web', 'alerts-app'), owner: process.env.ALERTS_OWNER_ID ?? 'owner', journalDb: path.join(ROOT, 'data', 'journal.sqlite') }) });
+  afterRun: (st) => writeAppData({ dir, cfg, state: st, out: path.join(ROOT, 'web', 'alerts-app'), apiBase: process.env.ALERTS_API_BASE ?? null }) });
 console.log(JSON.stringify(s));

@@ -40,6 +40,7 @@
 <div class="card"><h2>هشدارهای ۷ روز اخیر</h2><div id="alerts"></div></div>
 <div class="card"><h2>ژورنال شخصی (معامله‌های خودت، بعد از کارمزد)</h2><div id="journal"></div></div>
 <footer id="disc2"></footer>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="lightweight-charts.standalone.production.js"></script>
 <script src="data.js"></script>
 <script>
@@ -87,11 +88,24 @@ function show(asset) {
 $('tabs').innerHTML = D.assets.map((a) => '<button data-a="' + a.asset + '">' + (NAME[a.asset] || a.asset) + '</button>').join('');
 document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => show(b.dataset.a));
 show(D.assets[0].asset);
-const J = D.journal;
-$('journal').innerHTML = !J || !J.n ? '<div class="empty">هنوز معامله‌ای ثبت نشده (در تلگرام: /trade).</div>' :
-  '<div class="stats">' + [['تعداد', fa(J.n)], ['امید هر معامله', fa(J.expectancyUsd, 2) + ' $'], ['امید (R)', fa(J.expectancyR, 2) + 'R'], ['جمع خالص', fa(J.totalNet, 2) + ' $'],
-    ['جمع کارمزد', fa(J.totalFees, 2) + ' $'], ['بیشترین افت', fa(J.maxDdUsd, 2) + ' $ / ' + fa(J.maxDdR, 2) + 'R']].map(([k, v]) => '<div class="stat">' + k + '<b>' + v + '</b></div>').join('') + '</div>' +
-  (J.n < 30 ? '<div class="meta">کمتر از ۳۰ معامله: عددها هنوز قابل اتکا نیستند.</div>' : '');
+// Journal (A13): never in the static data file — loaded ONLY from the API with Telegram-signed initData; the server scopes rows to that user.
+// Stats (A11): per-trade R, expectancy (R and $) with 95% bootstrap CI, cumulative R, max drawdown after costs — nothing else (A11).
+const TG = window.Telegram && window.Telegram.WebApp, INIT = TG && TG.initData;
+const rf = (x) => x === null || x === undefined ? '—' : (x < 0 ? '−' : '+') + fa(Math.abs(x), 2) + 'R';
+const usd = (x) => x === null || x === undefined ? '—' : (x < 0 ? '−' : '') + fa(Math.abs(x), 2) + ' $';
+const ci = (c, f) => c ? '[' + f(c.lo) + ' تا ' + f(c.hi) + ']' : '[— ، n<۲]';
+function renderJournal(J) {
+  if (!J.n) return '<div class="empty">هنوز معامله‌ای ثبت نشده (در تلگرام: /trade).</div>';
+  return '<div class="stats">' + [['تعداد', fa(J.n)], ['امید (R)', rf(J.expectancyR) + '<br><small>۹۵٪ ' + ci(J.ciR, rf) + ' n=' + fa(J.nWithR) + '</small>'],
+    ['امید ($)', usd(J.expectancyUsd) + '<br><small>۹۵٪ ' + ci(J.ciUsd, usd) + ' n=' + fa(J.n) + '</small>'], ['R تجمعی', rf(J.cumR)],
+    ['بیشترین افت بعد از هزینه', usd(-J.maxDdUsd) + ' / ' + fa(J.maxDdR, 2) + 'R'], ['جمع خالص', usd(J.totalNet)]].map(([k, v]) => '<div class="stat">' + k + '<b>' + v + '</b></div>').join('') + '</div>' +
+    '<div class="meta">R هر معامله: ' + J.perTrade.slice(-30).map((t) => rf(t[3])).join('، ') + '</div>' +
+    (J.n < 30 ? '<div class="meta">⚠️ کمتر از ۳۰ معامله (n=' + fa(J.n) + '): بازه‌ها پهن‌اند و عددها هنوز قابل اتکا نیستند.</div>' : '');
+}
+if (!INIT || !D.apiBase) $('journal').innerHTML = '<div class="empty">ژورنال فقط داخل تلگرام و از طریق سرور با احراز هویت (initData) نمایش داده می‌شود.</div>';
+else fetch(D.apiBase.replace(/\/$/, '') + '/api/journal', { headers: { Authorization: 'tma ' + INIT } })
+  .then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((J) => { $('journal').innerHTML = renderJournal(J); })
+  .catch((e) => { $('journal').innerHTML = '<div class="empty">بارگیری ژورنال ممکن نشد (' + e + ').</div>'; });
 </script>
 </body>
 </html>

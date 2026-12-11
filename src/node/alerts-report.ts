@@ -1,4 +1,6 @@
-/** Daily report for the private test (A8): alerts by type/status, errors, source outages, latency from candle close, run gaps. NODE-ONLY. */
+/** Daily report for the private test (A8): alerts by type/status, errors, source outages, latency from candle close, run gaps. NODE-ONLY.
+ *  A14: `buildMetrics` / `buildRangeReport` — test-run metrics for any period (the 2-day temporary run, or a day). */
+import { existsSync, readFileSync } from 'node:fs';
 import { files, readJsonl } from './alerts-runner.js';
 const TEH = 3.5 * 3_600_000;
 export const tehranDayRange = (day: string) => { const [y, m, d] = day.split('-').map(Number); const s = Date.UTC(y, m - 1, d) - TEH; return [s, s + 86_400_000] as const; };
@@ -35,7 +37,86 @@ export function buildReport(dir: string, day: string, expectedEveryMin = 15): st
   for (const k of ek) { const [kd, src] = k.split('|'), x = errs.filter((r) => r.kind === kd && (r.source ?? '') === src);
     L.push(`| ${kd} | ${src || '—'} | ${x.length} | ${String(x[0].error ?? x[0].asset ?? '').slice(0, 80).replace(/\|/g, '/')} |`); }
   if (!ek.length) L.push('| — | — | ۰ | — |');
+  L.push('', ...metricsMd(buildMetrics(dir, s, e)));
   L.push('', '## پیام‌های ارسالی', ...delivered.slice(-20).map((r) => `- ${tehHm(r.sentAt)} | ${r.asset} | ${r.type} | تأخیر ${sec(r.latencyMs)}`), '',
     'هشدار اطلاعاتی است، توصیه معامله نیست');
   return L.join('\n') + '\n';
 }
+
+// ── A14: run metrics for any period ───────────────────────────────────────────────────────────────────────────────
+const Q15 = 15 * 60_000;
+export interface SymbolCoverage { asset: string; expected: number; processed: number; pct: number | null; missing: { fromOpen: number; toOpen: number; bars: number }[]; sourceGaps: number; storeStart: number | null }
+export interface RunMetrics {
+  from: number; to: number;
+  runs: { total: number; finished: number; failed: number; inProgress: number; withErrors: number; skippedLocked: number };
+  coverage: SymbolCoverage[];
+  latency: { n: number; medianMs: number | null; worstMs: number | null; worstKey: string | null };
+  duplicates: { emittedKeysGt1: number; extraEmissions: number; deliveredKeysGt1: number };
+  failedSends: number; retriesDelivered: number;
+  outages: { total: number; bySource: Record<string, number>; nobitexUnavailable: number; sourceGapErrors: number };
+}
+const median = (a: number[]) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+/** Metrics over [from, to) (UTC ms). Runs/events/errors are attributed by run time (runId); candle coverage covers every 15m bar
+ *  that opened at/after `from` and closed by min(to, last finished run). `now` marks a run without finish < lockStaleMin old as in progress. */
+export function buildMetrics(dir: string, from: number, to: number, opt: { assets?: string[]; now?: number; lockStaleMin?: number } = {}): RunMetrics {
+  const F = files(dir), now = opt.now ?? Date.now(), stale = (opt.lockStaleMin ?? 10) * 60_000, inR = (t: number) => t >= from && t < to;
+  const runs = readJsonl(F.runs), starts = runs.filter((r) => r.kind === 'run_start' && inR(r.at)), fins = runs.filter((r) => r.kind === 'run_finish');
+  const finById = new Map(fins.map((r) => [r.runId, r]));
+  let failed = 0, inProgress = 0;
+  for (const r of starts) if (!finById.has(r.runId)) { if (now - r.at < stale) inProgress++; else failed++; }
+  const finIn = starts.map((r) => finById.get(r.runId)).filter(Boolean) as any[];
+  const lastFin = finIn.length ? Math.max(...finIn.map((r) => r.at)) : null;
+  const errs = readJsonl(F.errors).filter((r) => inR(r.runId ?? r.at));
+  const state = existsSync(F.state) ? JSON.parse(readFileSync(F.state, 'utf8')) : { assets: {} };
+  const assets = opt.assets ?? [...new Set([...Object.keys(state.assets ?? {}), ...finIn.flatMap((r) => Object.keys(r.newBars ?? {}))])].sort();
+  const coverage: SymbolCoverage[] = assets.map((asset) => {
+    const store: { ts: number }[] = existsSync(F.store(asset)) ? JSON.parse(readFileSync(F.store(asset), 'utf8')) : [];
+    const have = new Set(store.map((k) => k.ts)), lastTs: number | null = state.assets?.[asset]?.lastTs ?? null;
+    const end = lastFin === null ? from : Math.min(to, lastFin), first = Math.ceil(from / Q15) * Q15, missing: SymbolCoverage['missing'] = [];
+    let expected = 0, processed = 0, run: SymbolCoverage['missing'][number] | null = null;
+    for (let t = first; t + Q15 <= end; t += Q15) {
+      expected++;
+      if (have.has(t) && lastTs !== null && t <= lastTs) { processed++; run = null; continue; }
+      if (run && run.toOpen === t - Q15) { run.toOpen = t; run.bars++; } else { run = { fromOpen: t, toOpen: t, bars: 1 }; missing.push(run); }
+    }
+    return { asset, expected, processed, pct: expected ? processed / expected : null, missing, storeStart: store.length ? store[0].ts : null,
+      sourceGaps: errs.filter((r) => r.kind === 'source_gap' && r.asset === asset).length };
+  });
+  const ev = readJsonl(F.alerts).filter((r) => (r.kind === 'event' || r.kind === 'event_retry') && inR(r.runId ?? r.asOf));
+  const delivered = ev.filter((r) => r.status === 'sent' || r.status === 'dry_run'), lat = delivered.filter((r) => Number.isFinite(r.latencyMs));
+  const worst = lat.length ? lat.reduce((a, b) => (b.latencyMs > a.latencyMs ? b : a)) : null;
+  const cnt = (rs: any[]) => { const m = new Map<string, number>(); for (const r of rs) m.set(r.key, (m.get(r.key) ?? 0) + 1); return m; };
+  const em = cnt(ev.filter((r) => r.kind === 'event')), dl = cnt(delivered);
+  const outs = errs.filter((r) => r.kind === 'source_outage'), bySource: Record<string, number> = {};
+  for (const r of outs) { const k = `${r.source ?? '?'}${r.asset ? ':' + r.asset : ''}`; bySource[k] = (bySource[k] ?? 0) + 1; }
+  return { from, to,
+    runs: { total: starts.length, finished: finIn.length, failed, inProgress, withErrors: finIn.filter((r) => r.errors > 0).length,
+      skippedLocked: runs.filter((r) => r.kind === 'run_skipped_locked' && inR(r.at)).length },
+    coverage,
+    latency: { n: lat.length, medianMs: median(lat.map((r) => r.latencyMs)), worstMs: worst?.latencyMs ?? null, worstKey: worst?.key ?? null },
+    duplicates: { emittedKeysGt1: [...em.values()].filter((v) => v > 1).length, extraEmissions: [...em.values()].reduce((a, v) => a + Math.max(0, v - 1), 0),
+      deliveredKeysGt1: [...dl.values()].filter((v) => v > 1).length },
+    failedSends: ev.filter((r) => r.status === 'send_failed').length, retriesDelivered: delivered.filter((r) => r.kind === 'event_retry').length,
+    outages: { total: outs.length, bySource, nobitexUnavailable: errs.filter((r) => r.kind === 'nobitex_unavailable').length, sourceGapErrors: errs.filter((r) => r.kind === 'source_gap').length } };
+}
+const fmtTeh = (ts: number) => `${tehranDay(ts)} ${tehHm(ts)}`;
+export function metricsMd(m: RunMetrics): string[] {
+  const L = ['## معیارهای اجرای آزمایشی', `بازه: ${fmtTeh(m.from)} تا ${fmtTeh(m.to)} تهران.`, '',
+    '| معیار | مقدار |', '|---|---|',
+    `| اجراها (کل / پایان موفق / ناموفق / در حال اجرا) | ${m.runs.total} / ${m.runs.finished} / ${m.runs.failed} / ${m.runs.inProgress} |`,
+    `| اجراهای دارای خطا (ثبت‌شده در errors) / ردشده به‌خاطر قفل | ${m.runs.withErrors} / ${m.runs.skippedLocked} |`];
+  for (const c of m.coverage) L.push(`| کندل ۱۵ دقیقه پردازش‌شده بدون شکاف — ${c.asset} | ${c.pct === null ? '—' : (c.pct * 100).toFixed(2) + '٪'} (${c.processed}/${c.expected})${c.missing.length ? '؛ جاافتاده: ' + c.missing.slice(0, 5).map((x) => `${fmtTeh(x.fromOpen)}${x.bars > 1 ? '→' + tehHm(x.toOpen) : ''} (${x.bars})`).join('، ') : ''}${c.sourceGaps ? `؛ شکاف منبع: ${c.sourceGaps}` : ''} |`);
+  L.push(`| تأخیر بسته‌شدن کندل → ارسال/نوشتن dry-run (n=${m.latency.n}) | میانه ${sec(m.latency.medianMs ?? NaN)}، بدترین ${sec(m.latency.worstMs ?? NaN)} |`,
+    `| هشدار تکراری (کلید رویداد بیش از یک بار) | ثبت: ${m.duplicates.emittedKeysGt1} کلید (${m.duplicates.extraEmissions} اضافه) / ارسال: ${m.duplicates.deliveredKeysGt1} |`,
+    `| ارسال ناموفق | ${m.failedSends}${m.retriesDelivered ? ` (بعداً با تلاش دوباره رسید: ${m.retriesDelivered})` : ''} |`,
+    `| قطعی منبع (source_outage) | ${m.outages.total}${m.outages.total ? ' — ' + Object.entries(m.outages.bySource).map(([k, v]) => `${k}: ${v}`).join('، ') : ''} |`,
+    `| نوبیتکس در دسترس نبود (فقط نمایش، هشدار را متوقف نمی‌کند) | ${m.outages.nobitexUnavailable} |`);
+  return L;
+}
+/** Period report (A14): `npm run alerts:report -- --range <from> <to>` or `--all`. from/to: YYYY-MM-DD (Tehran day start) or ISO time. */
+export function buildRangeReport(dir: string, from: number, to: number, opt: { now?: number } = {}): string {
+  return [`# گزارش دوره ابزار هشدار — ${fmtTeh(from)} تا ${fmtTeh(to)} تهران`, '', `(UTC: ${new Date(from).toISOString()} تا ${new Date(to).toISOString()})`, '',
+    ...metricsMd(buildMetrics(dir, from, to, opt)), '', 'هشدار اطلاعاتی است، توصیه معامله نیست'].join('\n') + '\n';
+}
+export function firstRunAt(dir: string): number | null { const r = readJsonl(files(dir).runs).find((x) => x.kind === 'run_start'); return r ? r.at : null; }
+export const parseWhen = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) ? tehranDayRange(s)[0] : Date.parse(s);

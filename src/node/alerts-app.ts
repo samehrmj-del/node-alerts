@@ -1,12 +1,11 @@
-/** Mini-app data export (A7): candles + current nodes + alert history (7 d) + personal journal stats → web/alerts-app/data.{json,js}. NODE-ONLY. */
+/** Mini-app data export (A7): candles + current nodes + alert history (7 d) → web/alerts-app/data.{json,js}. NODE-ONLY.
+ *  A13: NO journal data in this static file — the mini app loads the journal only from the API (src/alert/api.ts) with verified initData. */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { files, readJsonl, type AlertsState } from './alerts-runner.js';
-import { journalStats } from '../alert/journal.js';
-import { SqliteJournal } from './journal-db.js';
 import { MS } from '../core/time.js';
 
-export interface AppDataOpts { dir: string; cfg: any; state: AlertsState; out: string; owner: string; journalDb: string; now?: number; bars?: number }
+export interface AppDataOpts { dir: string; cfg: any; state: AlertsState; out: string; now?: number; bars?: number; apiBase?: string | null }
 export function buildAppData(o: AppDataOpts) {
   const F = files(o.dir), now = o.now ?? Date.now(), bars = o.bars ?? 288;
   const assets = (o.cfg.alerts.assets as string[]).map((a) => {
@@ -18,11 +17,7 @@ export function buildAppData(o: AppDataOpts) {
   const alerts = readJsonl(F.alerts).filter((r) => r.kind === 'event' && (r.status === 'sent' || r.status === 'dry_run') && r.asOf >= now - 7 * MS.day)
     .map((r) => ({ asset: r.asset, type: r.type, dir: r.dir, asOf: r.asOf, barOpen: r.barOpen, price: r.event?.close, zone: r.event?.zone ? [r.event.zone.low, r.event.zone.high] : null, message: r.message }))
     .reverse();
-  let journal: any = null;
-  if (existsSync(o.journalDb)) { const j = new SqliteJournal(o.journalDb); const s = journalStats(j.all(o.owner)); j.close();
-    journal = { n: s.n, nWithR: s.nWithR, totalNet: s.totalNet, totalFees: s.totalFees, expectancyUsd: s.expectancyUsd, expectancyR: s.expectancyR, cumR: s.cumR, maxDdUsd: s.maxDdUsd, maxDdR: s.maxDdR,
-      equity: s.equity.map((e) => [e.closedAt / 1000, e.cumNet]) }; }
-  return { generatedAt: now, disclaimer: o.cfg.alerts.disclaimer, assets, alerts, journal };
+  return { generatedAt: now, disclaimer: o.cfg.alerts.disclaimer, assets, alerts, apiBase: o.apiBase ?? null };
 }
 export function writeAppData(o: AppDataOpts) {
   const d = buildAppData(o); mkdirSync(o.out, { recursive: true });

@@ -61,11 +61,34 @@ for d in parse(FOMC):
     ev.append(dict(ts=utc_ms(d, 14, 0), currency='USD', impact='High', title='FOMC Statement / Interest Rate Decision', kind='FOMC', date_et=d, time_et='14:00'))
     ev.append(dict(ts=utc_ms(d, 14, 30), currency='USD', impact='High', title='FOMC Press Conference (Fed Chair)', kind='FED_CHAIR', date_et=d, time_et='14:30'))
 for d, h, m, t in EXTRA: ev.append(dict(ts=utc_ms(d, h, m), currency='USD', impact='High', title=t, kind='FOMC', date_et=d, time_et=f'{h:02d}:{m:02d}'))
+# Official schedules fetched by scripts/fetch-news-official.py (A9): add events not already listed, attach provenance to all of them.
+import os
+OFF = os.path.join(os.path.dirname(__file__), '..', 'data', 'news', 'official-schedules.json')
+official = json.load(open(OFF)) if os.path.exists(OFF) else None
+TITLE = {'CPI': 'CPI m/m (BLS Consumer Price Index)', 'PPI': 'PPI m/m (BLS Producer Price Index)', 'NFP': 'NFP Non-Farm Payrolls (BLS Employment Situation)',
+         'FOMC': 'FOMC Statement / Interest Rate Decision', 'FED_CHAIR': 'FOMC Press Conference (Fed Chair)'}
+if official:
+    idx = {(e['kind'], e['date_et']): e for e in ev}
+    for o in official['events']:
+        h, m = map(int, o['time_et'].split(':'))
+        pairs = [(o['kind'], h, m)] + ([('FED_CHAIR', 14, 30)] if o['kind'] == 'FOMC' else [])
+        for kind, hh, mm in pairs:
+            e = idx.get((kind, o['date_et']))
+            if e is None:
+                e = dict(ts=utc_ms(o['date_et'], hh, mm), currency='USD', impact='High', title=TITLE[kind], kind=kind, date_et=o['date_et'], time_et=f'{hh:02d}:{mm:02d}')
+                ev.append(e); idx[(kind, o['date_et'])] = e
+            elif e['time_et'] != f'{hh:02d}:{mm:02d}': raise SystemExit(f'time mismatch {kind} {o["date_et"]}: {e["time_et"]} vs official {hh:02d}:{mm:02d}')
+            e['source_url'] = o['source_url']; e['retrieved_at'] = o['retrieved_at']
+            if kind == 'FED_CHAIR': e['time_note'] = '14:30 ET by practice since 2019 (not stated on the official calendar page)'
 ev.sort(key=lambda e: e['ts'])
 for e in ev: e['utc'] = dt.datetime.fromtimestamp(e['ts']/1000, dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
-out = dict(version=1, built='2026-12-10', sources=SOURCES,
-  coverage=dict(CPI='2020-01 .. 2026-11-10 (Oct-2025 CPI not published: 2025 shutdown)', PPI='2020-01 .. 2026-11-13', NFP='2020-01 .. 2026-12-04',
-    FOMC='2020 .. 2027 scheduled meetings (2027 = published schedule)',
+last = lambda k: max(e['date_et'] for e in ev if e['kind'] == k)
+if official:
+    SOURCES = dict(SOURCES, official_schedules={k: v['url'] for k, v in official['pages'].items()})
+out = dict(version=2 if official else 1, built=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d'), sources=SOURCES,
+  official=dict(file='data/news/official-schedules.json', generated_at=official['generated_at'], pages=official['pages'], missing=official['missing']) if official else None,
+  coverage=dict(CPI=f"2020-01 .. {last('CPI')} (Oct-2025 CPI not published: 2025 shutdown)", PPI=f"2020-01 .. {last('PPI')}", NFP=f"2020-01 .. {last('NFP')}",
+    FOMC=f"2020 .. {last('FOMC')} scheduled meetings (each date tentative until confirmed at the preceding meeting)",
     not_covered='Fed Chair speeches other than FOMC press conferences (Jackson Hole, testimony); notation votes; events after the last archived release; non-USD events'),
   events=ev)
 import os, sys

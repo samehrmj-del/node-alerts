@@ -92,7 +92,7 @@ describe('telegram command handler (transport-agnostic)', () => {
       expect(all.find((x) => x.reason === 'شکست گره')!.openedAt).toBe(parseTehranTime('2026-12-10T10:00'));
       expect(parseTehranTime('2026-12-10T10:00')).toBe(Date.UTC(2026, 11, 10, 6, 30));
       const st = await handleCommand('/stats', c);
-      expect(st).toContain('جمع خالص: ۴٫۱۰ $'); expect(st).toContain('بیشترین افت: −۱۴٫۹۰ $ / ۱٫۹۴R');
+      expect(st).toContain('جمع خالص: ۴٫۱۰ $'); expect(st).toContain('بیشترین افت بعد از هزینه: −۱۴٫۹۰ $ / ۱٫۹۴R');
       expect((await handleCommand('/journal 2', c)).split('\n').length).toBe(3);
       expect(await handleCommand('/stats', { ...c, userId: 'other' })).toContain('هنوز');
       expect(await handleCommand('/trade BTCUSDT long 100 110 2 1 105', c)).toContain('خطا');      // stop on the wrong side
@@ -131,7 +131,7 @@ describe('senders and intra-candle check', () => {
 
 describe('import guard', () => {
   it('alert path never imports scoring, signal building, trade sim/manager or the old live engine', () => {
-    const dirs = [path.join(ROOT, 'src/alert')], extra = ['src/node/alerts-runner.ts', 'src/node/alerts-io.ts', 'src/node/alerts-app.ts', 'src/node/alerts-report.ts', 'scripts/alerts.ts'];
+    const dirs = [path.join(ROOT, 'src/alert')], extra = ['src/node/alerts-runner.ts', 'src/node/alerts-io.ts', 'src/node/alerts-app.ts', 'src/node/alerts-report.ts', 'src/node/nodes-snapshot.ts', 'scripts/alerts.ts', 'scripts/alerts-api.ts', 'scripts/journal-cli.ts'];
     const fl = [...dirs.flatMap((d) => readdirSync(d).map((f) => path.join(d, f))), ...extra.map((f) => path.join(ROOT, f))];
     for (const f of fl) {
       const src = readFileSync(f, 'utf8');

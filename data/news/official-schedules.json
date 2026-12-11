@@ -1,0 +1,421 @@
+{
+ "version": 1,
+ "years": [
+  2027
+ ],
+ "generated_at": "2026-12-11T01:11:19Z",
+ "pages": {
+  "CPI": {
+   "url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "ok": true,
+   "error": null
+  },
+  "PPI": {
+   "url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "ok": true,
+   "error": null
+  },
+  "NFP": {
+   "url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "ok": true,
+   "error": null
+  },
+  "FOMC": {
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "ok": true,
+   "error": null,
+   "page_last_update": "December 09, 2026"
+  }
+ },
+ "missing": [],
+ "events": [
+  {
+   "kind": "NFP",
+   "date_et": "2026-12-04",
+   "time_et": "08:30",
+   "reference_month": "November 2026",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2026-12-10",
+   "time_et": "08:30",
+   "reference_month": "November 2026",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2026-12-15",
+   "time_et": "08:30",
+   "reference_month": "November 2026",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-01-08",
+   "time_et": "08:30",
+   "reference_month": "December 2026",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-01-13",
+   "time_et": "08:30",
+   "reference_month": "December 2026",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-01-14",
+   "time_et": "08:30",
+   "reference_month": "December 2026",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "FOMC",
+   "date_et": "2027-01-27",
+   "time_et": "14:00",
+   "meeting": "January 26-27",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "note": "statement 14:00 ET on the last meeting day; press conference 14:30 ET (practice since 2019, time not on this page)"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-02-05",
+   "time_et": "08:30",
+   "reference_month": "January 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-02-11",
+   "time_et": "08:30",
+   "reference_month": "January 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-02-12",
+   "time_et": "08:30",
+   "reference_month": "January 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-03-05",
+   "time_et": "08:30",
+   "reference_month": "February 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-03-10",
+   "time_et": "08:30",
+   "reference_month": "February 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-03-12",
+   "time_et": "08:30",
+   "reference_month": "February 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "FOMC",
+   "date_et": "2027-03-17",
+   "time_et": "14:00",
+   "meeting": "March 16-17",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "note": "statement 14:00 ET on the last meeting day; press conference 14:30 ET (practice since 2019, time not on this page)"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-04-02",
+   "time_et": "08:30",
+   "reference_month": "March 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-04-13",
+   "time_et": "08:30",
+   "reference_month": "March 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-04-14",
+   "time_et": "08:30",
+   "reference_month": "March 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "FOMC",
+   "date_et": "2027-04-28",
+   "time_et": "14:00",
+   "meeting": "April 27-28",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "note": "statement 14:00 ET on the last meeting day; press conference 14:30 ET (practice since 2019, time not on this page)"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-05-07",
+   "time_et": "08:30",
+   "reference_month": "April 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-05-12",
+   "time_et": "08:30",
+   "reference_month": "April 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-05-13",
+   "time_et": "08:30",
+   "reference_month": "April 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-06-04",
+   "time_et": "08:30",
+   "reference_month": "May 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "FOMC",
+   "date_et": "2027-06-09",
+   "time_et": "14:00",
+   "meeting": "June 8-9",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "note": "statement 14:00 ET on the last meeting day; press conference 14:30 ET (practice since 2019, time not on this page)"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-06-10",
+   "time_et": "08:30",
+   "reference_month": "May 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-06-11",
+   "time_et": "08:30",
+   "reference_month": "May 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-07-02",
+   "time_et": "08:30",
+   "reference_month": "June 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-07-14",
+   "time_et": "08:30",
+   "reference_month": "June 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-07-15",
+   "time_et": "08:30",
+   "reference_month": "June 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "FOMC",
+   "date_et": "2027-07-28",
+   "time_et": "14:00",
+   "meeting": "July 27-28",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "note": "statement 14:00 ET on the last meeting day; press conference 14:30 ET (practice since 2019, time not on this page)"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-08-06",
+   "time_et": "08:30",
+   "reference_month": "July 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-08-10",
+   "time_et": "08:30",
+   "reference_month": "July 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-08-11",
+   "time_et": "08:30",
+   "reference_month": "July 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-09-03",
+   "time_et": "08:30",
+   "reference_month": "August 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-09-10",
+   "time_et": "08:30",
+   "reference_month": "August 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-09-14",
+   "time_et": "08:30",
+   "reference_month": "August 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "FOMC",
+   "date_et": "2027-09-15",
+   "time_et": "14:00",
+   "meeting": "September 14-15",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "note": "statement 14:00 ET on the last meeting day; press conference 14:30 ET (practice since 2019, time not on this page)"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-10-08",
+   "time_et": "08:30",
+   "reference_month": "September 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-10-14",
+   "time_et": "08:30",
+   "reference_month": "September 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-10-15",
+   "time_et": "08:30",
+   "reference_month": "September 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "FOMC",
+   "date_et": "2027-10-27",
+   "time_et": "14:00",
+   "meeting": "October 26-27",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "note": "statement 14:00 ET on the last meeting day; press conference 14:30 ET (practice since 2019, time not on this page)"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-11-05",
+   "time_et": "08:30",
+   "reference_month": "October 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-11-10",
+   "time_et": "08:30",
+   "reference_month": "October 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-11-12",
+   "time_et": "08:30",
+   "reference_month": "October 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "FOMC",
+   "date_et": "2027-11-17",
+   "time_et": "14:00",
+   "meeting": "November 16-17",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "note": "statement 14:00 ET on the last meeting day; press conference 14:30 ET (practice since 2019, time not on this page)"
+  },
+  {
+   "kind": "NFP",
+   "date_et": "2027-12-03",
+   "time_et": "08:30",
+   "reference_month": "November 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  },
+  {
+   "kind": "CPI",
+   "date_et": "2027-12-10",
+   "time_et": "08:30",
+   "reference_month": "November 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z"
+  },
+  {
+   "kind": "PPI",
+   "date_et": "2027-12-15",
+   "time_et": "08:30",
+   "reference_month": "November 2027",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z"
+  }
+ ]
+}

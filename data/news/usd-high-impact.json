@@ -1,17 +1,55 @@
 {
- "version": 1,
- "built": "2026-12-10",
+ "version": 2,
+ "built": "2026-12-11",
  "sources": {
   "CPI": "https://www.bls.gov/bls/news-release/cpi.htm",
   "PPI": "https://www.bls.gov/bls/news-release/ppi.htm",
   "NFP": "https://www.bls.gov/bls/news-release/empsit.htm",
-  "FOMC": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (2021-2027) + fomchistorical2020.htm"
+  "FOMC": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (2021-2027) + fomchistorical2020.htm",
+  "official_schedules": {
+   "CPI": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "PPI": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "NFP": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "FOMC": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  }
+ },
+ "official": {
+  "file": "data/news/official-schedules.json",
+  "generated_at": "2026-12-11T01:11:19Z",
+  "pages": {
+   "CPI": {
+    "url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+    "retrieved_at": "2026-12-11T01:11:18Z",
+    "ok": true,
+    "error": null
+   },
+   "PPI": {
+    "url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+    "retrieved_at": "2026-12-11T01:11:19Z",
+    "ok": true,
+    "error": null
+   },
+   "NFP": {
+    "url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+    "retrieved_at": "2026-12-11T01:11:19Z",
+    "ok": true,
+    "error": null
+   },
+   "FOMC": {
+    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+    "retrieved_at": "2026-12-11T01:11:19Z",
+    "ok": true,
+    "error": null,
+    "page_last_update": "December 09, 2026"
+   }
+  },
+  "missing": []
  },
  "coverage": {
-  "CPI": "2020-01 .. 2026-11-10 (Oct-2025 CPI not published: 2025 shutdown)",
-  "PPI": "2020-01 .. 2026-11-13",
-  "NFP": "2020-01 .. 2026-12-04",
-  "FOMC": "2020 .. 2027 scheduled meetings (2027 = published schedule)",
+  "CPI": "2020-01 .. 2027-12-10 (Oct-2025 CPI not published: 2025 shutdown)",
+  "PPI": "2020-01 .. 2027-12-15",
+  "NFP": "2020-01 .. 2027-12-03",
+  "FOMC": "2020 .. 2027-11-17 scheduled meetings (each date tentative until confirmed at the preceding meeting)",
   "not_covered": "Fed Chair speeches other than FOMC press conferences (Jackson Hole, testimony); notation votes; events after the last archived release; non-USD events"
  },
  "events": [
@@ -3583,6 +3621,8 @@
    "kind": "NFP",
    "date_et": "2026-12-04",
    "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
    "utc": "2026-12-04T13:30Z"
   },
   {
@@ -3606,6 +3646,66 @@
    "utc": "2026-12-09T19:30Z"
   },
   {
+   "ts": 1796909400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2026-12-10",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2026-12-10T13:30Z"
+  },
+  {
+   "ts": 1797341400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2026-12-15",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2026-12-15T13:30Z"
+  },
+  {
+   "ts": 1799415000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-01-08",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-01-08T13:30Z"
+  },
+  {
+   "ts": 1799847000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-01-13",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-01-13T13:30Z"
+  },
+  {
+   "ts": 1799933400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-01-14",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-01-14T13:30Z"
+  },
+  {
    "ts": 1801076400000,
    "currency": "USD",
    "impact": "High",
@@ -3613,6 +3713,8 @@
    "kind": "FOMC",
    "date_et": "2027-01-27",
    "time_et": "14:00",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
    "utc": "2027-01-27T19:00Z"
   },
   {
@@ -3623,7 +3725,82 @@
    "kind": "FED_CHAIR",
    "date_et": "2027-01-27",
    "time_et": "14:30",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
    "utc": "2027-01-27T19:30Z"
+  },
+  {
+   "ts": 1801834200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-02-05",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-02-05T13:30Z"
+  },
+  {
+   "ts": 1802352600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-02-11",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-02-11T13:30Z"
+  },
+  {
+   "ts": 1802439000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-02-12",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-02-12T13:30Z"
+  },
+  {
+   "ts": 1804253400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-03-05",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-03-05T13:30Z"
+  },
+  {
+   "ts": 1804685400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-03-10",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-03-10T13:30Z"
+  },
+  {
+   "ts": 1804858200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-03-12",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-03-12T13:30Z"
   },
   {
    "ts": 1805306400000,
@@ -3633,6 +3810,8 @@
    "kind": "FOMC",
    "date_et": "2027-03-17",
    "time_et": "14:00",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
    "utc": "2027-03-17T18:00Z"
   },
   {
@@ -3643,7 +3822,46 @@
    "kind": "FED_CHAIR",
    "date_et": "2027-03-17",
    "time_et": "14:30",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
    "utc": "2027-03-17T18:30Z"
+  },
+  {
+   "ts": 1806669000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-04-02",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-04-02T12:30Z"
+  },
+  {
+   "ts": 1807619400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-04-13",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-04-13T12:30Z"
+  },
+  {
+   "ts": 1807705800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-04-14",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-04-14T12:30Z"
   },
   {
    "ts": 1808935200000,
@@ -3653,6 +3871,8 @@
    "kind": "FOMC",
    "date_et": "2027-04-28",
    "time_et": "14:00",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
    "utc": "2027-04-28T18:00Z"
   },
   {
@@ -3663,7 +3883,58 @@
    "kind": "FED_CHAIR",
    "date_et": "2027-04-28",
    "time_et": "14:30",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
    "utc": "2027-04-28T18:30Z"
+  },
+  {
+   "ts": 1809693000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-05-07",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-05-07T12:30Z"
+  },
+  {
+   "ts": 1810125000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-05-12",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-05-12T12:30Z"
+  },
+  {
+   "ts": 1810211400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-05-13",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-05-13T12:30Z"
+  },
+  {
+   "ts": 1812112200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-06-04",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-06-04T12:30Z"
   },
   {
    "ts": 1812564000000,
@@ -3673,6 +3944,8 @@
    "kind": "FOMC",
    "date_et": "2027-06-09",
    "time_et": "14:00",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
    "utc": "2027-06-09T18:00Z"
   },
   {
@@ -3683,7 +3956,70 @@
    "kind": "FED_CHAIR",
    "date_et": "2027-06-09",
    "time_et": "14:30",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
    "utc": "2027-06-09T18:30Z"
+  },
+  {
+   "ts": 1812630600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-06-10",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-06-10T12:30Z"
+  },
+  {
+   "ts": 1812717000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-06-11",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-06-11T12:30Z"
+  },
+  {
+   "ts": 1814531400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-07-02",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-07-02T12:30Z"
+  },
+  {
+   "ts": 1815568200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-07-14",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-07-14T12:30Z"
+  },
+  {
+   "ts": 1815654600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-07-15",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-07-15T12:30Z"
   },
   {
    "ts": 1816797600000,
@@ -3693,6 +4029,8 @@
    "kind": "FOMC",
    "date_et": "2027-07-28",
    "time_et": "14:00",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
    "utc": "2027-07-28T18:00Z"
   },
   {
@@ -3703,7 +4041,82 @@
    "kind": "FED_CHAIR",
    "date_et": "2027-07-28",
    "time_et": "14:30",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
    "utc": "2027-07-28T18:30Z"
+  },
+  {
+   "ts": 1817555400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-08-06",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-08-06T12:30Z"
+  },
+  {
+   "ts": 1817901000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-08-10",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-08-10T12:30Z"
+  },
+  {
+   "ts": 1817987400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-08-11",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-08-11T12:30Z"
+  },
+  {
+   "ts": 1819974600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-09-03",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-09-03T12:30Z"
+  },
+  {
+   "ts": 1820579400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-09-10",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-09-10T12:30Z"
+  },
+  {
+   "ts": 1820925000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-09-14",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-09-14T12:30Z"
   },
   {
    "ts": 1821031200000,
@@ -3713,6 +4126,8 @@
    "kind": "FOMC",
    "date_et": "2027-09-15",
    "time_et": "14:00",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
    "utc": "2027-09-15T18:00Z"
   },
   {
@@ -3723,7 +4138,46 @@
    "kind": "FED_CHAIR",
    "date_et": "2027-09-15",
    "time_et": "14:30",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
    "utc": "2027-09-15T18:30Z"
+  },
+  {
+   "ts": 1822998600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-10-08",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-10-08T12:30Z"
+  },
+  {
+   "ts": 1823517000000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-10-14",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-10-14T12:30Z"
+  },
+  {
+   "ts": 1823603400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-10-15",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-10-15T12:30Z"
   },
   {
    "ts": 1824660000000,
@@ -3733,6 +4187,8 @@
    "kind": "FOMC",
    "date_et": "2027-10-27",
    "time_et": "14:00",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
    "utc": "2027-10-27T18:00Z"
   },
   {
@@ -3743,7 +4199,46 @@
    "kind": "FED_CHAIR",
    "date_et": "2027-10-27",
    "time_et": "14:30",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
    "utc": "2027-10-27T18:30Z"
+  },
+  {
+   "ts": 1825417800000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-11-05",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-11-05T12:30Z"
+  },
+  {
+   "ts": 1825853400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-11-10",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-11-10T13:30Z"
+  },
+  {
+   "ts": 1826026200000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-11-12",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-11-12T13:30Z"
   },
   {
    "ts": 1826478000000,
@@ -3753,6 +4248,8 @@
    "kind": "FOMC",
    "date_et": "2027-11-17",
    "time_et": "14:00",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
    "utc": "2027-11-17T19:00Z"
   },
   {
@@ -3763,7 +4260,46 @@
    "kind": "FED_CHAIR",
    "date_et": "2027-11-17",
    "time_et": "14:30",
+   "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "time_note": "14:30 ET by practice since 2019 (not stated on the official calendar page)",
    "utc": "2027-11-17T19:30Z"
+  },
+  {
+   "ts": 1827840600000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "NFP Non-Farm Payrolls (BLS Employment Situation)",
+   "kind": "NFP",
+   "date_et": "2027-12-03",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-12-03T13:30Z"
+  },
+  {
+   "ts": 1828445400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "CPI m/m (BLS Consumer Price Index)",
+   "kind": "CPI",
+   "date_et": "2027-12-10",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "retrieved_at": "2026-12-11T01:11:18Z",
+   "utc": "2027-12-10T13:30Z"
+  },
+  {
+   "ts": 1828877400000,
+   "currency": "USD",
+   "impact": "High",
+   "title": "PPI m/m (BLS Producer Price Index)",
+   "kind": "PPI",
+   "date_et": "2027-12-15",
+   "time_et": "08:30",
+   "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+   "retrieved_at": "2026-12-11T01:11:19Z",
+   "utc": "2027-12-15T13:30Z"
   }
  ]
 }

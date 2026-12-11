@@ -32,7 +32,10 @@ export interface AlertEvent {
   zone?: ZoneInfo; level?: { name: 'POC' | 'VAH' | 'VAL'; price: number };
   metrics: { closeBeyondAtr?: number; volRatio?: number; bodyPct?: number; barsSinceBreakout?: number; breakoutTs?: number };
   profile: ProfileInfo | null; ctx: CtxInfo; nextNode: ZoneInfo | null;
+  /** nearest kept node strictly above / below the price (event zone excluded) — shown as «گره مجاور» (A10, neutral wording) */
+  adjacent?: Adjacent;
 }
+export interface Adjacent { above: ZoneInfo | null; below: ZoneInfo | null }
 export interface PendingBreakout { ts: number; dir: Dir; zone: { low: number; high: number; strength: number } }
 export interface AssetState {
   lastTs: number | null;                                   // open time of the last processed 15m bar
@@ -71,6 +74,17 @@ function nextNodeFrom(nodes: NodeZone[], price: number, dir: Dir | 0, exclude?: 
   if (!c.length) return null;
   c.sort((a, b) => dir > 0 ? a.low - b.low : b.high - a.high);
   return zoneInfo(c[0]);
+}
+
+/** Nodes strictly above (low > price) and below (high < price), nearest first, `k` per side; zones overlapping `exclude` are skipped. */
+export function nodesAround<T extends { low: number; high: number }>(nodes: T[], price: number, k = 1, exclude?: { low: number; high: number }) {
+  const c = nodes.filter((z) => !(exclude && overlaps(z, exclude)));
+  return { above: c.filter((z) => z.low > price).sort((a, b) => a.low - b.low).slice(0, k), below: c.filter((z) => z.high < price).sort((a, b) => b.high - a.high).slice(0, k),
+    inside: c.filter((z) => inside(price, z)) };
+}
+export function adjacentOf(nodes: (NodeZone | ZoneInfo)[], price: number, exclude?: { low: number; high: number }): Adjacent {
+  const a = nodesAround(nodes, price, 1, exclude), zi = (z?: NodeZone | ZoneInfo) => z ? zoneInfo(z as NodeZone) : null;   // zoneInfo(ZoneInfo) is an identity copy
+  return { above: zi(a.above[0]), below: zi(a.below[0]) };
 }
 
 /**
@@ -112,7 +126,7 @@ export function stepAlertBar(asset: string, w: { c15: Candle[]; c1h: Candle[]; c
     if (k >= w0 && d * (extreme - outEdge(z, d)) <= D.retest_band_atr * atr) {
       const full = prev.nodes.find((n) => overlaps(n, z));
       emit({ type: 'retest', dir: d, zone: full ? zoneInfo(full) : { low: z.low, high: z.high, strength: z.strength, touches: 0, origin1h: false, sources: [], parts: { volume: 0, touches: 0, origin_1h: 0, fresh: 0 } },
-        metrics: { barsSinceBreakout: k, breakoutTs: bo.ts }, nextNode: nextNodeFrom(now.nodes, c, d, z) }, false);   // once per breakout
+        metrics: { barsSinceBreakout: k, breakoutTs: bo.ts }, nextNode: nextNodeFrom(now.nodes, c, d, z), adjacent: adjacentOf(now.nodes, c, z) }, false);   // once per breakout
       continue;
     }
     keep.push(bo);
@@ -127,14 +141,14 @@ export function stepAlertBar(asset: string, w: { c15: Candle[]; c1h: Candle[]; c
     st.breakouts.push({ ts: bo.ts, dir: bo.dir, zone: bo.zone });
     if (st.breakouts.length > D.max_breakouts_tracked) st.breakouts.shift();
     emit({ type: 'node_breakout', dir: bo.dir, zone: full ? zoneInfo(full) : undefined,
-      metrics: { closeBeyondAtr: r(bo.closeBeyondAtr, 3), volRatio: r(bo.volRatio, 3), bodyPct: r(bo.bodyPct, 3) }, nextNode: nextNodeFrom(now.nodes, c, bo.dir, bo.zone) });
+      metrics: { closeBeyondAtr: r(bo.closeBeyondAtr, 3), volRatio: r(bo.volRatio, 3), bodyPct: r(bo.bodyPct, 3) }, nextNode: nextNodeFrom(now.nodes, c, bo.dir, bo.zone), adjacent: adjacentOf(now.nodes, c, bo.zone) });
   }
 
   // 3) price reaching a strong node: close inside a strong zone (known at i−1) that the previous close was outside of
   for (const z of prev.nodes) {
     if (z.strength < A.strong_node_min || !inside(c, z) || inside(pc, z)) continue;
     const d: Dir = pc < z.low ? 1 : -1;
-    emit({ type: 'node_reach', dir: d, zone: zoneInfo(z), metrics: {}, nextNode: nextNodeFrom(now.nodes, c, d, z) });
+    emit({ type: 'node_reach', dir: d, zone: zoneInfo(z), metrics: {}, nextNode: nextNodeFrom(now.nodes, c, d, z), adjacent: adjacentOf(now.nodes, c, z) });
   }
 
   // 4) optional POC / value-area events (default OFF)
@@ -142,7 +156,7 @@ export function stepAlertBar(asset: string, w: { c15: Candle[]; c1h: Candle[]; c
     const vac = A.value_area_cooldown_bars * Q;
     const lvl = (name: 'POC' | 'VAH' | 'VAL', type: AlertType, dir: Dir, price: number) => {
       const k = `${name}|${type}`; if (st.vaLast[k] !== undefined && barTs - st.vaLast[k] < vac) return;
-      st.vaLast[k] = barTs; emit({ type, dir, level: { name, price }, metrics: {}, nextNode: nextNodeFrom(now.nodes, c, dir) }, false);
+      st.vaLast[k] = barTs; emit({ type, dir, level: { name, price }, metrics: {}, nextNode: nextNodeFrom(now.nodes, c, dir), adjacent: adjacentOf(now.nodes, c) }, false);
     };
     const { poc, vah, val } = profile;
     if ((pc - poc) * (c - poc) < 0) lvl('POC', 'va_poc_cross', c > poc ? 1 : -1, poc);
@@ -168,7 +182,7 @@ export function intrabarEvents(asset: string, price: number, tickTs: number, st:
     const d: Dir = L.close < z.low ? 1 : -1;
     const others = L.nodes.filter((n) => n !== z && (d > 0 ? n.low > price : n.high < price)).sort((a, b) => d > 0 ? a.low - b.low : b.high - a.high);
     out.push({ key: eventKey(asset, 'node_reach_live', d, curBar, z.low, z.high), asset, type: 'node_reach_live', dir: d, barTs: curBar, asOf: tickTs,
-      close: price, atr: L.atr, zone: z, metrics: {}, profile: L.profile, ctx: L.ctx, nextNode: others[0] ?? null });
+      close: price, atr: L.atr, zone: z, metrics: {}, profile: L.profile, ctx: L.ctx, nextNode: others[0] ?? null, adjacent: adjacentOf(L.nodes, price, z) });
   }
   return out;
 }

@@ -34,7 +34,9 @@
     "alerts:report": "tsx scripts/alerts-report.ts",
     "alerts:app": "tsx scripts/alerts-app.ts",
     "check:connectivity": "tsx scripts/check-connectivity.ts",
-    "journal": "tsx scripts/journal-cli.ts"
+    "journal": "tsx scripts/journal-cli.ts",
+    "alerts:api": "tsx scripts/alerts-api.ts",
+    "news:official": "python3 scripts/fetch-news-official.py 2027"
   },
   "keywords": [],
   "author": "",
