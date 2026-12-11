@@ -354,3 +354,11 @@ CI ۹۵٪ Δ: بوت‌استرپ صدک ۱۰٬۰۰۰ تکراری؛ هر تکر
   فقط وضعیت (ثبت/قفل/شمار تلاش) بدون شناسه. لاگ: فقط نتیجه، `update_id`، شمار — هرگز کد، هش یا متن.
 - رانر Actions `OWNER_CLAIM_SHA256` را هم در محیطش نمی‌پذیرد (`FORBIDDEN_RUNNER_ENV`)؛ bundle رانر بازسازی شد (تست برابری).
 - آستانه‌ها و `config.yaml` بدون تغییر؛ معیارهای بتا دست نخورد.
+
+## A41. استقرار معماری C در حالت dry_run (2026-12-11 تهران) — کد alert-v0.5.1 بدون تغییر
+- Cloudflare: Worker `node-alerts` روی workers.dev (preview URLs خاموش)، cron `*/30`، D1 `node-alerts-db` (منطقه WEUR، schema.sql). شناسه‌ها فقط در نسخه محلی wrangler (commit نشده).
+- `ALERTS_MODE=dry_run`، `BETA_OPEN=0`. پنج راز Worker فقط در Secrets؛ رازهای Actions: `INGEST_URL`، `INGEST_HMAC_SECRET`.
+- Telegram webhook: `secret_token` + `allowed_updates=["message","callback_query"]`، `drop_pending_updates`.
+- مالک با `/claim` ثبت شد (15:31). نخستین اجرای کامل dry_run: 15:30 تهران، ۰ رویداد، ۰ خطا، billedMinutes=1، runner `ubuntu-latest`.
+- اجراهای 13:00 تا 15:00 فقط به‌دلیل نبود `INGEST_URL` شکست خوردند (پیش از تنظیم رازهای Actions)؛ جزو اندازه‌گیری dry_run حساب نمی‌شوند.
+- طبق A39 ساعت بتا هنوز شروع نشده؛ اندازه‌گیری سه‌روزه dry_run از اجرای 15:30 آغاز می‌شود.
