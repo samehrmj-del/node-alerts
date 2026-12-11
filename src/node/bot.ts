@@ -16,6 +16,8 @@ import { parseSwitch, setSwitch, getSwitch, parseQuiet, settingsText, SWITCHES, 
 export type Buttons = { text: string; callback_data: string }[][];
 export interface BotDeps {
   db: AppStore; now: () => number; ownerUserId: string; nodes?: NodesProvider;
+  /** A42: bot username (without @) for invite links; absent ⇒ a placeholder is shown */
+  botUsername?: string;
   /** direct send that leaves no row behind (used only for the /delete confirmation) */
   sendDirect: (chatId: string, text: string) => Promise<void> | void;
   /** A28: max accepted non-owner users (env BETA_CAP, default 20) */
@@ -33,6 +35,11 @@ export const ADMIN_HELP = ['فرمان‌های مدیر (آمار کلی؛ بد
   '/halt — توقف سراسری ارسال هشدار به کاربران (محاسبه و لاگ ادامه دارد) | /resume — ادامه'].join('\n');
 const USER_HELP = [HELP, '/settings — تنظیمات هشدار (روشن/خاموش)', '/on نام | /off نام | /quiet 23:00-07:00 | /quiet off',
   '/privacy — حریم خصوصی', '/stop — توقف هشدارها (داده‌ها می‌ماند)', '/delete — حذف کامل همه داده‌های تو', '/contact پیام — پیام به مدیر ربات'].join('\n');
+/** A42: main menu under /start and /help (each button runs the same command as typing it) */
+export const MENU_BUTTONS: Buttons = [
+  [{ text: '⚙️ تنظیمات هشدار', callback_data: 'm:settings' }, { text: '📍 گره‌های نزدیک', callback_data: 'm:nodes' }],
+  [{ text: '❓ راهنما', callback_data: 'm:help' }, { text: '🔒 حریم خصوصی', callback_data: 'm:privacy' }]];
+const MENU_CMDS = new Set(['settings', 'nodes', 'help', 'privacy']);
 const settingsButtons = (s: Parameters<typeof getSwitch>[0]): Buttons => {
   const rows: Buttons = [], all = SWITCHES as readonly Switch[];
   for (let i = 0; i < all.length; i += 2) rows.push(all.slice(i, i + 2).map((k) => ({ text: `${getSwitch(s, k) ? '✅' : '⬜️'} ${SETTING_LABEL[k]}`, callback_data: `tog:${k}` })));
@@ -66,20 +73,20 @@ export async function handleBotUpdate(role: Role, uid: string, u: TgUpdate, d: B
     }
     if (data.startsWith('del:')) return confirmDelete(data.slice(4));
     if (data === 'delno') { await d.db.takePending(uid, 'delete', '', now); return reply('حذف لغو شد.'); }
-    return;
+    if (!(data.startsWith('m:') && MENU_CMDS.has(data.slice(2)))) return;
   }
 
-  const text = updateText(u), [head, ...rest] = text.split(/\s+/), cmd = (head ?? '').toLowerCase().replace(/@.*$/, '');
+  const text = data !== undefined ? `/${data.slice(2)}` : updateText(u), [head, ...rest] = text.split(/\s+/), cmd = (head ?? '').toLowerCase().replace(/@.*$/, '');
   switch (cmd) {
     case '/start': {
       const s = await d.db.ensureSubscriber(uid, now);
       if (!(await accepted())) return reply(startText({ accepted: false, active: false }), [[{ text: ACCEPT_BUTTON, callback_data: ACCEPT_CALLBACK }]]);
       const wasActive = s.status === 'active';
       if (!wasActive) await d.db.setStatus(uid, 'active', now);
-      return reply(startText({ accepted: true, active: wasActive }));
+      return reply(startText({ accepted: true, active: wasActive }), MENU_BUTTONS);
     }
     case '/privacy': return reply(privacyPlain());
-    case '/help': return reply(role === 'admin' ? `${USER_HELP}\n\n${ADMIN_HELP}` : USER_HELP);
+    case '/help': return reply(role === 'admin' ? `${USER_HELP}\n\n${ADMIN_HELP}` : USER_HELP, (await accepted()) ? MENU_BUTTONS : undefined);
     case '/settings': { const s = await sub(); if (!s || !(await accepted())) return reply('اول /start و دکمه پذیرش.'); return reply(settingsText(s.settings), settingsButtons(s.settings)); }
     case '/on': case '/off': {
       const s = await sub(); if (!s || !(await accepted())) return reply('اول /start و دکمه پذیرش.');
@@ -127,7 +134,7 @@ export async function adminCommand(cmd: string, a: string[], d: BotDeps, now: nu
   if (cmd === '/resume') { const was = await d.db.halted(); await d.db.setFlag('halt', null, now); return was ? '▶️ ارسال هشدار به کاربران از سر گرفته شد (هشدارهای قدیمی‌تر از ۳۰ دقیقه فرستاده نمی‌شوند).' : 'ارسال متوقف نبود.'; }
   if (cmd === '/invite') {
     if (a[0]) { if (!/^\d{1,20}$/.test(a[0])) return 'شناسه عددی نامعتبر'; await d.db.allow(a[0], now, 'admin'); return `✅ کاربر ${a[0]} به فهرست مجاز افزوده شد.`; }
-    const c = await d.db.createCode(now); return `🎟 کد دعوت یک‌بارمصرف: ${c}\nلینک: https://t.me/<bot>?start=${c}`;
+    const c = await d.db.createCode(now), bot = /^[A-Za-z0-9_]{5,32}$/.test(d.botUsername ?? '') ? d.botUsername : '<bot>'; return `🎟 کد دعوت یک‌بارمصرف: ${c}\nلینک: https://t.me/${bot}?start=${c}`;
   }
   if (cmd === '/revoke') { if (!a[0]) return '/revoke کد|شناسه'; const r = await d.db.revoke(a[0], now); return r === 'code' ? '✅ کد باطل شد.' : r === 'user' ? '✅ از فهرست مجاز حذف شد (هشدارهایش متوقف شد).' : 'پیدا نشد.'; }
   if (cmd === '/invites') {

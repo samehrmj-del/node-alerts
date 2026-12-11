@@ -11,7 +11,7 @@ import type { AppStore, QueueRow } from '../alert/store.js';
 import type { FetchLike } from '../alert/nobitex.js';
 
 export interface TransportResult { ok: boolean; status: number; retryAfterSec?: number; description?: string }
-export interface Transport { readonly mode: 'dry_run' | 'telegram'; send(chatId: string, text: string, buttons?: unknown): Promise<TransportResult> }
+export interface Transport { readonly mode: 'dry_run' | 'telegram'; send(chatId: string, text: string, buttons?: unknown, kind?: string): Promise<TransportResult> }
 export interface DrainOpts {
   db: AppStore; transport: Transport; clock: () => number; sleep: (ms: number) => Promise<void>;
   perChatMs?: number; globalPerSec?: number; maxAgeMs?: number; maxAttempts?: number; backoffBaseMs?: number; backoffMaxMs?: number;
@@ -72,7 +72,7 @@ export async function drainQueue(o: DrainOpts): Promise<DrainSummary> {
       if (lc !== undefined && now - lc < perChat) { earliest = Math.min(earliest, lc + perChat); continue; }
       window = window.filter((t) => now - t < 1000);
       if (window.length >= gMax) { earliest = Math.min(earliest, window[0] + 1000); break; }
-      const res = await o.transport.send(r.user_id, r.text, r.buttons ? JSON.parse(r.buttons) : undefined);
+      const res = await o.transport.send(r.user_id, r.text, r.buttons ? JSON.parse(r.buttons) : undefined, r.kind);
       const at = o.clock(); lastChat.set(r.user_id, at); window.push(at); progressed = true;
       if (res.ok) {
         await db.update(r.id, { status: 'sent', sent_at: at, attempts: r.attempts + 1, last_error: null, ...(r.kind === 'contact' ? { text: '' } : {}) });

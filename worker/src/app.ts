@@ -33,7 +33,7 @@ export interface WorkerEnv {
   TELEGRAM_BOT_TOKEN?: string; TELEGRAM_WEBHOOK_SECRET?: string; OWNER_CLAIM_SHA256?: string;
   /** optional override (local runs / tests); in production the owner is registered in D1 by /claim (A40) */
   OWNER_CHAT_ID?: string; OWNER_USER_ID?: string;
-  BETA_OPEN?: string; BETA_CAP?: string; ALERTS_MODE?: string;
+  BETA_OPEN?: string; BETA_CAP?: string; ALERTS_MODE?: string; OWNER_LIVE?: string; BOT_USERNAME?: string;
   INGEST_HMAC_SECRET?: string;
   GH_DISPATCH_TOKEN?: string; GH_OWNER?: string; GH_REPO?: string; GH_WORKFLOW_FILE?: string; GH_REF?: string;
   STALE_GUARD_BARS?: string; MON_LATENCY_SEC?: string; ALARM_NO_RUN_MIN?: string; BOT_CMD_PER_MIN?: string; API_REQ_PER_MIN?: string; ALERTS_APP_ORIGIN?: string;
@@ -50,11 +50,21 @@ const json = (status: number, body: unknown, headers: Record<string, string> = {
 const num = (v: unknown, d: number) => { const n = Number(v); return v !== undefined && v !== '' && Number.isFinite(n) && n > 0 ? n : d; };
 
 /** Telegram transport (ALERTS_MODE=telegram) or a log-only dry run (default — nothing leaves the Worker). */
-export function transportFor(env: WorkerEnv, d: Deps): Transport {
+export function transportFor(env: WorkerEnv, d: Deps, store?: D1Store): Transport {
   if (d.transport) return d.transport;
   if (env.ALERTS_MODE === 'telegram') { if (!env.TELEGRAM_BOT_TOKEN) throw new Error('TELEGRAM_BOT_TOKEN is not set'); return new TelegramTransport(env.TELEGRAM_BOT_TOKEN, d.fetch as any); }
-  return { mode: 'dry_run', async send(_chat: string, text: string) { d.log?.({ dry_run: true, len: text.length }); return { ok: true, status: 200 }; } };
+  const dry: Transport = { mode: 'dry_run', async send(_chat: string, text: string) { d.log?.({ dry_run: true, len: text.length }); return { ok: true, status: 200 }; } };
+  // A42: OWNER_LIVE=1 in dry_run ⇒ the registered owner's own replies/notices go out for real; alerts (kind 'alert') and every
+  // other chat stay log-only. Lets the owner test commands, buttons, /halt and the stale guard without opening anything.
+  if (!ownerLive(env) || !store) return dry;
+  const live = new TelegramTransport(env.TELEGRAM_BOT_TOKEN!, d.fetch as any);
+  return { mode: 'dry_run', async send(chat: string, text: string, buttons?: unknown, kind?: string) {
+    const o = kind === 'alert' ? null : await resolveOwner(env, store);
+    if (o && String(o.chatId) === String(chat)) return live.send(chat, text, buttons);
+    return dry.send(chat, text);
+  } };
 }
+export const ownerLive = (env: WorkerEnv) => env.ALERTS_MODE !== 'telegram' && env.OWNER_LIVE === '1' && !!env.TELEGRAM_BOT_TOKEN;
 const ctEq = (a: string, b: string) => { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
 
 export interface DeliverSummary { stale: boolean; guard: string | null; halted: boolean; fanout: FanoutSummary; drain: DrainSummary; monitorSent: number; noOwner?: boolean }
@@ -65,7 +75,7 @@ const EMPTY_DRAIN: DrainSummary = { sent: 0, dropped_stale: 0, failed: 0, blocke
 export async function deliver(env: WorkerEnv, store: D1Store, d: Deps, maxRunMs = 20_000): Promise<DeliverSummary> {
   const now = d.now(), o = await resolveOwner(env, store);
   if (!o) { await store.pruneEvents(now - 7 * 86_400_000); return { stale: false, guard: null, halted: await store.halted(), fanout: EMPTY_FANOUT, drain: EMPTY_DRAIN, monitorSent: 0, noOwner: true }; }
-  const transport = transportFor(env, d), owner = o.chatId;
+  const transport = transportFor(env, d, store), owner = o.chatId;
   const last = await store.lastCompletedRun();
   const assets = [...ALERTS_CFG.assets] as string[];
   const chk = staleCheck(last ? { assets: Object.fromEntries(assets.map((a) => [a, { lastTs: last.lastTs[a] ?? null }])) } : null, assets, now, num(env.STALE_GUARD_BARS, STALE_MAX_BARS_DEFAULT));
@@ -96,7 +106,7 @@ export async function checkRunAlarm(env: WorkerEnv, store: D1Store, d: Deps): Pr
   if (!watch) { watch = now; await store.setFlag('watch_since', String(now), now); }
   const last = await store.lastCompletedRun(), ref = last ? Math.max(last.ingestedAt, watch) : watch;
   const cur = await store.flag('run_outage'), out = cur ? JSON.parse(cur) as { since: number; at: number } : null;
-  const t = transportFor(env, d);
+  const t = transportFor(env, d, store);
   if (now - ref > lim) {
     if (out) return 'none';                                                   // already told for this outage
     const r = await t.send(owner, ownerAlarmFa(Math.round((now - ref) / 60_000), last?.ingestedAt ?? null));
@@ -140,7 +150,7 @@ export async function handleTelegram(req: Request, env: WorkerEnv, d: Deps): Pro
   if (!env.TELEGRAM_WEBHOOK_SECRET || !ctEq(sec, env.TELEGRAM_WEBHOOK_SECRET)) return { res: json(401, { error: 'unauthorized' }) };
   let u: TgUpdate; try { u = JSON.parse(await req.text()); } catch { return { res: json(200, { ok: true }) }; }   // never make Telegram retry garbage
   if (!u || typeof u !== 'object') return { res: json(200, { ok: true }) };
-  const store = new D1Store(env.DB, d.now), t = transportFor(env, d);
+  const store = new D1Store(env.DB, d.now), t = transportFor(env, d, store);
   // A40: /claim never reaches the bot handler (its text is never queued, forwarded or logged)
   if (isClaimUpdate(u)) { await handleClaim(u, { store, hashHex: env.OWNER_CLAIM_SHA256, now: d.now(), send: (chat, text) => t.send(chat, text), log: d.log }); return { res: json(200, { ok: true }) }; }
   const o = await resolveOwner(env, store);
@@ -149,11 +159,12 @@ export async function handleTelegram(req: Request, env: WorkerEnv, d: Deps): Pro
   cmdBuckets ??= new TokenBuckets(num(env.BOT_CMD_PER_MIN, 20), 60_000);
   const nodes = async (asset: string) => { const f = await store.flag(`nodes:${asset}`); return f ? JSON.parse(f) as NodesSnapshot : null; };
   await routeUpdate({ access, store, limiter, now: d.now,
-    handle: (role, uid, upd) => handleBotUpdate(role, uid, upd, { db: store, now: d.now, ownerUserId: access.ownerUserId, nodes, betaCap: access.betaCap, cmdLimiter: cmdBuckets!,
+    handle: (role, uid, upd) => handleBotUpdate(role, uid, upd, { db: store, now: d.now, ownerUserId: access.ownerUserId, botUsername: env.BOT_USERNAME, nodes, betaCap: access.betaCap, cmdLimiter: cmdBuckets!,
       sendDirect: async (chat, text) => { await t.send(chat, text); } }),
     replyBetaClosed: async (chat, text) => { await t.send(chat, text); },
     logIgnored: (r) => d.log?.({ ignored: r.reason, update_id: r.update_id }) }, u);
-  if (u.callback_query?.id && env.ALERTS_MODE === 'telegram' && env.TELEGRAM_BOT_TOKEN)
+  const cbFrom = String(u.callback_query?.from?.id ?? '');
+  if (u.callback_query?.id && env.TELEGRAM_BOT_TOKEN && (env.ALERTS_MODE === 'telegram' || (ownerLive(env) && cbFrom === String(o.userId))))
     await d.fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ callback_query_id: u.callback_query.id }) }).catch(() => undefined);
   const halted = await store.halted();
   return { res: json(200, { ok: true }), after: () => drainQueue({ db: store, transport: t, clock: d.now, sleep: d.sleep, holdAlerts: halted, maxRunMs: 20_000 }) };
