@@ -92,4 +92,4 @@ CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… npx wrangler deploy -c wrangl
 
 ---
 
-*Private repository. Informational price-node alerts for BTC and gold (PAXG) on Telegram — not trading advice, no signals.*
+*Informational price-node alerts for BTC and gold (PAXG) on Telegram — not trading advice, no signals.*
