@@ -102,7 +102,8 @@ describe('A21 closed-beta access router', () => {
 describe('A22 per-user settings and fan-out (computation shared once per event)', () => {
   it('settings: on/off only, quiet hours on the Tehran clock (wrap midnight), POC/VA events default off', () => {
     const s = defaultSettings();
-    expect(s.events.va).toBe(false); expect(s.toman).toBe(true); expect(s.symbols).toEqual({ BTCUSDT: true, PAXGUSDT: true });
+    expect('va' in s.events).toBe(false); expect(s.toman)   // A37: no POC/VA crossing switch any more; crossing events always off
+   .toBe(true); expect(s.symbols).toEqual({ BTCUSDT: true, PAXGUSDT: true });
     expect(wantsEvent(s, { asset: 'BTCUSDT', type: 'va_exit' }, T0)).toEqual({ ok: false, reason: 'event_off' });
     expect(wantsEvent(s, { asset: 'BTCUSDT', type: 'node_reach_live' }, T0)).toEqual({ ok: true });
     expect(wantsEvent(setSwitch(s, 'PAXGUSDT', false), { asset: 'PAXGUSDT', type: 'retest' }, T0)).toEqual({ ok: false, reason: 'symbol_off' });
@@ -112,12 +113,13 @@ describe('A22 per-user settings and fan-out (computation shared once per event)'
     expect(inQuietHours(q, Date.UTC(2026, 11, 11, 3, 30))).toBe(false);    // 07:00 Tehran
     expect(inQuietHours(parseQuiet('۱۲:۰۰-۱۳:۰۰'), Date.UTC(2026, 6, 1, 8, 45))).toBe(true);   // summer: still +03:30
     expect(() => parseQuiet('25:00-07:00')).toThrow(); expect(parseQuiet('off')).toBeNull();
-    expect(normalizeSettings({ symbols: { BTCUSDT: 'yes' }, strong_node_min: 10, events: { va: true } })).toEqual({ ...defaultSettings(), events: { ...defaultSettings().events, va: true } });
+    expect(normalizeSettings({ symbols: { BTCUSDT: 'yes' }, strong_node_min: 10, events: { va: true } })).toEqual(defaultSettings());   // A37: legacy va switch dropped
+    expect(wantsEvent({ ...s, events: { ...s.events, va: true } as any }, { asset: 'BTCUSDT', type: 'va_poc_cross' }, T0)).toEqual({ ok: false, reason: 'event_off' });
   });
   it('fan-out: each user gets only what their switches allow; Toman variant; per-user locked daily cap; owner excluded; idempotent', async () => {
     const db = new AppDb(':memory:'); accepted(db, A, B, C, OWNER);
     db.setSettings(B, { ...setSwitch(defaultSettings(), 'PAXGUSDT', false), toman: false }, 2);
-    db.setSettings(C, setSwitch(setSwitch(defaultSettings(), 'node_reach', false), 'va', true), 2);
+    db.setSettings(C, { ...setSwitch(defaultSettings(), 'node_reach', false), events: { ...setSwitch(defaultSettings(), 'node_reach', false).events, va: true } as any }, 2);   // legacy va:true has no effect (A37)
     db.accept('555', POLICY_VERSION, 1); db.setStatus('555', 'stopped', 2);
     const e1 = ev({ key: 'e1' }), e2 = ev({ key: 'e2', asset: 'PAXGUSDT', close: 2650.5, type: 'node_breakout', zone: Z(2640, 2645) }), e3 = ev({ key: 'e3', type: 'va_exit', zone: undefined, level: { name: 'VAH', price: 92_900 } });
     let formats = 0;
@@ -126,8 +128,8 @@ describe('A22 per-user settings and fan-out (computation shared once per event)'
     const s = await run([e1, e2, e3]);
     expect(formats).toBe(2);                                                           // one format per event without a stored message, shared by all
     const rows = queued(db).map((r) => `${r.alert_key}>${r.user_id}`).sort();
-    expect(rows).toEqual(['e1>111', 'e1>222', 'e2>111', 'e2>333', 'e3>333'].sort());   // B: PAXG off; C: reach off, VA on
-    expect(s.filtered).toMatchObject({ excluded: 3, symbol_off: 1, event_off: 3 });
+    expect(rows).toEqual(['e1>111', 'e1>222', 'e2>111', 'e2>333'].sort());   // B: PAXG off; C: reach off; VA crossing events never delivered (A37)
+    expect(s.filtered).toMatchObject({ excluded: 3, symbol_off: 1, event_off: 4 });
     const tB = queued(db, B)[0].text, tA = queued(db, A).find((r) => r.alert_key === 'e1').text;
     expect(tA).toContain('💱'); expect(tB).not.toContain('💱'); expect(tB).toBe(withoutToman(tA));
     expect(queued(db).every((r) => r.text.endsWith(DISCLAIMER))).toBe(true);
@@ -222,7 +224,7 @@ describe('A23/A24 bot: /start accept, /stop, /delete, admin isolation', () => {
     expect(db.subscriber(A)).toMatchObject({ status: 'active', acceptedAt: T0 + 5000, policyVersion: POLICY_VERSION });
     await say('user', A, '/privacy'); expect(last(A).text).toBe(privacyPlain());
     await say('user', A, '/off paxg'); expect(db.subscriber(A)!.settings.symbols.PAXGUSDT).toBe(false);
-    await press('user', A, 'tog:va'); expect(db.subscriber(A)!.settings.events.va).toBe(true);
+    await say('user', A, '/on va'); expect(last(A).text).toContain('نام نامعتبر'); expect('va' in db.subscriber(A)!.settings.events).toBe(false);   // A37
     await say('user', A, '/on strong_node_min'); expect(last(A).text).toContain('آستانه‌ها قابل تغییر نیستند');
     await say('user', A, '/quiet 23:00-07:00'); expect(db.subscriber(A)!.settings.quiet).toEqual({ start: '23:00', end: '07:00' });
   });
@@ -308,7 +310,7 @@ describe('A24 privacy text + A22 locked thresholds', () => {
     expect(readFileSync(path.join(ROOT, 'docs/privacy-fa.md'), 'utf8').trim()).toBe(PRIVACY_FA);
     const html = readFileSync(path.join(ROOT, 'web/alerts-app/index.html'), 'utf8');
     for (const l of PRIVACY_FA.split('\n').filter((x) => x.startsWith('- '))) expect(html).toContain(l.slice(2));
-    expect(PRIVACY_FA).toContain('/delete'); expect(PRIVACY_FA).toContain('اتحادیه اروپا'); expect(PRIVACY_FA).toMatch(/فروخته نمی‌شوند/);
+    expect(PRIVACY_FA).toContain('/delete'); expect(PRIVACY_FA).not.toContain('اتحادیه اروپا'); expect(PRIVACY_FA).toContain('GitHub Actions'); expect(PRIVACY_FA).toContain('Cloudflare D1'); expect(PRIVACY_FA).toMatch(/فروخته نمی‌شوند/);
   });
   it('alert thresholds in config.yaml unchanged by v0.4', () => {
     const a = cfg.alerts;

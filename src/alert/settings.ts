@@ -6,8 +6,9 @@ import type { AlertEvent, AlertType } from './engine.js';
 
 export const SYMBOLS = ['BTCUSDT', 'PAXGUSDT'] as const;
 export type Sym = typeof SYMBOLS[number];
-/** Switchable event groups. `va` (POC/VAH/VAL events) is OFF by default. */
-export const EVENT_KEYS = ['node_reach', 'node_breakout', 'retest', 'va'] as const;
+/** Switchable event groups. A37: the POC/VA crossing switch was removed from every user interface — crossing events stay off
+ *  (config alerts.value_area_events: false, locked) and are never delivered; POC/VAH/VAL still show as lines inside every message. */
+export const EVENT_KEYS = ['node_reach', 'node_breakout', 'retest'] as const;
 export type EventKey = typeof EVENT_KEYS[number];
 export interface QuietHours { start: string; end: string }          // "HH:MM" Tehran (fixed UTC+03:30), [start, end) may wrap midnight
 export interface UserSettings {
@@ -18,23 +19,23 @@ export interface UserSettings {
 }
 export const defaultSettings = (): UserSettings => ({
   symbols: { BTCUSDT: true, PAXGUSDT: true },
-  events: { node_reach: true, node_breakout: true, retest: true, va: false },
+  events: { node_reach: true, node_breakout: true, retest: true },
   quiet: null, toman: true,
 });
-/** Which switch governs an event type. node_reach_live (VPS intrabar) follows node_reach. */
-export const EVENT_GROUP: Record<AlertType, EventKey> = {
+/** Which switch governs an event type. node_reach_live (VPS intrabar) follows node_reach. POC/VA crossing types: no switch, always off (A37). */
+export const EVENT_GROUP: Record<AlertType, EventKey | null> = {
   node_reach: 'node_reach', node_reach_live: 'node_reach', node_breakout: 'node_breakout', retest: 'retest',
-  va_poc_cross: 'va', va_exit: 'va', va_return: 'va',
+  va_poc_cross: null, va_exit: null, va_return: null,
 };
 export const SETTING_LABEL: Record<string, string> = {
   BTCUSDT: 'بیت‌کوین (BTC)', PAXGUSDT: 'طلا (PAXG)', node_reach: 'رسیدن به گره قوی', node_breakout: 'شکست گره', retest: 'برگشت به ناحیه شکسته',
-  va: 'هشدار POC/VAH/VAL', toman: 'خط تومانی نوبیتکس',
+  toman: 'خط تومانی نوبیتکس',
 };
 /** Switch names accepted from users (command or API). Anything else → rejected (no numeric/threshold keys exist). */
 export const SWITCHES = [...SYMBOLS, ...EVENT_KEYS, 'toman'] as const;
 export type Switch = typeof SWITCHES[number];
 const ALIAS: Record<string, Switch> = { btc: 'BTCUSDT', btcusdt: 'BTCUSDT', paxg: 'PAXGUSDT', paxgusdt: 'PAXGUSDT', gold: 'PAXGUSDT', 'طلا': 'PAXGUSDT', 'بیت‌کوین': 'BTCUSDT',
-  reach: 'node_reach', node_reach: 'node_reach', breakout: 'node_breakout', node_breakout: 'node_breakout', retest: 'retest', va: 'va', poc: 'va', toman: 'toman', 'تومان': 'toman' };
+  reach: 'node_reach', node_reach: 'node_reach', breakout: 'node_breakout', node_breakout: 'node_breakout', retest: 'retest', toman: 'toman', 'تومان': 'toman' };
 export const parseSwitch = (s: string): Switch | null => ALIAS[s.trim().toLowerCase()] ?? ALIAS[s.trim()] ?? null;
 
 export function getSwitch(s: UserSettings, k: Switch): boolean {
@@ -79,7 +80,8 @@ export type FilterReason = 'symbol_off' | 'event_off' | 'quiet_hours';
 /** Should this user receive this event at time `at`? (status/acceptance/daily cap are checked by the caller) */
 export function wantsEvent(s: UserSettings, ev: Pick<AlertEvent, 'asset' | 'type'>, at: number): { ok: true } | { ok: false; reason: FilterReason } {
   if (!(SYMBOLS as readonly string[]).includes(ev.asset) || !s.symbols[ev.asset as Sym]) return { ok: false, reason: 'symbol_off' };
-  if (!s.events[EVENT_GROUP[ev.type]]) return { ok: false, reason: 'event_off' };
+  const g = EVENT_GROUP[ev.type];
+  if (!g || !s.events[g]) return { ok: false, reason: 'event_off' };
   if (inQuietHours(s.quiet, at)) return { ok: false, reason: 'quiet_hours' };
   return { ok: true };
 }
@@ -90,5 +92,5 @@ export function settingsText(s: UserSettings): string {
     ...EVENT_KEYS.map((k) => `${SETTING_LABEL[k]}: ${on(s.events[k])}`),
     `${SETTING_LABEL.toman}: ${on(s.toman)}`,
     `ساعت سکوت (تهران): ${s.quiet ? `${s.quiet.start} تا ${s.quiet.end}` : 'ندارد'}`,
-    'تغییر: /on نام یا /off نام — نام‌ها: btc، paxg، reach، breakout، retest، va، toman | ساعت سکوت: /quiet 23:00-07:00 یا /quiet off'].join('\n');
+    'تغییر: /on نام یا /off نام — نام‌ها: btc، paxg، reach، breakout، retest، toman | ساعت سکوت: /quiet 23:00-07:00 یا /quiet off'].join('\n');
 }

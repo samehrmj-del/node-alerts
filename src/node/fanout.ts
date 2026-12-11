@@ -10,6 +10,7 @@ import type { AppStore } from '../alert/store.js';
 import type { AlertEvent } from '../alert/engine.js';
 import { wantsEvent, type FilterReason } from '../alert/settings.js';
 import { bannedHits, DISCLAIMER } from '../alert/format.js';
+import { POLICY_VERSION } from '../alert/privacy.js';
 
 export interface LoggedEvent { ev: AlertEvent; message?: string | null }
 export interface FanoutOpts {
@@ -20,9 +21,9 @@ export interface FanoutOpts {
   /** A27: stale-data guard tripped ⇒ nothing is fanned out (events stay un-done; they age out after max_alert_age_min) */
   stale?: boolean;
 }
-export interface FanoutSummary { held?: 'halt' | 'stale'; events: number; skippedDone: number; skippedStale: number; queued: number; filtered: Record<FilterReason | 'daily_cap' | 'excluded' | 'banned_text', number> }
+export interface FanoutSummary { held?: 'halt' | 'stale'; events: number; skippedDone: number; skippedStale: number; queued: number; filtered: Record<FilterReason | 'daily_cap' | 'excluded' | 'banned_text' | 'policy_outdated', number> }
 /** Log statuses whose event was a real, timely event (owner-channel delivery or owner cap) → eligible for fan-out. */
-export const FANOUT_STATUSES = new Set(['dry_run', 'sent', 'suppressed_cap', 'send_failed']);
+export const FANOUT_STATUSES = new Set(['dry_run', 'sent', 'ingested', 'suppressed_cap', 'send_failed']);
 export const withoutToman = (msg: string) => msg.split('\n').filter((l) => !l.startsWith('💱')).join('\n');
 
 export function eventsFromLog(rows: any[]): LoggedEvent[] {
@@ -32,7 +33,7 @@ export function eventsFromLog(rows: any[]): LoggedEvent[] {
 }
 
 export async function fanout(o: FanoutOpts): Promise<FanoutSummary> {
-  const S: FanoutSummary = { events: 0, skippedDone: 0, skippedStale: 0, queued: 0, filtered: { symbol_off: 0, event_off: 0, quiet_hours: 0, daily_cap: 0, excluded: 0, banned_text: 0 } };
+  const S: FanoutSummary = { events: 0, skippedDone: 0, skippedStale: 0, queued: 0, filtered: { symbol_off: 0, event_off: 0, quiet_hours: 0, daily_cap: 0, excluded: 0, banned_text: 0, policy_outdated: 0 } };
   if (await o.db.halted()) return { ...S, held: 'halt' };                       // A26 owner kill switch
   if (o.stale) return { ...S, held: 'stale' };                            // A27 stale-data guard
   const subs = await o.db.activeSubscribers(), dayStart = Math.floor(o.now / 86_400_000) * 86_400_000, excl = new Set(o.excludeUserIds ?? []);
@@ -46,6 +47,7 @@ export async function fanout(o: FanoutOpts): Promise<FanoutSummary> {
     {
       for (const s of subs) {
         if (excl.has(s.userId)) { S.filtered.excluded++; continue; }
+        if (s.policyVersion !== POLICY_VERSION) { S.filtered.policy_outdated++; continue; }   // A37: a new privacy version needs re-acceptance first
         const w = wantsEvent(s.settings, ev, o.now);
         if (!w.ok) { S.filtered[w.reason]++; continue; }
         if ((await o.db.alertsQueuedSince(s.userId, dayStart)) >= o.dailyCap) { S.filtered.daily_cap++; continue; }

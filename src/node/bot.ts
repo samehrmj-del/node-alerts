@@ -84,7 +84,7 @@ export async function handleBotUpdate(role: Role, uid: string, u: TgUpdate, d: B
     case '/on': case '/off': {
       const s = await sub(); if (!s || !(await accepted())) return reply('اول /start و دکمه پذیرش.');
       const k = parseSwitch(rest.join(' '));
-      if (!k) return reply('نام نامعتبر. فقط روشن/خاموش این‌ها: btc، paxg، reach، breakout، retest، va، toman (آستانه‌ها قابل تغییر نیستند).');
+      if (!k) return reply('نام نامعتبر. فقط روشن/خاموش این‌ها: btc، paxg، reach، breakout، retest، toman (آستانه‌ها قابل تغییر نیستند).');
       const n = setSwitch(s.settings, k, cmd === '/on'); await d.db.setSettings(uid, n, now); return reply(settingsText(n));
     }
     case '/quiet': {
