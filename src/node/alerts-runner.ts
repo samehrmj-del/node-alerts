@@ -17,7 +17,7 @@ import { aggregate } from '../core/aggregate.js';
 import { MS, iso } from '../core/time.js';
 import { stepAlertBar, intrabarEvents, windowsEndingAt, initialAssetState, Q, type AlertEvent, type AssetState } from '../alert/engine.js';
 import { formatAlert, bannedHits, nextHighImpact } from '../alert/format.js';
-import { premiumPct, type NobitexQuote, type NobitexFail } from '../alert/nobitex.js';
+import { premiumPct, tomanUnitCheck, type NobitexQuote, type NobitexFail } from '../alert/nobitex.js';
 import type { AlertSender } from '../alert/sender.js';
 
 export interface AlertFetchers {
@@ -37,7 +37,7 @@ export interface RunOpts {
 export interface AlertsState { v: 1; assets: Record<string, AssetState>; liveSent: { asset: string; barTs: number; low: number; high: number }[]; retry: AlertEvent[] }
 export interface RunSummary {
   runId: number; status: 'ok' | 'skipped_locked'; newBars: Record<string, number>; lastBar: Record<string, string | null>;
-  events: number; delivered: number; suppressed: Record<string, number>; errors: number; nobitex: 'ok' | 'fail' | 'not_needed'; durationMs: number;
+  events: number; delivered: number; suppressed: Record<string, number>; errors: number; warnings: number; nobitex: 'ok' | 'fail' | 'not_needed'; durationMs: number;
 }
 
 const rd = <T>(f: string, d: T): T => existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : d;
@@ -74,9 +74,10 @@ export async function runAlerts(o: RunOpts): Promise<RunSummary> {
   const A = o.cfg.alerts, F = files(o.dir), clock = o.clock ?? Date.now, runId = clock(), t0 = runId;
   mkdirSync(o.dir, { recursive: true });
   const err = (kind: string, extra: Record<string, unknown>) => { appendFileSync(F.errors, JSON.stringify({ at: clock(), runId, kind, ...extra }) + '\n'); nErr++; };
-  let nErr = 0;
+  let nErr = 0, unitWarned = false;
+  const warn = (kind: string, extra: Record<string, unknown>) => { appendFileSync(F.errors, JSON.stringify({ at: clock(), runId, kind, level: 'warn', ...extra }) + '\n'); sum.warnings++; };
   const lastClosed = Math.floor(o.now / Q) * Q - Q;
-  const sum: RunSummary = { runId, status: 'ok', newBars: {}, lastBar: {}, events: 0, delivered: 0, suppressed: {}, errors: 0, nobitex: 'not_needed', durationMs: 0 };
+  const sum: RunSummary = { runId, status: 'ok', newBars: {}, lastBar: {}, events: 0, delivered: 0, suppressed: {}, errors: 0, warnings: 0, nobitex: 'not_needed', durationMs: 0 };
   if (!acquireLock(F.lock, A.lock_stale_min, clock())) {
     appendFileSync(F.runs, JSON.stringify({ kind: 'run_skipped_locked', runId, at: clock() }) + '\n');
     return { ...sum, status: 'skipped_locked' };
@@ -157,14 +158,18 @@ export async function runAlerts(o: RunOpts): Promise<RunSummary> {
       else if (sentToday >= A.daily_cap) status = 'suppressed_cap';
       else {
         const q = await nobitex();
-        const toman = q.ok ? { usdtIrt: q.usdtIrt, btcIrt: q.btcIrt, premiumPct: premiumPct(q.btcIrt, ev.asset === 'BTCUSDT' ? ev.close : lastBtc(), q.usdtIrt), flagPct: A.nobitex.premium_flag_pct } : null;
+        const btcRef = ev.asset === 'BTCUSDT' ? ev.close : lastBtc();
+        // A36 unit guard: Nobitex BTCIRT/USDTIRT vs Binance BTC > 3 % apart (or unverifiable) ⇒ no Toman line and no bubble line (warning logged once per run)
+        const unit = q.ok ? tomanUnitCheck(q.btcIrt, q.usdtIrt, btcRef) : null;
+        if (unit && !unit.ok && !unitWarned) { unitWarned = true; warn('nobitex_unit_guard', { source: 'nobitex', reason: unit.reason, diffPct: unit.diffPct === null ? null : +unit.diffPct.toFixed(3) }); }
+        const toman = q.ok && unit?.ok ? { usdtIrt: q.usdtIrt, btcIrt: q.btcIrt, premiumPct: premiumPct(q.btcIrt, btcRef, q.usdtIrt), flagPct: A.nobitex.premium_flag_pct } : null;
         message = formatAlert(ev, { toman, nextNews: nextHighImpact(o.news, ev.asOf, o.cfg.veto_detail.news_impact_keywords), disclaimer: A.disclaimer });
         const banned = bannedHits(message);
         if (banned.length) { status = 'blocked_banned_text'; err('banned_text', { key: ev.key, banned }); }
         else {
           const res = await o.sender.send(message, { key: ev.key });
           sentAt = clock();
-          if (res.ok) { status = o.sender.mode === 'dry_run' ? 'dry_run' : 'sent'; sentToday++; sum.delivered++; }
+          if (res.ok) { status = o.sender.mode === 'dry_run' ? 'dry_run' : o.sender.mode === 'ingest' ? 'ingested' : 'sent'; if (o.sender.mode !== 'ingest') sentToday++; sum.delivered++; }
           else { status = 'send_failed'; sendErr = res.error; err('send_failed', { key: ev.key, error: res.error }); S.retry.push(ev); }
           if (res.ok && ev.type === 'node_reach_live') S.liveSent.push({ asset: ev.asset, barTs: ev.barTs, low: ev.zone!.low, high: ev.zone!.high });
         }
@@ -180,7 +185,7 @@ export async function runAlerts(o: RunOpts): Promise<RunSummary> {
     sum.errors = nErr;
     sum.durationMs = clock() - t0;
     appendFileSync(F.runs, JSON.stringify({ kind: 'run_finish', runId, at: clock(), durationMs: sum.durationMs, newBars: sum.newBars, lastBar: sum.lastBar,
-      events: sum.events, delivered: sum.delivered, suppressed: sum.suppressed, errors: nErr, nobitex: sum.nobitex, mode: o.sender.mode }) + '\n');
+      events: sum.events, delivered: sum.delivered, suppressed: sum.suppressed, errors: nErr, warnings: sum.warnings, nobitex: sum.nobitex, mode: o.sender.mode }) + '\n');
     return sum;
   } finally {
     try { unlinkSync(F.lock); } catch { /* already gone */ }

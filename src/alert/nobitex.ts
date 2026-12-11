@@ -24,3 +24,14 @@ export async function fetchNobitex(baseUrl: string, timeoutMs: number, f: FetchL
 /** BTC premium on Nobitex vs global: BTCIRT / (BTCUSDT × USDTIRT) − 1, in %. */
 export const premiumPct = (btcIrt: number | null, btcUsdt: number, usdtIrt: number) =>
   btcIrt && btcUsdt > 0 && usdtIrt > 0 ? (btcIrt / (btcUsdt * usdtIrt) - 1) * 100 : null;
+/** A36 Nobitex unit guard: Toman-converted BTC price (BTCIRT / USDTIRT, i.e. BTC in USDT on Nobitex) must be within this % of the
+ *  Binance BTC price, else the numbers are in the wrong unit (e.g. rial vs toman) or broken ⇒ Toman line AND bubble line are dropped.
+ *  A sanity check on the source, not an alert threshold (config.yaml untouched). */
+export const NOBITEX_UNIT_MAX_DIFF_PCT = 3;
+export type UnitCheck = { ok: true; diffPct: number } | { ok: false; reason: 'unit_mismatch' | 'unverifiable'; diffPct: number | null };
+/** |(BTCIRT / USDTIRT) / binanceBtcUsd − 1| × 100 ≤ maxPct. Missing BTCIRT or Binance price ⇒ unverifiable (fail closed: no Toman line). */
+export function tomanUnitCheck(btcIrt: number | null | undefined, usdtIrt: number, binanceBtcUsd: number, maxPct = NOBITEX_UNIT_MAX_DIFF_PCT): UnitCheck {
+  if (!(btcIrt && btcIrt > 0) || !(usdtIrt > 0) || !(binanceBtcUsd > 0)) return { ok: false, reason: 'unverifiable', diffPct: null };
+  const diffPct = Math.abs(btcIrt / usdtIrt / binanceBtcUsd - 1) * 100;
+  return diffPct <= maxPct ? { ok: true, diffPct } : { ok: false, reason: 'unit_mismatch', diffPct };
+}

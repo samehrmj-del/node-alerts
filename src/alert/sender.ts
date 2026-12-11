@@ -8,7 +8,9 @@ import path from 'node:path';
 import type { FetchLike } from './nobitex.js';
 
 export interface SendResult { ok: boolean; error?: string; messageId?: number }
-export interface AlertSender { readonly mode: 'dry_run' | 'telegram'; send(text: string, meta?: Record<string, unknown>): Promise<SendResult> }
+/** 'ingest' (A33, architecture C): nothing is sent from the runner — messages are collected and POSTed to the Worker, which fans out
+ *  per user (per-user locked daily cap there, so the runner's owner-channel cap does not apply). */
+export interface AlertSender { readonly mode: 'dry_run' | 'telegram' | 'ingest'; send(text: string, meta?: Record<string, unknown>): Promise<SendResult> }
 
 export class DryRunSender implements AlertSender {
   readonly mode = 'dry_run' as const;
@@ -40,4 +42,9 @@ export function makeSender(env: Record<string, string | undefined>, outboxDir: s
     return new TelegramSender(env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_CHAT_ID);
   }
   return new DryRunSender(outboxDir);
+}
+/** A33: collects the formatted messages of this run (no chat id, no token, no network). */
+export class CollectSender implements AlertSender {
+  readonly mode = 'ingest' as const; readonly items: { key: string; text: string }[] = [];
+  async send(text: string, meta: Record<string, unknown> = {}): Promise<SendResult> { this.items.push({ key: String(meta.key ?? ''), text }); return { ok: true }; }
 }
