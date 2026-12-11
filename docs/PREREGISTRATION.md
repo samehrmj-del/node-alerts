@@ -17,7 +17,9 @@ file hashes differ; verification is done against the private archive.
 | `alert-v0-spec` | lightweight | `10bc2780db1f48f3f61b1d59fc2d20ab7d733bd8` | — (no tag object; committer date) | 2026-12-11 00:30:09 | 1796949009 | info-only alert rules A0–A8 + thresholds — before any alert output |
 | `alert-v0.2` | annotated | `062847cb0729c8fd39b69b17b303d024df4ae742` | `ef0093d86e322f1ac98c8b9a677c55b2a6020374` | 2026-12-11 01:19:57 | 1796951997 | alert v0.2 (A9–A14), thresholds unchanged |
 | `alert-v0.3` | annotated | `49dc9e1b7972449910b4bf771e103a3ae4022c48` | `f53c66b8ec772eec6a10ff5cfcbdb3011975963c` | 2026-12-11 01:33:32 | 1796952812 | alert v0.3 (A15–A20), thresholds unchanged |
-| `alert-v0.4` | annotated | the commit that adds this row (hashes filled in by the next commit — a commit cannot contain its own hash) | — | — | — | multi-user closed beta (A21–A25), thresholds unchanged |
+| `alert-v0.4` | annotated | `d1cfc0a576490fbbbe81d92a2725e4afe84057d7` | `7511a4702ba600b533c042fc71031e679b1e8274` | 2026-12-11 02:03:53 | 1796954633 | multi-user closed beta (A21–A25), thresholds unchanged |
+
+The `alert-v0.4` row was filled in by the commit after the tagged one (a commit cannot contain its own hash).
 
 Times: Tehran = UTC + 03:30 (e.g. `config-v1` 2026-12-10 21:32:38 Tehran). For lightweight tags git stores no tagger date, so the
 committer date of the tagged commit is given.
